@@ -2,14 +2,32 @@
   "name": "fullstackdev",
   "version": "1.0.50",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "bun test",
     "dev": "bun run --watch src/index.ts"
   },
   "dependencies": {
-    "elysia": "latest"
+    "@elysiajs/static": "^1.4.7",
+    "@heroui/react": "^2.8.7",
+    "@libsql/client": "^0.17.0",
+    "@tailwindcss/postcss": "^4.1.18",
+    "bun-plugin-tailwind": "^0.1.2",
+    "dotenv": "^17.2.3",
+    "drizzle-orm": "^0.45.1",
+    "drizzle-zod": "^0.8.3",
+    "elysia": "latest",
+    "framer-motion": "^12.29.2",
+    "postcss": "^8.5.6",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-router": "^7.13.0",
+    "tailwindcss": "^4.1.18"
   },
   "devDependencies": {
-    "bun-types": "latest"
+    "@types/react": "^19.2.10",
+    "@types/react-dom": "^19.2.3",
+    "bun-types": "latest",
+    "drizzle-kit": "^0.31.8",
+    "tsx": "^4.21.0"
   },
   "module": "src/index.js"
 }

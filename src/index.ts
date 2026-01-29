@@ -1,7 +1,21 @@
 import { Elysia } from "elysia";
+import { staticPlugin } from '@elysiajs/static'
+import { join } from "path"
+import { readFileSync } from "fs";
 
-const app = new Elysia().get("/", () => "Hello Elysia").listen(3000);
+const indexHtml = readFileSync(join(import.meta.dir, "public/index.html"), "utf-8");
+
+const api = new Elysia({ prefix: "/api" })
+  .get("", () => "hello world")
+
+const app = new Elysia()
+  .use(api)
+  .use(await staticPlugin({
+    prefix: "/*",
+    assets: join(import.meta.dir, "public")
+  }))
+  .listen(3000);
 
 console.log(
-  `🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`
+  `🦊 Elysia is running at http://${app.server?.hostname}:${app.server?.port}`
 );
