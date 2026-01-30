@@ -6,7 +6,7 @@ export type TPaginateResult<T> = {
     totalPages: number;
 }
 
-export type TFilterOperator = "=" | "!=" | ">" | "<" | ">=" | "<=" | "like" | "ilike" | "in" | "not in"
+export type TFilterOperator = "=" | "!=" | ">" | "<" | ">=" | "<=" | "like" | "ilike" | "in" | "not in" | "between"
 //filter query support key,operator,value
 export type TFilterQuery<T> = Array<{
     key: keyof T;

@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach } from "bun:test";
 import { InMemoryUserRepository } from "./user.inmemory.repository";
-import { UserCreateDto, UserUpdateDto } from "../domain/entities";
+import { UserCreateDto, UserUpdateDto } from "../../domain/entities";
 
 describe("InMemoryUserRepository", () => {
     let repository: InMemoryUserRepository;

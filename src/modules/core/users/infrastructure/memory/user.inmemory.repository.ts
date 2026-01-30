@@ -1,8 +1,8 @@
-import { InMemoryRepository } from "../../../../shared/infrastructure/persistence/InMemoryRepository";
-import { BaseUser, UserCreateDto, UserUpdateDto } from "../domain/entities";
-import { IUserRepository } from "../domain/repository.interface";
+import { InMemoryRepository } from "../../../../../shared/infrastructure/persistence/InMemoryRepository";
+import { BaseUser, UserCreateDto, UserUpdateDto } from "../../domain/entities";
+import { IUserRepository } from "../../domain/repository.interface";
 
-export class InMemoryUserRepository extends InMemoryRepository<BaseUser, UserCreateDto, UserUpdateDto> implements IUserRepository {
+export class InMemoryUserRepository extends InMemoryRepository<BaseUser, UserCreateDto> implements IUserRepository {
 
     constructor() {
         super("User", [])

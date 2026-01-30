@@ -2,12 +2,21 @@ import crypto from "crypto";
 import { BaseCreateEntity, BaseEntity, BaseUpdateEntity } from "../../entities";
 import { IRepository } from "../../repository";
 import { TFilterQuery, TPaginateQuery, TPaginateResult, TSortQuery } from "../../types";
+import { ZodObject, ZodType } from "zod";
 
-export class InMemoryRepository<BaseT extends BaseEntity, CreateT
-    extends BaseCreateEntity, UpdateT extends BaseUpdateEntity> implements IRepository<BaseT, CreateT, UpdateT> {
+export class InMemoryRepository<
+    BaseT extends BaseEntity,
+    CreateT extends BaseCreateEntity,
+> implements IRepository<BaseT, CreateT> {
 
     protected id = 1;
-    constructor(protected readonly entityName: string = "Entity", protected readonly data: BaseT[]) { }
+    constructor(
+        protected readonly entityName: string = "Entity",
+        protected readonly data: BaseT[],
+        protected readonly baseSchema?: ZodType<BaseT>,
+        protected readonly createSchema?: ZodType<CreateT>,
+    ) {
+    }
 
     generateBaseEntityValues(entity: CreateT): BaseT {
         return {
@@ -30,15 +39,15 @@ export class InMemoryRepository<BaseT extends BaseEntity, CreateT
         if (!entity) {
             throw new Error(`${this.entityName} not found`);
         }
-        return entity;
+        return this.baseSchema?.parse(entity) || entity;
     }
     async findAll(includeSoftDeleted: boolean = false): Promise<BaseT[]> {
         if (includeSoftDeleted) {
-            return this.data;
+            return this.data.map((e) => this.baseSchema?.parse(e) || e);
         }
-        return this.data.filter((e) => !e.deletedAt);
+        return this.data.filter((e: BaseT) => !e.deletedAt).map((e) => this.baseSchema?.parse(e) || e);
     }
-    async update(id: BaseT['id'], entity: UpdateT): Promise<BaseT> {
+    async update(id: BaseT['id'], entity: Partial<BaseT>): Promise<BaseT> {
         const index = this.data.findIndex((e) => e.id === id);
         if (index === -1) {
             throw new Error(`${this.entityName} not found`);
@@ -83,7 +92,7 @@ export class InMemoryRepository<BaseT extends BaseEntity, CreateT
         const resultData = filterData.slice((page - 1) * limit, page * limit);
 
         return {
-            data: resultData,
+            data: resultData.map((e) => this.baseSchema?.parse(e) || e),
             page,
             limit,
             total,

@@ -1,0 +1,18 @@
+bun test v1.3.6 (d530ed99)
+
+src\modules\core\users\infrastructure\sqlite\user.sqlite.repository.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+1 | })
+2 | {
+    ^
+SyntaxError: Export named 'BaseCreateEntity' not found in module 'D:\zzbyws\fullstackdev\src\shared\entities.ts'.
+      at loadAndEvaluateModule (2:1)
+-------------------------------
+
+
+ 0 pass
+ 1 fail
+ 1 error
+Ran 1 test across 1 file. [100.00ms]
