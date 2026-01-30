@@ -1,15 +1,3 @@
-export type BaseEntity = {
-    id: string;
-    publicId: string;
-    createdAt: Date;
-    updatedAt: Date;
-
-    deletedAt?: Date;
-    createdByPublicId?: string;
-    updatedByPublicId?: string;
-    deletedByPublicId?: string;
-}
-
 export type TPaginateResult<T> = {
     data: T[];
     page: number;

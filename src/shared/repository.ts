@@ -1,23 +1,31 @@
+import { BaseCreateEntity, BaseEntity, BaseUpdateEntity } from "./entities";
 import { TFilterQuery, TPaginateQuery, TPaginateResult, TSortQuery } from "./types";
 
-export interface IRepository<T> {
-    create(entity: T): Promise<T>;
-    update(entity: T): Promise<T>;
-    delete(entity: T): Promise<T>;
-    findById(id: string): Promise<T>;
-    findAll(): Promise<T[]>;
+export interface IRepository<
+    BaseT extends BaseEntity,
+    CreateT extends BaseCreateEntity,
+    UpdateT extends BaseUpdateEntity
+> {
+    create(entity: CreateT): Promise<BaseT>;
+    update(id: BaseT['id'], entity: UpdateT): Promise<BaseT>;
+    delete(id: BaseT['id']): Promise<BaseT>;
+    findById(id: BaseT['id']): Promise<BaseT>;
 
-    paginate(query: TPaginateQuery<T>): Promise<TPaginateResult<T>>;
+    findAll(includeSoftDeleted?: boolean): Promise<BaseT[]>;
+    paginate(query: TPaginateQuery<BaseT>, includeSoftDeleted?: boolean): Promise<TPaginateResult<BaseT>>;
 
 }
 
-export abstract class AbstractRepository<T> implements IRepository<T> {
-    abstract create(entity: T): Promise<T>;
-    abstract update(entity: T): Promise<T>;
-    abstract delete(entity: T): Promise<T>;
-    abstract findById(id: string): Promise<T>;
-    abstract findAll(): Promise<T[]>;
+export abstract class AbstractRepository<
+    BaseT extends BaseEntity,
+    CreateT extends BaseCreateEntity,
+    UpdateT extends BaseUpdateEntity
+> implements IRepository<BaseT, CreateT, UpdateT> {
+    abstract create(entity: CreateT): Promise<BaseT>;
+    abstract update(id: BaseT['id'], entity: UpdateT): Promise<BaseT>;
+    abstract delete(id: BaseT['id']): Promise<BaseT>;
+    abstract findById(id: BaseT['id']): Promise<BaseT>;
+    abstract findAll(includeSoftDeleted?: boolean): Promise<BaseT[]>;
 
-    abstract paginate(query: TPaginateQuery<T>): Promise<TPaginateResult<T>>;
+    abstract paginate(query: TPaginateQuery<BaseT>, includeSoftDeleted?: boolean): Promise<TPaginateResult<BaseT>>;
 }
-

@@ -1,46 +1,77 @@
+import crypto from "crypto";
+import { BaseCreateEntity, BaseEntity, BaseUpdateEntity } from "../../entities";
 import { IRepository } from "../../repository";
-import { BaseEntity, TFilterQuery, TPaginateQuery, TPaginateResult, TSortQuery } from "../../types";
+import { TFilterQuery, TPaginateQuery, TPaginateResult, TSortQuery } from "../../types";
 
-export class InMemoryRepository<T extends BaseEntity> implements IRepository<T> {
+export class InMemoryRepository<BaseT extends BaseEntity, CreateT
+    extends BaseCreateEntity, UpdateT extends BaseUpdateEntity> implements IRepository<BaseT, CreateT, UpdateT> {
 
-    constructor(protected readonly entityName: string = "Entity", protected readonly data: T[]) { }
+    protected id = 1;
+    constructor(protected readonly entityName: string = "Entity", protected readonly data: BaseT[]) { }
 
-    async create(entity: T): Promise<T> {
-        this.data.push(entity);
-        return entity;
+    generateBaseEntityValues(entity: CreateT): BaseT {
+        return {
+            ...entity,
+            id: this.id++,
+            publicId: crypto.randomUUID(),
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+        } as unknown as BaseT;
     }
-    async findById(id: string): Promise<T> {
+
+    async create(entity: CreateT): Promise<BaseT> {
+
+        const newEntity = this.generateBaseEntityValues(entity);
+        this.data.push(newEntity);
+        return this.findById(newEntity.id);
+    }
+    async findById(id: BaseT['id']): Promise<BaseT> {
         const entity = this.data.find((e) => e.id === id);
         if (!entity) {
             throw new Error(`${this.entityName} not found`);
         }
         return entity;
     }
-    async findAll(): Promise<T[]> {
-        return this.data;
+    async findAll(includeSoftDeleted: boolean = false): Promise<BaseT[]> {
+        if (includeSoftDeleted) {
+            return this.data;
+        }
+        return this.data.filter((e) => !e.deletedAt);
     }
-    async update(entity: T): Promise<T> {
-        const index = this.data.findIndex((e) => e.id === entity.id);
+    async update(id: BaseT['id'], entity: UpdateT): Promise<BaseT> {
+        const index = this.data.findIndex((e) => e.id === id);
         if (index === -1) {
             throw new Error(`${this.entityName} not found`);
         }
-        this.data[index] = entity;
-        return entity;
+
+        const baseEntity = this.data[index];
+        //update baseentity keys from entity
+        const updatedEntity = {
+            ...baseEntity,
+            ...entity,
+            updatedAt: new Date().toISOString(),
+        } as unknown as BaseT;
+        this.data[index] = updatedEntity;
+
+        return this.findById(id);
     }
-    async delete(entity: T): Promise<T> {
-        const index = this.data.findIndex((e) => e.id === entity.id);
+    async delete(id: BaseT['id']): Promise<BaseT> {
+        const index = this.data.findIndex((e) => e.id === id);
         if (index === -1) {
             throw new Error(`${this.entityName} not found`);
         }
-        this.data.splice(index, 1);
-        return entity;
+        this.data[index].deletedAt = new Date().toISOString();
+        return this.findById(id);
     }
-    async paginate(query: TPaginateQuery<T>): Promise<TPaginateResult<T>> {
+    async paginate(query: TPaginateQuery<BaseT>, includeSoftDeleted: boolean = false): Promise<TPaginateResult<BaseT>> {
         const { page, limit, filter, sort } = query;
         let filterData = [...this.data];
 
         if (filter) {
             filterData = filterData.filter(InmemoryFilterFunction(filter));
+            if (!includeSoftDeleted) {
+                filterData = filterData.filter((e) => !e.deletedAt);
+            }
         }
 
         if (sort) {
