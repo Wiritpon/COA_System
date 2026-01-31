@@ -1,18 +1,16 @@
 bun test v1.3.6 (d530ed99)
 
-src\modules\core\users\infrastructure\sqlite\user.sqlite.repository.test.ts:
+tests\user.sqlite.repository.test.ts:
+(pass) UserSqliteRepository > should create a user [16.00ms]
+(pass) UserSqliteRepository > should find a user by id
+(pass) UserSqliteRepository > should throw error if user not found by id
+(pass) UserSqliteRepository > should update a user
+(pass) UserSqliteRepository > should delete a user (soft delete)
+(pass) UserSqliteRepository > should find all users
+(pass) UserSqliteRepository > should paginate users [15.00ms]
+(pass) UserSqliteRepository > should filter users in pagination
 
-# Unhandled error between tests
--------------------------------
-1 | })
-2 | {
-    ^
-SyntaxError: Export named 'BaseCreateEntity' not found in module 'D:\zzbyws\fullstackdev\src\shared\entities.ts'.
-      at loadAndEvaluateModule (2:1)
--------------------------------
-
-
- 0 pass
- 1 fail
- 1 error
-Ran 1 test across 1 file. [100.00ms]
+ 8 pass
+ 0 fail
+ 20 expect() calls
+Ran 8 tests across 1 file. [113.00ms]

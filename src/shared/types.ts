@@ -11,7 +11,7 @@ export type TFilterOperator = "=" | "!=" | ">" | "<" | ">=" | "<=" | "like" | "i
 export type TFilterQuery<T> = Array<{
     key: keyof T;
     operator: TFilterOperator;
-    value: string;
+    value: any;
 }>;
 
 //sort query 

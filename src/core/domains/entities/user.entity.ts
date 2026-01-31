@@ -1,4 +1,4 @@
-import { BaseEntity } from "../../shared/domains/baseEntity";
+import { BaseEntity } from "../../../shared/domains/baseEntity";
 
 export type UserBaseEntity = {
     username: string;

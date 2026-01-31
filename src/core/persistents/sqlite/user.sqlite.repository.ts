@@ -1,0 +1,149 @@
+import { and, asc, between, count, desc, eq, gt, gte, ilike, inArray, lt, lte, ne, notInArray, SQL } from "drizzle-orm";
+import { LibSQLDatabase } from "drizzle-orm/libsql";
+import { BaseEntity, TimestampEntity } from "../../../shared/domains/baseEntity";
+import { TPaginateQuery, TPaginateResult } from "../../../shared/types";
+import { UserEntity } from "../../domains/entities/user.entity";
+import { IUserRepository } from "../../domains/repositories/user.repository";
+import { usersTable } from "./user.sqlite.schema";
+import { SQLiteTable } from "drizzle-orm/sqlite-core";
+import { IRepository } from "../../../shared/repository";
+
+export const rowToEntity = <AnyEntity extends BaseEntity>(row: any): AnyEntity => {
+    return {
+        ...row,
+        createdAt: new Date(row.createdAt),
+        updatedAt: new Date(row.updatedAt),
+        deletedAt: row.deletedAt ? new Date(row.deletedAt) : null,
+    };
+}
+
+export class GenericSqliteRepository<AnyEntity extends BaseEntity, Table extends SQLiteTable> implements IRepository<AnyEntity> {
+    constructor(protected db: LibSQLDatabase<any>,
+        protected table: Table,
+        protected idColumn: keyof Table,
+        protected deletedAtColumn: keyof Table
+    ) { }
+
+    async create(entity: Omit<AnyEntity, keyof TimestampEntity | "deletedAt" | "id">): Promise<AnyEntity> {
+        const now = new Date().toISOString();
+        const payload = {
+            ...entity,
+            createdAt: now,
+            updatedAt: now,
+            deletedAt: null
+        } as Table["$inferInsert"];
+        const [result] = await this.db.insert(this.table).values(payload).returning();
+        return rowToEntity<AnyEntity>(result);
+    }
+
+    async update(id: number, entity: Partial<Omit<AnyEntity, keyof TimestampEntity | "deletedAt" | "id">>): Promise<AnyEntity> {
+        const payload = {
+            ...entity,
+            updatedAt: new Date().toISOString()
+        } as Table["$inferSelect"];
+        const [result] = await this.db.update(this.table).set(payload).where(eq(this.table[this.idColumn] as any, id)).returning();
+        return rowToEntity<AnyEntity>(result);
+    }
+    async delete(id: number): Promise<AnyEntity> {
+        const [result] = await this.db.update(this.table).set(
+            { [this.deletedAtColumn]: new Date().toISOString() } as any
+        ).where(eq(this.table[this.idColumn] as any, id)).returning();
+        return rowToEntity<AnyEntity>(result);
+    }
+    async findById(id: number): Promise<AnyEntity> {
+        const [result] = await this.db.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
+        if (!result) {
+            throw new Error("User not found"); // Match memory repo behavior
+        }
+        return rowToEntity<AnyEntity>(result);
+    }
+    async findAll(): Promise<AnyEntity[]> {
+        const result = await this.db.select().from(this.table);
+        return result.map(rowToEntity<AnyEntity>);
+    }
+    async paginate(query: TPaginateQuery<AnyEntity>): Promise<TPaginateResult<AnyEntity>> {
+        const { page = 1, limit = 10 } = query;
+        const offset = (page - 1) * limit;
+
+        let conditions: SQL[] = []
+
+        if (query.filter) {
+            query.filter.forEach(filter => {
+                const col = this.table[filter.key as keyof Table] as any;
+                if (filter.operator === "=") {
+                    conditions.push(eq(col, filter.value));
+                } else if (filter.operator === "!=") {
+                    conditions.push(ne(col, filter.value));
+                } else if (filter.operator === ">") {
+                    conditions.push(gt(col, filter.value));
+                } else if (filter.operator === "<") {
+                    conditions.push(lt(col, filter.value));
+                } else if (filter.operator === ">=") {
+                    conditions.push(gte(col, filter.value));
+                } else if (filter.operator === "<=") {
+                    conditions.push(lte(col, filter.value));
+                } else if (filter.operator === "like") {
+                    conditions.push(ilike(col, filter.value));
+                } else if (filter.operator === "ilike") {
+                    conditions.push(ilike(col, filter.value));
+                } else if (filter.operator === "in") {
+                    conditions.push(inArray(col, filter.value));
+                } else if (filter.operator === "not in") {
+                    if (!Array.isArray(filter.value)) {
+                        return;
+                    }
+                    conditions.push(notInArray(col, filter.value));
+                } else if (filter.operator === "between") {
+                    conditions.push(between(col, filter.value[0], filter.value[1]));
+                }
+            })
+        }
+
+        let orderBy: SQL[] = []
+
+        if (query.sort) {
+            query.sort.forEach(sort => {
+                const col = this.table[sort.key as keyof Table] as any;
+                if (sort.order === "asc") {
+                    orderBy.push(asc(col));
+                } else {
+                    orderBy.push(desc(col));
+                }
+            })
+        }
+
+        let baseQuery = this.db.select().from(this.table).$dynamic();
+        let countQuery = this.db.select({ count: count() }).from(this.table).$dynamic();
+
+        if (query.filter) {
+            baseQuery = baseQuery.where(and(...conditions));
+            countQuery = countQuery.where(and(...conditions));
+        }
+
+        if (query.sort) {
+            baseQuery = baseQuery.orderBy(...orderBy);
+        }
+
+        baseQuery = baseQuery.limit(limit).offset(offset);
+
+        const [data, [{ count: totalCount }]] = await Promise.all([
+            baseQuery,
+            countQuery
+        ]);
+
+        return {
+            data: data.map(rowToEntity<AnyEntity>),
+            page,
+            limit,
+            total: totalCount,
+            totalPages: Math.ceil(totalCount / limit)
+        };
+    }
+}
+
+export class UserSqliteRepository extends GenericSqliteRepository<UserEntity, typeof usersTable> implements IUserRepository {
+
+    constructor(db: LibSQLDatabase<any>) {
+        super(db, usersTable, "id", "deletedAt");
+    }
+}
