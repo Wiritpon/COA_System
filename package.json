@@ -2,7 +2,7 @@
   "name": "fullstackdev",
   "version": "1.0.50",
   "scripts": {
-    "test": "bun test",
+    "test": "bun test ./tests",
     "dev": "bun run --watch src/index.ts"
   },
   "dependencies": {

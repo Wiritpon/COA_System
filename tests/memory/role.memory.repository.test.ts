@@ -1,42 +1,11 @@
-import { describe, it, expect, beforeEach, afterEach } from "bun:test";
-import { RoleSqliteRepository } from "../src/modules/core/persistents/sqlite/repositories/role.sqlite.repository";
-import { createClient } from "@libsql/client";
-import { drizzle } from "drizzle-orm/libsql";
-import { migrate } from "drizzle-orm/libsql/migrator";
-import { rolesTable } from "../src/modules/core/persistents/sqlite/schema/role.sqlite.schema";
-import { sql } from "drizzle-orm";
+import { describe, it, expect, beforeEach } from "bun:test";
+import { RoleMemoryRepository } from "../../src/modules/core/persistents/memory/role.memory.repository";
 
-describe("RoleSqliteRepository", () => {
-    let repository: RoleSqliteRepository;
-    let db: ReturnType<typeof drizzle>;
-    let client: ReturnType<typeof createClient>;
+describe("RoleMemoryRepository", () => {
+    let repository: RoleMemoryRepository;
 
-    beforeEach(async () => {
-        client = createClient({ url: "file::memory:?cache=shared" });
-        db = drizzle(client);
-
-        // Ensure clean state by dropping table if it exists (due to shared cache)
-        await db.run(sql`DROP TABLE IF EXISTS roles`);
-
-        // Create table
-        await db.run(sql`
-            CREATE TABLE IF NOT EXISTS roles (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                description TEXT NOT NULL UNIQUE,
-                created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL,
-                deleted_at TEXT
-            )
-        `);
-
-        repository = new RoleSqliteRepository(db);
-    });
-
-    afterEach(() => {
-        // Closing the client is important, but with cache=shared the DB might persist in memory 
-        // until the process exits or all connections close. Explicit DROP in beforeEach handles this.
-        client.close();
+    beforeEach(() => {
+        repository = new RoleMemoryRepository();
     });
 
     it("should create a role", async () => {
@@ -63,8 +32,7 @@ describe("RoleSqliteRepository", () => {
     });
 
     it("should throw error if role not found by id", async () => {
-        // Updated expectation to match generic repository behavior
-        expect(repository.findById(9999)).rejects.toThrow("Role not found");
+        expect(repository.findById(999)).rejects.toThrow("Role not found");
     });
 
     it("should update a role", async () => {
@@ -79,10 +47,6 @@ describe("RoleSqliteRepository", () => {
         expect(updated.updatedAt.getTime()).toBeGreaterThanOrEqual(created.updatedAt.getTime());
     });
 
-    it("should throw error if role not found by id for update", async () => {
-        expect(repository.update(9999, { description: "Updated Editor role" })).rejects.toThrow("Role not found");
-    });
-
     it("should delete a role (soft delete)", async () => {
         const created = await repository.create({
             name: "guest",
@@ -92,10 +56,6 @@ describe("RoleSqliteRepository", () => {
         const deleted = await repository.delete(created.id);
         expect(deleted.deletedAt).toBeDefined();
         expect(deleted.deletedAt).not.toBeNull();
-    });
-
-    it("should throw error if role not found by id for delete", async () => {
-        expect(repository.delete(9999)).rejects.toThrow("Role not found");
     });
 
     it("should find all roles", async () => {
@@ -134,4 +94,21 @@ describe("RoleSqliteRepository", () => {
         expect(result.data.length).toBe(1);
         expect(result.data[0].name).toBe("admin");
     });
+
+    it("should sort roles in pagination", async () => {
+        await repository.create({ name: "c_role", description: "c" });
+        await repository.create({ name: "a_role", description: "a" });
+        await repository.create({ name: "b_role", description: "b" });
+
+        const result = await repository.paginate({
+            page: 1,
+            limit: 10,
+            sort: [{ key: "name", order: "asc" }]
+        });
+
+        expect(result.data[0].name).toBe("a_role");
+        expect(result.data[1].name).toBe("b_role");
+        expect(result.data[2].name).toBe("c_role");
+    });
+
 });

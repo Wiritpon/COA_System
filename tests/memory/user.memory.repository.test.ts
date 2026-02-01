@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "bun:test";
-import { UserMemoryRepository } from "../src/modules/core/persistents/memory/user.memory.repository";
+import { UserMemoryRepository } from "../../src/modules/core/persistents/memory/user.memory.repository";
 
 describe("UserMemoryRepository", () => {
     let repository: UserMemoryRepository;
@@ -97,5 +97,21 @@ describe("UserMemoryRepository", () => {
 
         expect(result.data.length).toBe(1);
         expect(result.data[0].username).toBe("alice");
+    });
+
+    it("should sort users in pagination", async () => {
+        await repository.create({ username: "c_user", email: "c@e.com", password: "p" });
+        await repository.create({ username: "a_user", email: "a@e.com", password: "p" });
+        await repository.create({ username: "b_user", email: "b@e.com", password: "p" });
+
+        const result = await repository.paginate({
+            page: 1,
+            limit: 10,
+            sort: [{ key: "username", order: "asc" }]
+        });
+
+        expect(result.data[0].username).toBe("a_user");
+        expect(result.data[1].username).toBe("b_user");
+        expect(result.data[2].username).toBe("c_user");
     });
 });

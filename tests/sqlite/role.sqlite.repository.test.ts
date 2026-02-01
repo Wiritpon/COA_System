@@ -1,11 +1,37 @@
-import { describe, it, expect, beforeEach } from "bun:test";
-import { RoleMemoryRepository } from "../src/modules/core/persistents/memory/role.memory.repository";
+import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { createClient } from "@libsql/client";
+import { drizzle } from "drizzle-orm/libsql";
+import { migrate } from "drizzle-orm/libsql/migrator";
+import { sql } from "drizzle-orm";
+import { RoleSqliteRepository } from "../../src/modules/core/persistents/sqlite/repositories/role.sqlite.repository";
+import { rolesTable } from "../../src/modules/core/persistents/sqlite/schema/role.sqlite.schema";
+import { pushSQLiteSchema } from "drizzle-kit/api";
 
-describe("RoleMemoryRepository", () => {
-    let repository: RoleMemoryRepository;
+describe("RoleSqliteRepository", () => {
+    let repository: RoleSqliteRepository;
+    let db: ReturnType<typeof drizzle>;
+    let client: ReturnType<typeof createClient>;
 
-    beforeEach(() => {
-        repository = new RoleMemoryRepository();
+    beforeEach(async () => {
+        client = createClient({ url: ":memory:" });
+        db = drizzle(client);
+
+        const databaseConnection = drizzle(client, { schema: { rolesTable } });
+
+        // Use drizzle-kit to push schema
+        const { apply, statementsToExecute } = await pushSQLiteSchema({ rolesTable }, databaseConnection);
+
+        if (statementsToExecute.length > 0) {
+            await apply();
+        }
+
+        repository = new RoleSqliteRepository(db);
+    });
+
+    afterEach(() => {
+        // Closing the client is important, but with cache=shared the DB might persist in memory 
+        // until the process exits or all connections close. Explicit DROP in beforeEach handles this.
+        client.close();
     });
 
     it("should create a role", async () => {
@@ -32,7 +58,8 @@ describe("RoleMemoryRepository", () => {
     });
 
     it("should throw error if role not found by id", async () => {
-        expect(repository.findById(999)).rejects.toThrow("Role not found");
+        // Updated expectation to match generic repository behavior
+        expect(repository.findById(9999)).rejects.toThrow("Role not found");
     });
 
     it("should update a role", async () => {
@@ -47,6 +74,10 @@ describe("RoleMemoryRepository", () => {
         expect(updated.updatedAt.getTime()).toBeGreaterThanOrEqual(created.updatedAt.getTime());
     });
 
+    it("should throw error if role not found by id for update", async () => {
+        expect(repository.update(9999, { description: "Updated Editor role" })).rejects.toThrow("Role not found");
+    });
+
     it("should delete a role (soft delete)", async () => {
         const created = await repository.create({
             name: "guest",
@@ -56,6 +87,10 @@ describe("RoleMemoryRepository", () => {
         const deleted = await repository.delete(created.id);
         expect(deleted.deletedAt).toBeDefined();
         expect(deleted.deletedAt).not.toBeNull();
+    });
+
+    it("should throw error if role not found by id for delete", async () => {
+        expect(repository.delete(9999)).rejects.toThrow("Role not found");
     });
 
     it("should find all roles", async () => {
