@@ -1,4 +1,4 @@
-import { BaseEntity } from "../../../shared/domains/baseEntity";
+import { BaseEntity } from "../../../../common/domains/baseEntity";
 
 export type RoleEntity = {
     name: string;

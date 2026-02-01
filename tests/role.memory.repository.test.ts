@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "bun:test";
-import { RoleMemoryRepository } from "../src/core/persistents/memory/role.memory.repository";
+import { RoleMemoryRepository } from "../src/modules/core/persistents/memory/role.memory.repository";
 
 describe("RoleMemoryRepository", () => {
     let repository: RoleMemoryRepository;

@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
-import { RoleSqliteRepository } from "../src/core/persistents/sqlite/repositories/role.sqlite.repository";
+import { RoleSqliteRepository } from "../src/modules/core/persistents/sqlite/repositories/role.sqlite.repository";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import { migrate } from "drizzle-orm/libsql/migrator";
-import { rolesTable } from "../src/core/persistents/sqlite/schema/role.sqlite.schema";
+import { rolesTable } from "../src/modules/core/persistents/sqlite/schema/role.sqlite.schema";
 import { sql } from "drizzle-orm";
 
 describe("RoleSqliteRepository", () => {

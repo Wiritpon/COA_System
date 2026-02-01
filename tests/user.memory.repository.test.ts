@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "bun:test";
-import { UserMemoryRepository } from "../src/core/persistents/memory/user.memory.repository";
+import { UserMemoryRepository } from "../src/modules/core/persistents/memory/user.memory.repository";
 
 describe("UserMemoryRepository", () => {
     let repository: UserMemoryRepository;

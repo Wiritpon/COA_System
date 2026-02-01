@@ -1,38 +1,39 @@
 import { BaseEntity } from "../domains/baseEntity";
-import { IRepository } from "../repository";
 import { TPaginateQuery, TPaginateResult } from "../types";
+import { IRepository } from "./repository.interface";
 
-export class GenericMemoryRepository<AnyEntity extends BaseEntity> implements IRepository<AnyEntity> {
-    private data: AnyEntity[] = [];
+//AE = AnyEntity
+export class GenericMemoryRepository<AE extends BaseEntity> implements IRepository<AE> {
+    private data: AE[] = [];
     private nextId = 1;
 
     constructor(private readonly entityName: string) {
 
     }
 
-    async create(entity: Omit<AnyEntity, keyof BaseEntity>): Promise<AnyEntity> {
-        const row: AnyEntity = {
+    async create(entity: Omit<AE, keyof BaseEntity>): Promise<AE> {
+        const row: AE = {
             ...entity,
             id: this.nextId++,
             createdAt: new Date(),
             updatedAt: new Date(),
             deletedAt: null
-        } as AnyEntity
+        } as AE
         this.data.push(row);
         return row;
     }
-    async update(id: number, entity: Partial<Omit<AnyEntity, keyof BaseEntity>>): Promise<AnyEntity> {
+    async update(id: number, entity: Partial<Omit<AE, keyof BaseEntity>>): Promise<AE> {
         const user = this.data.find(user => user.id === id);
         if (!user) {
             throw new Error(`${this.entityName} not found`);
         }
-        let updatedUser: AnyEntity = { ...user };
+        let updatedUser: AE = { ...user };
         updatedUser = { ...updatedUser, ...entity };
         updatedUser.updatedAt = new Date();
         this.data = this.data.map(user => user.id === id ? updatedUser : user);
         return updatedUser;
     }
-    async delete(id: number): Promise<AnyEntity> {
+    async delete(id: number): Promise<AE> {
         const user = this.data.find(user => user.id === id);
         if (!user) {
             throw new Error(`${this.entityName} not found`);
@@ -41,25 +42,25 @@ export class GenericMemoryRepository<AnyEntity extends BaseEntity> implements IR
         this.data = this.data.map(user => user.id === id ? user : user);
         return user;
     }
-    async findById(id: number): Promise<AnyEntity> {
+    async findById(id: number): Promise<AE> {
         const user = this.data.find(user => user.id === id);
         if (!user) {
             throw new Error(`${this.entityName} not found`);
         }
         return user;
     }
-    async findAll(): Promise<AnyEntity[]> {
+    async findAll(): Promise<AE[]> {
         return this.data;
     }
-    async paginate(query: TPaginateQuery<AnyEntity>): Promise<TPaginateResult<AnyEntity>> {
+    async paginate(query: TPaginateQuery<AE>): Promise<TPaginateResult<AE>> {
         const { page = 1, limit = 10 } = query;
         const offset = (page - 1) * limit;
-        let data: AnyEntity[] = this.data;
+        let data: AE[] = this.data;
         //filter data via query.filters
         if (query.filter) {
             data = this.data.filter(row => {
                 return query.filter!.every(filter => {
-                    const rowValue = row[filter.key as keyof AnyEntity];
+                    const rowValue = row[filter.key as keyof AE];
                     if (filter.operator === "=") {
                         return rowValue === filter.value;
                     } else if (filter.operator === "!=") {

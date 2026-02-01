@@ -1,10 +1,7 @@
-//B = Base Entity
-//C = Create Entity
 
-import { BaseEntity } from "./domains/baseEntity";
-import { TPaginateQuery, TPaginateResult } from "./types";
+import { BaseEntity } from "../domains/baseEntity";
+import { TPaginateQuery, TPaginateResult } from "../types";
 
-//U = Update Entity
 export interface IRepository<AnyEntity extends BaseEntity> {
 
     create(entity: Omit<AnyEntity, keyof BaseEntity>): Promise<AnyEntity>;

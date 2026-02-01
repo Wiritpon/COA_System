@@ -3,7 +3,7 @@ import { LibSQLDatabase } from "drizzle-orm/libsql";
 import { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { BaseEntity, TimestampEntity } from "../domains/baseEntity";
 import { TPaginateQuery, TPaginateResult } from "../types";
-import { IRepository } from "../repository";
+import { IRepository } from "./repository.interface";
 
 export const rowToEntity = <AnyEntity extends BaseEntity>(row: any): AnyEntity => {
     return {
@@ -13,28 +13,29 @@ export const rowToEntity = <AnyEntity extends BaseEntity>(row: any): AnyEntity =
         deletedAt: row.deletedAt ? new Date(row.deletedAt) : null,
     };
 }
-
-export class GenericSqliteRepository<AnyEntity extends BaseEntity, Table extends SQLiteTable> implements IRepository<AnyEntity> {
+//AE = Any Entity
+//TB = Table
+export class GenericSqliteRepository<AE extends BaseEntity, TB extends SQLiteTable> implements IRepository<AE> {
     constructor(protected db: LibSQLDatabase<any>,
         protected entityName: string,
-        protected table: Table,
-        protected idColumn: keyof Table,
-        protected deletedAtColumn: keyof Table
+        protected table: TB,
+        protected idColumn: keyof TB,
+        protected deletedAtColumn: keyof TB
     ) { }
 
-    async create(entity: Omit<AnyEntity, keyof TimestampEntity | "deletedAt" | "id">): Promise<AnyEntity> {
+    async create(entity: Omit<AE, keyof TimestampEntity | "deletedAt" | "id">): Promise<AE> {
         const now = new Date().toISOString();
         const payload = {
             ...entity,
             createdAt: now,
             updatedAt: now,
             deletedAt: null
-        } as Table["$inferInsert"];
+        } as TB["$inferInsert"];
         const [result] = await this.db.insert(this.table).values(payload).returning();
-        return rowToEntity<AnyEntity>(result);
+        return rowToEntity<AE>(result);
     }
 
-    async update(id: number, entity: Partial<Omit<AnyEntity, keyof TimestampEntity | "deletedAt" | "id">>): Promise<AnyEntity> {
+    async update(id: number, entity: Partial<Omit<AE, keyof TimestampEntity | "deletedAt" | "id">>): Promise<AE> {
         //check not found
         const [checkResult] = await this.db.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
         if (!checkResult) {
@@ -44,11 +45,11 @@ export class GenericSqliteRepository<AnyEntity extends BaseEntity, Table extends
         const payload = {
             ...entity,
             updatedAt: new Date().toISOString()
-        } as Table["$inferSelect"];
+        } as TB["$inferSelect"];
         const [result] = await this.db.update(this.table).set(payload).where(eq(this.table[this.idColumn] as any, id)).returning();
-        return rowToEntity<AnyEntity>(result);
+        return rowToEntity<AE>(result);
     }
-    async delete(id: number): Promise<AnyEntity> {
+    async delete(id: number): Promise<AE> {
         //check not found
         const [checkResult] = await this.db.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
         if (!checkResult) {
@@ -57,20 +58,20 @@ export class GenericSqliteRepository<AnyEntity extends BaseEntity, Table extends
         const [result] = await this.db.update(this.table).set(
             { [this.deletedAtColumn]: new Date().toISOString() } as any
         ).where(eq(this.table[this.idColumn] as any, id)).returning();
-        return rowToEntity<AnyEntity>(result);
+        return rowToEntity<AE>(result);
     }
-    async findById(id: number): Promise<AnyEntity> {
+    async findById(id: number): Promise<AE> {
         const [result] = await this.db.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
         if (!result) {
             throw new Error(`${this.entityName} not found`); // Match memory repo behavior
         }
-        return rowToEntity<AnyEntity>(result);
+        return rowToEntity<AE>(result);
     }
-    async findAll(): Promise<AnyEntity[]> {
+    async findAll(): Promise<AE[]> {
         const result = await this.db.select().from(this.table);
-        return result.map(rowToEntity<AnyEntity>);
+        return result.map(rowToEntity<AE>);
     }
-    async paginate(query: TPaginateQuery<AnyEntity>): Promise<TPaginateResult<AnyEntity>> {
+    async paginate(query: TPaginateQuery<AE>): Promise<TPaginateResult<AE>> {
         const { page = 1, limit = 10 } = query;
         const offset = (page - 1) * limit;
 
@@ -78,7 +79,7 @@ export class GenericSqliteRepository<AnyEntity extends BaseEntity, Table extends
 
         if (query.filter) {
             query.filter.forEach(filter => {
-                const col = this.table[filter.key as keyof Table] as any;
+                const col = this.table[filter.key as keyof TB] as any;
                 if (filter.operator === "=") {
                     conditions.push(eq(col, filter.value));
                 } else if (filter.operator === "!=") {
@@ -112,7 +113,7 @@ export class GenericSqliteRepository<AnyEntity extends BaseEntity, Table extends
 
         if (query.sort) {
             query.sort.forEach(sort => {
-                const col = this.table[sort.key as keyof Table] as any;
+                const col = this.table[sort.key as keyof TB] as any;
                 if (sort.order === "asc") {
                     orderBy.push(asc(col));
                 } else {
@@ -141,7 +142,7 @@ export class GenericSqliteRepository<AnyEntity extends BaseEntity, Table extends
         ]);
 
         return {
-            data: data.map(rowToEntity<AnyEntity>),
+            data: data.map(rowToEntity<AE>),
             page,
             limit,
             total: totalCount,

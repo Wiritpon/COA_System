@@ -1,4 +1,4 @@
-import { GenericMemoryRepository } from "../../../shared/persistents/memory.utils";
+import { GenericMemoryRepository } from "../../../../common/repositories/generic.memory.repository";
 import { UserEntity } from "../../domains/entities/user.entity";
 import { IUserRepository } from "../../domains/repositories/user.repository";
 
