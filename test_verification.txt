@@ -1,0 +1,18 @@
+bun test v1.3.6 (d530ed99)
+
+tests\role.sqlite.repository.test.ts:
+(pass) RoleSqliteRepository > should create a role [16.00ms]
+(pass) RoleSqliteRepository > should find a role by id
+(pass) RoleSqliteRepository > should throw error if role not found by id
+(pass) RoleSqliteRepository > should update a role
+(pass) RoleSqliteRepository > should throw error if role not found by id for update
+(pass) RoleSqliteRepository > should delete a role (soft delete) [16.00ms]
+(pass) RoleSqliteRepository > should throw error if role not found by id for delete
+(pass) RoleSqliteRepository > should find all roles
+(pass) RoleSqliteRepository > should paginate roles [15.00ms]
+(pass) RoleSqliteRepository > should filter roles in pagination
+
+ 10 pass
+ 0 fail
+ 22 expect() calls
+Ran 10 tests across 1 file. [200.00ms]

@@ -1,6 +1,6 @@
 import { ColumnBuilderBaseConfig, ColumnDataType } from "drizzle-orm";
 import { int, SQLiteColumnBuilderBase, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { UserEntity } from "../../domains/entities/user.entity";
+import { UserEntity } from "../../../domains/entities/user.entity";
 
 
 export const usersTable = sqliteTable("users", {

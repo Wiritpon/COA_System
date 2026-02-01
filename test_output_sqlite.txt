@@ -1,0 +1,80 @@
+bun test v1.3.6 (d530ed99)
+
+tests\role.sqlite.repository.test.ts:
+(pass) RoleSqliteRepository > should create a role [15.00ms]
+(pass) RoleSqliteRepository > should find a role by id
+(pass) RoleSqliteRepository > should throw error if role not found by id [16.00ms]
+(pass) RoleSqliteRepository > should update a role
+(pass) RoleSqliteRepository > should delete a role (soft delete)
+90 |     it("should find all roles", async () => {
+91 |         await repository.create({ name: "role1", description: "d1" });
+92 |         await repository.create({ name: "role2", description: "d2" });
+93 | 
+94 |         const all = await repository.findAll();
+95 |         expect(all.length).toBe(2);
+                                ^
+error: expect(received).toBe(expected)
+
+Expected: 2
+Received: 6
+
+      at <anonymous> (D:\zzbyws\fullstackdev\tests\role.sqlite.repository.test.ts:95:28)
+(fail) RoleSqliteRepository > should find all roles
+38 |   async queryWithCache(queryString, params, query) {
+39 |     if (this.cache === void 0 || is(this.cache, NoopCache) || this.queryMetadata === void 0) {
+40 |       try {
+41 |         return await query();
+42 |       } catch (e) {
+43 |         throw new DrizzleQueryError(queryString, params, e);
+                   ^
+error: Failed query: insert into "roles" ("id", "name", "description", "created_at", "updated_at", "deleted_at") values (null, ?, ?, ?, ?, ?) returning "id", "name", "description", "created_at", "updated_at", "deleted_at"
+params: role1,d1,2026-02-01T11:48:07.772Z,2026-02-01T11:48:07.772Z,
+  query: "insert into \"roles\" (\"id\", \"name\", \"description\", \"created_at\", \"updated_at\", \"deleted_at\") values (null, ?, ?, ?, ?, ?) returning \"id\", \"name\", \"description\", \"created_at\", \"updated_at\", \"deleted_at\"",
+ params: [
+  "role1", "d1", "2026-02-01T11:48:07.772Z", "2026-02-01T11:48:07.772Z", null
+],
+
+      at queryWithCache (D:\zzbyws\fullstackdev\node_modules\drizzle-orm\sqlite-core\session.js:43:15)
+
+429 | }
+430 | function mapSqliteError(e) {
+431 |     if (e instanceof Database.SqliteError) {
+432 |         const extendedCode = e.code;
+433 |         const code = mapToBaseCode(e.rawCode);
+434 |         return new LibsqlError(e.message, code, extendedCode, e.rawCode, e);
+                     ^
+LibsqlError: SQLITE_CONSTRAINT: UNIQUE constraint failed: roles.description
+ extendedCode: "SQLITE_CONSTRAINT_UNIQUE",
+    rawCode: 2067,
+       code: "SQLITE_CONSTRAINT"
+
+      at mapSqliteError (D:\zzbyws\fullstackdev\node_modules\@libsql\client\lib-esm\sqlite3.js:434:16)
+      at executeStmt (D:\zzbyws\fullstackdev\node_modules\@libsql\client\lib-esm\sqlite3.js:337:15)
+      at execute (D:\zzbyws\fullstackdev\node_modules\@libsql\client\lib-esm\sqlite3.js:70:19)
+      at <anonymous> (D:\zzbyws\fullstackdev\node_modules\drizzle-orm\libsql\session.js:195:61)
+      at <anonymous> (D:\zzbyws\fullstackdev\node_modules\drizzle-orm\libsql\session.js:193:62)
+      at queryWithCache (D:\zzbyws\fullstackdev\node_modules\drizzle-orm\sqlite-core\session.js:41:22)
+      at queryWithCache (D:\zzbyws\fullstackdev\node_modules\drizzle-orm\sqlite-core\session.js:38:24)
+      at values (D:\zzbyws\fullstackdev\node_modules\drizzle-orm\libsql\session.js:193:23)
+      at values (D:\zzbyws\fullstackdev\node_modules\drizzle-orm\libsql\session.js:190:16)
+      at all (D:\zzbyws\fullstackdev\node_modules\drizzle-orm\libsql\session.js:136:29)
+(fail) RoleSqliteRepository > should paginate roles [16.00ms]
+118 |             page: 1,
+119 |             limit: 10,
+120 |             filter: [{ key: "name", operator: "=", value: "admin" }]
+121 |         });
+122 | 
+123 |         expect(result.data.length).toBe(1);
+                                         ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 2
+
+      at <anonymous> (D:\zzbyws\fullstackdev\tests\role.sqlite.repository.test.ts:123:36)
+(fail) RoleSqliteRepository > should filter roles in pagination
+
+ 5 pass
+ 3 fail
+ 14 expect() calls
+Ran 8 tests across 1 file. [205.00ms]

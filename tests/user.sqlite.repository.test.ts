@@ -1,11 +1,9 @@
-import { describe, it, expect, beforeEach, afterEach } from "bun:test";
-import { drizzle, LibSQLDatabase } from "drizzle-orm/libsql";
 import { createClient } from "@libsql/client";
-import { migrate } from "drizzle-orm/libsql/migrator";
-import { UserSqliteRepository } from "../src/core/persistents/sqlite/user.sqlite.repository";
-import { usersTable } from "../src/core/persistents/sqlite/user.sqlite.schema";
-import { eq } from "drizzle-orm";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { pushSQLiteSchema } from "drizzle-kit/api";
+import { drizzle, LibSQLDatabase } from "drizzle-orm/libsql";
+import { UserSqliteRepository } from "../src/core/persistents/sqlite/repositories/user.sqlite.repository";
+import { usersTable } from "../src/core/persistents/sqlite/schema/user.sqlite.schema";
 
 describe("UserSqliteRepository", () => {
     let db: LibSQLDatabase;

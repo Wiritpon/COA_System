@@ -26,8 +26,3 @@ export type TPaginateQuery<T> = {
     filter?: TFilterQuery<T>;
     sort?: TSortQuery<T>;
 }
-
-
-
-
-

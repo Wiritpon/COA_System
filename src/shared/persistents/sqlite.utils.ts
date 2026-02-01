@@ -1,12 +1,9 @@
 import { and, asc, between, count, desc, eq, gt, gte, ilike, inArray, lt, lte, ne, notInArray, SQL } from "drizzle-orm";
 import { LibSQLDatabase } from "drizzle-orm/libsql";
-import { BaseEntity, TimestampEntity } from "../../../shared/domains/baseEntity";
-import { TPaginateQuery, TPaginateResult } from "../../../shared/types";
-import { UserEntity } from "../../domains/entities/user.entity";
-import { IUserRepository } from "../../domains/repositories/user.repository";
-import { usersTable } from "./user.sqlite.schema";
 import { SQLiteTable } from "drizzle-orm/sqlite-core";
-import { IRepository } from "../../../shared/repository";
+import { BaseEntity, TimestampEntity } from "../domains/baseEntity";
+import { TPaginateQuery, TPaginateResult } from "../types";
+import { IRepository } from "../repository";
 
 export const rowToEntity = <AnyEntity extends BaseEntity>(row: any): AnyEntity => {
     return {
@@ -19,6 +16,7 @@ export const rowToEntity = <AnyEntity extends BaseEntity>(row: any): AnyEntity =
 
 export class GenericSqliteRepository<AnyEntity extends BaseEntity, Table extends SQLiteTable> implements IRepository<AnyEntity> {
     constructor(protected db: LibSQLDatabase<any>,
+        protected entityName: string,
         protected table: Table,
         protected idColumn: keyof Table,
         protected deletedAtColumn: keyof Table
@@ -37,6 +35,12 @@ export class GenericSqliteRepository<AnyEntity extends BaseEntity, Table extends
     }
 
     async update(id: number, entity: Partial<Omit<AnyEntity, keyof TimestampEntity | "deletedAt" | "id">>): Promise<AnyEntity> {
+        //check not found
+        const [checkResult] = await this.db.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
+        if (!checkResult) {
+            throw new Error(`${this.entityName} not found`);
+        }
+
         const payload = {
             ...entity,
             updatedAt: new Date().toISOString()
@@ -45,6 +49,11 @@ export class GenericSqliteRepository<AnyEntity extends BaseEntity, Table extends
         return rowToEntity<AnyEntity>(result);
     }
     async delete(id: number): Promise<AnyEntity> {
+        //check not found
+        const [checkResult] = await this.db.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
+        if (!checkResult) {
+            throw new Error(`${this.entityName} not found`);
+        }
         const [result] = await this.db.update(this.table).set(
             { [this.deletedAtColumn]: new Date().toISOString() } as any
         ).where(eq(this.table[this.idColumn] as any, id)).returning();
@@ -53,7 +62,7 @@ export class GenericSqliteRepository<AnyEntity extends BaseEntity, Table extends
     async findById(id: number): Promise<AnyEntity> {
         const [result] = await this.db.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
         if (!result) {
-            throw new Error("User not found"); // Match memory repo behavior
+            throw new Error(`${this.entityName} not found`); // Match memory repo behavior
         }
         return rowToEntity<AnyEntity>(result);
     }
@@ -138,12 +147,5 @@ export class GenericSqliteRepository<AnyEntity extends BaseEntity, Table extends
             total: totalCount,
             totalPages: Math.ceil(totalCount / limit)
         };
-    }
-}
-
-export class UserSqliteRepository extends GenericSqliteRepository<UserEntity, typeof usersTable> implements IUserRepository {
-
-    constructor(db: LibSQLDatabase<any>) {
-        super(db, usersTable, "id", "deletedAt");
     }
 }
