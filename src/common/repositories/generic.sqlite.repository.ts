@@ -13,6 +13,14 @@ export const rowToEntity = <AnyEntity extends BaseEntity>(row: any): AnyEntity =
         deletedAt: row.deletedAt ? new Date(row.deletedAt) : null,
     };
 }
+
+export const rowToTimestampEntity = <AnyEntity extends TimestampEntity>(row: any): AnyEntity => {
+    return {
+        ...row,
+        createdAt: new Date(row.createdAt),
+        updatedAt: new Date(row.updatedAt),
+    };
+}
 //AE = Any Entity
 //TB = Table
 export class GenericSqliteRepository<AE extends BaseEntity, TB extends SQLiteTable> implements IRepository<AE> {
@@ -149,4 +157,165 @@ export class GenericSqliteRepository<AE extends BaseEntity, TB extends SQLiteTab
             totalPages: Math.ceil(totalCount / limit)
         };
     }
+}
+
+
+export async function sqlitePaginateFunction<AE extends BaseEntity, TB extends SQLiteTable>(db: LibSQLDatabase<any>, table: TB, query: TPaginateQuery<AE>): Promise<TPaginateResult<AE>> {
+
+    const { page = 1, limit = 10 } = query;
+    const offset = (page - 1) * limit;
+
+    let conditions: SQL[] = []
+
+    if (query.filter) {
+        query.filter.forEach(filter => {
+            const col = table[filter.key as keyof TB] as any;
+            if (filter.operator === "=") {
+                conditions.push(eq(col, filter.value));
+            } else if (filter.operator === "!=") {
+                conditions.push(ne(col, filter.value));
+            } else if (filter.operator === ">") {
+                conditions.push(gt(col, filter.value));
+            } else if (filter.operator === "<") {
+                conditions.push(lt(col, filter.value));
+            } else if (filter.operator === ">=") {
+                conditions.push(gte(col, filter.value));
+            } else if (filter.operator === "<=") {
+                conditions.push(lte(col, filter.value));
+            } else if (filter.operator === "like") {
+                conditions.push(ilike(col, filter.value));
+            } else if (filter.operator === "ilike") {
+                conditions.push(ilike(col, filter.value));
+            } else if (filter.operator === "in") {
+                conditions.push(inArray(col, filter.value));
+            } else if (filter.operator === "not in") {
+                if (!Array.isArray(filter.value)) {
+                    return;
+                }
+                conditions.push(notInArray(col, filter.value));
+            } else if (filter.operator === "between") {
+                conditions.push(between(col, filter.value[0], filter.value[1]));
+            }
+        })
+    }
+
+    let orderBy: SQL[] = []
+
+    if (query.sort) {
+        query.sort.forEach(sort => {
+            const col = table[sort.key as keyof TB] as any;
+            if (sort.order === "asc") {
+                orderBy.push(asc(col));
+            } else {
+                orderBy.push(desc(col));
+            }
+        })
+    }
+
+    let baseQuery = db.select().from(table).$dynamic();
+    let countQuery = db.select({ count: count() }).from(table).$dynamic();
+
+    if (query.filter) {
+        baseQuery = baseQuery.where(and(...conditions));
+        countQuery = countQuery.where(and(...conditions));
+    }
+
+    if (query.sort) {
+        baseQuery = baseQuery.orderBy(...orderBy);
+    }
+
+    baseQuery = baseQuery.limit(limit).offset(offset);
+
+    const [data, [{ count: totalCount }]] = await Promise.all([
+        baseQuery,
+        countQuery
+    ]);
+
+    return {
+        data: data.map(rowToEntity<AE>),
+        page,
+        limit,
+        total: totalCount,
+        totalPages: Math.ceil(totalCount / limit)
+    };
+}
+
+export async function simpleEntityPaginateFunction<AE, TB extends SQLiteTable>(db: LibSQLDatabase<any>, table: TB, query: TPaginateQuery<AE>): Promise<TPaginateResult<AE>> {
+
+    const { page = 1, limit = 10 } = query;
+    const offset = (page - 1) * limit;
+
+    let conditions: SQL[] = []
+
+    if (query.filter) {
+        query.filter.forEach(filter => {
+            const col = table[filter.key as keyof TB] as any;
+            if (filter.operator === "=") {
+                conditions.push(eq(col, filter.value));
+            } else if (filter.operator === "!=") {
+                conditions.push(ne(col, filter.value));
+            } else if (filter.operator === ">") {
+                conditions.push(gt(col, filter.value));
+            } else if (filter.operator === "<") {
+                conditions.push(lt(col, filter.value));
+            } else if (filter.operator === ">=") {
+                conditions.push(gte(col, filter.value));
+            } else if (filter.operator === "<=") {
+                conditions.push(lte(col, filter.value));
+            } else if (filter.operator === "like") {
+                conditions.push(ilike(col, filter.value));
+            } else if (filter.operator === "ilike") {
+                conditions.push(ilike(col, filter.value));
+            } else if (filter.operator === "in") {
+                conditions.push(inArray(col, filter.value));
+            } else if (filter.operator === "not in") {
+                if (!Array.isArray(filter.value)) {
+                    return;
+                }
+                conditions.push(notInArray(col, filter.value));
+            } else if (filter.operator === "between") {
+                conditions.push(between(col, filter.value[0], filter.value[1]));
+            }
+        })
+    }
+
+    let orderBy: SQL[] = []
+
+    if (query.sort) {
+        query.sort.forEach(sort => {
+            const col = table[sort.key as keyof TB] as any;
+            if (sort.order === "asc") {
+                orderBy.push(asc(col));
+            } else {
+                orderBy.push(desc(col));
+            }
+        })
+    }
+
+    let baseQuery = db.select().from(table).$dynamic();
+    let countQuery = db.select({ count: count() }).from(table).$dynamic();
+
+    if (query.filter) {
+        baseQuery = baseQuery.where(and(...conditions));
+        countQuery = countQuery.where(and(...conditions));
+    }
+
+    if (query.sort) {
+        baseQuery = baseQuery.orderBy(...orderBy);
+    }
+
+    baseQuery = baseQuery.limit(limit).offset(offset);
+
+    const [data, [{ count: totalCount }]] = await Promise.all([
+        baseQuery,
+        countQuery
+    ]);
+
+    return {
+        data: data.map((row) => row as unknown as AE),
+        page,
+        limit,
+        total: totalCount,
+        totalPages: Math.ceil(totalCount / limit)
+    };
 }

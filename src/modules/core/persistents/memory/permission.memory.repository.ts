@@ -1,4 +1,5 @@
-import { BaseEntity } from "../../../../common/domains/baseEntity";
+import { TimestampEntity } from "../../../../common/domains/baseEntity";
+import { paginateFunction } from "../../../../common/repositories/generic.memory.repository";
 import { TPaginateQuery, TPaginateResult } from "../../../../common/types";
 import { PermissionEntity } from "../../domains/entities/permission.entity";
 import { IPermissionRepository } from "../../domains/repositories/permission.repository";
@@ -10,7 +11,7 @@ export class PermissionMemoryRepository implements IPermissionRepository {
     constructor(private readonly entityName: string) {
 
     }
-    async create(entity: Omit<PermissionEntity, keyof BaseEntity>): Promise<PermissionEntity> {
+    async create(entity: Omit<PermissionEntity, keyof TimestampEntity>): Promise<PermissionEntity> {
         //check name is unique
         const existing = this.data.find(row => row.name === entity.name);
         if (existing) {
@@ -24,7 +25,7 @@ export class PermissionMemoryRepository implements IPermissionRepository {
         this.data.push(row);
         return row;
     }
-    async update(name: PermissionEntity["name"], entity: Partial<Omit<PermissionEntity, keyof BaseEntity>>): Promise<PermissionEntity> {
+    async update(name: PermissionEntity["name"], entity: Partial<Omit<PermissionEntity, keyof TimestampEntity>>): Promise<PermissionEntity> {
         const existing = this.data.find(row => row.name === name);
         if (!existing) {
             throw new Error("Permission not found");
@@ -32,7 +33,6 @@ export class PermissionMemoryRepository implements IPermissionRepository {
         const row: PermissionEntity = {
             ...existing,
             ...entity,
-            updatedAt: new Date()
         } as PermissionEntity
         this.data = this.data.map(row => row.name === name ? row : row);
         return row;
@@ -58,7 +58,7 @@ export class PermissionMemoryRepository implements IPermissionRepository {
         return this.data;
     }
     async paginate(query: TPaginateQuery<PermissionEntity>): Promise<TPaginateResult<PermissionEntity>> {
-        return this.paginate(query);
+        return paginateFunction(this.data, query);
     }
 
 }
