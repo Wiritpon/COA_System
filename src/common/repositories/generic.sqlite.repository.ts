@@ -1,9 +1,9 @@
 import { and, asc, between, count, desc, eq, gt, gte, ilike, inArray, lt, lte, ne, notInArray, SQL } from "drizzle-orm";
 import { LibSQLDatabase } from "drizzle-orm/libsql";
 import { SQLiteTable } from "drizzle-orm/sqlite-core";
-import { BaseEntity, TimestampEntity } from "../domains/baseEntity";
+import { BaseEntity, IdentityEntity, SoftDeleteEntity, TimestampEntity } from "../domains/baseEntity";
 import { TPaginateQuery, TPaginateResult } from "../types";
-import { IRepository } from "./repository.interface";
+import { IRepository, ITransactionalRepository } from "./repository.interface";
 
 export const rowToEntity = <AnyEntity extends BaseEntity>(row: any): AnyEntity => {
     return {
@@ -21,9 +21,7 @@ export const rowToTimestampEntity = <AnyEntity extends TimestampEntity>(row: any
         updatedAt: new Date(row.updatedAt),
     };
 }
-//AE = Any Entity
-//TB = Table
-export class GenericSqliteRepository<AE extends BaseEntity, TB extends SQLiteTable> implements IRepository<AE> {
+export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB extends SQLiteTable> implements ITransactionalRepository<AE> {
     constructor(protected db: LibSQLDatabase<any>,
         protected entityName: string,
         protected table: TB,
@@ -31,7 +29,7 @@ export class GenericSqliteRepository<AE extends BaseEntity, TB extends SQLiteTab
         protected deletedAtColumn: keyof TB
     ) { }
 
-    async create(entity: Omit<AE, keyof TimestampEntity | "deletedAt" | "id">): Promise<AE> {
+    async create(entity: Omit<AE, keyof BaseEntity>, transaction?: LibSQLDatabase<any>): Promise<AE> {
         const now = new Date().toISOString();
         const payload = {
             ...entity,
@@ -39,13 +37,15 @@ export class GenericSqliteRepository<AE extends BaseEntity, TB extends SQLiteTab
             updatedAt: now,
             deletedAt: null
         } as TB["$inferInsert"];
-        const [result] = await this.db.insert(this.table).values(payload).returning();
+        const client = transaction || this.db;
+        const [result] = await client.insert(this.table).values(payload).returning();
         return rowToEntity<AE>(result);
     }
 
-    async update(id: number, entity: Partial<Omit<AE, keyof TimestampEntity | "deletedAt" | "id">>): Promise<AE> {
+    async update(id: number, entity: Partial<Omit<AE, keyof TimestampEntity | "deletedAt" | "id">>, transaction?: LibSQLDatabase<any>): Promise<AE> {
         //check not found
-        const [checkResult] = await this.db.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
+        const client = transaction || this.db;
+        const [checkResult] = await client.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
         if (!checkResult) {
             throw new Error(`${this.entityName} not found`);
         }
@@ -54,32 +54,36 @@ export class GenericSqliteRepository<AE extends BaseEntity, TB extends SQLiteTab
             ...entity,
             updatedAt: new Date().toISOString()
         } as TB["$inferSelect"];
-        const [result] = await this.db.update(this.table).set(payload).where(eq(this.table[this.idColumn] as any, id)).returning();
+        const [result] = await client.update(this.table).set(payload).where(eq(this.table[this.idColumn] as any, id)).returning();
         return rowToEntity<AE>(result);
     }
-    async delete(id: number): Promise<AE> {
+    async delete(id: number, transaction?: LibSQLDatabase<any>): Promise<AE> {
         //check not found
-        const [checkResult] = await this.db.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
+        const client = transaction || this.db;
+        const [checkResult] = await client.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
         if (!checkResult) {
             throw new Error(`${this.entityName} not found`);
         }
-        const [result] = await this.db.update(this.table).set(
+        const [result] = await client.update(this.table).set(
             { [this.deletedAtColumn]: new Date().toISOString() } as any
         ).where(eq(this.table[this.idColumn] as any, id)).returning();
         return rowToEntity<AE>(result);
     }
-    async findById(id: number): Promise<AE> {
-        const [result] = await this.db.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
+    async findById(id: number, transaction?: LibSQLDatabase<any>): Promise<AE> {
+        const client = transaction || this.db;
+        const [result] = await client.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
         if (!result) {
             throw new Error(`${this.entityName} not found`); // Match memory repo behavior
         }
         return rowToEntity<AE>(result);
     }
-    async findAll(): Promise<AE[]> {
-        const result = await this.db.select().from(this.table);
+    async findAll(transaction?: LibSQLDatabase<any>): Promise<AE[]> {
+        const client = transaction || this.db;
+        const result = await client.select().from(this.table);
         return result.map(rowToEntity<AE>);
     }
-    async paginate(query: TPaginateQuery<AE>): Promise<TPaginateResult<AE>> {
+    async paginate(query: TPaginateQuery<AE>, transaction?: LibSQLDatabase<any>): Promise<TPaginateResult<AE>> {
+        const client = transaction || this.db;
         const { page = 1, limit = 10 } = query;
         const offset = (page - 1) * limit;
 
@@ -318,4 +322,37 @@ export async function simpleEntityPaginateFunction<AE, TB extends SQLiteTable>(d
         total: totalCount,
         totalPages: Math.ceil(totalCount / limit)
     };
+}
+
+//AE = Any Entity
+//TB = Table
+export class GenericSqliteRepository<AE extends BaseEntity, TB extends SQLiteTable> extends GenericSqliteTransactionalRepository<AE, TB> implements IRepository<AE> {
+    constructor(db: LibSQLDatabase<any>,
+        entityName: string,
+        table: TB,
+        idColumn: keyof TB,
+        deletedAtColumn: keyof TB
+    ) {
+        super(db, entityName, table, idColumn, deletedAtColumn);
+    }
+
+    async create(entity: Omit<AE, keyof TimestampEntity | "deletedAt" | "id">): Promise<AE> {
+        return super.create(entity);
+    }
+
+    async update(id: number, entity: Partial<Omit<AE, keyof TimestampEntity | "deletedAt" | "id">>): Promise<AE> {
+        return super.update(id, entity);
+    }
+    async delete(id: number): Promise<AE> {
+        return super.delete(id);
+    }
+    async findById(id: number): Promise<AE> {
+        return super.findById(id);
+    }
+    async findAll(): Promise<AE[]> {
+        return super.findAll();
+    }
+    async paginate(query: TPaginateQuery<AE>): Promise<TPaginateResult<AE>> {
+        return super.paginate(query);
+    }
 }

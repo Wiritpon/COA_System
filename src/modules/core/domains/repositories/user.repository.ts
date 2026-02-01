@@ -1,6 +1,6 @@
-import { IRepository } from "../../../../common/repositories/repository.interface";
+import { ITransactionalRepository } from "../../../../common/repositories/repository.interface";
 import { UserEntity } from "../entities/user.entity";
 
-export interface IUserRepository extends IRepository<UserEntity> {
+export interface IUserRepository extends ITransactionalRepository<UserEntity> {
 
 }

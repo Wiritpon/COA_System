@@ -1,17 +1,16 @@
 import { BaseEntity } from "../domains/baseEntity";
 import { TPaginateQuery, TPaginateResult } from "../types";
-import { IRepository } from "./repository.interface";
+import { IRepository, ITransactionalRepository } from "./repository.interface";
 
-//AE = AnyEntity
-export class GenericMemoryRepository<AE extends BaseEntity> implements IRepository<AE> {
-    private data: AE[] = [];
-    private nextId = 1;
+export class GenericTransactionalMemoryRepository<AE extends BaseEntity> implements ITransactionalRepository<AE> {
+    protected data: AE[] = [];
+    protected nextId = 1;
 
-    constructor(private readonly entityName: string) {
+    constructor(protected readonly entityName: string) {
 
     }
 
-    async create(entity: Omit<AE, keyof BaseEntity>): Promise<AE> {
+    async create(entity: Omit<AE, keyof BaseEntity>, _transaction?: any): Promise<AE> {
         const row: AE = {
             ...entity,
             id: this.nextId++,
@@ -22,7 +21,7 @@ export class GenericMemoryRepository<AE extends BaseEntity> implements IReposito
         this.data.push(row);
         return row;
     }
-    async update(id: number, entity: Partial<Omit<AE, keyof BaseEntity>>): Promise<AE> {
+    async update(id: number, entity: Partial<Omit<AE, keyof BaseEntity>>, _transaction?: any): Promise<AE> {
         const user = this.data.find(user => user.id === id);
         if (!user) {
             throw new Error(`${this.entityName} not found`);
@@ -33,7 +32,7 @@ export class GenericMemoryRepository<AE extends BaseEntity> implements IReposito
         this.data = this.data.map(user => user.id === id ? updatedUser : user);
         return updatedUser;
     }
-    async delete(id: number): Promise<AE> {
+    async delete(id: number, _transaction?: any): Promise<AE> {
         const user = this.data.find(user => user.id === id);
         if (!user) {
             throw new Error(`${this.entityName} not found`);
@@ -42,21 +41,46 @@ export class GenericMemoryRepository<AE extends BaseEntity> implements IReposito
         this.data = this.data.map(user => user.id === id ? user : user);
         return user;
     }
-    async findById(id: number): Promise<AE> {
+    async findById(id: number, _transaction?: any): Promise<AE> {
         const user = this.data.find(user => user.id === id);
         if (!user) {
             throw new Error(`${this.entityName} not found`);
         }
         return user;
     }
-    async findAll(): Promise<AE[]> {
+    async findAll(_transaction?: any): Promise<AE[]> {
         return this.data;
     }
-    async paginate(query: TPaginateQuery<AE>): Promise<TPaginateResult<AE>> {
+    async paginate(query: TPaginateQuery<AE>, _transaction?: any): Promise<TPaginateResult<AE>> {
         return paginateFunction(this.data, query);
     }
 }
 
+//AE = AnyEntity
+export class GenericMemoryRepository<AE extends BaseEntity> extends GenericTransactionalMemoryRepository<AE> implements IRepository<AE> {
+    constructor(entityName: string) {
+        super(entityName);
+    }
+
+    async create(entity: Omit<AE, keyof BaseEntity>): Promise<AE> {
+        return super.create(entity);
+    }
+    async update(id: number, entity: Partial<Omit<AE, keyof BaseEntity>>): Promise<AE> {
+        return super.update(id, entity);
+    }
+    async delete(id: number): Promise<AE> {
+        return super.delete(id);
+    }
+    async findById(id: number): Promise<AE> {
+        return super.findById(id);
+    }
+    async findAll(): Promise<AE[]> {
+        return super.findAll();
+    }
+    async paginate(query: TPaginateQuery<AE>): Promise<TPaginateResult<AE>> {
+        return super.paginate(query);
+    }
+}
 
 export function paginateFunction<AE>(dataStore: AE[], query: TPaginateQuery<AE>) {
     const { page = 1, limit = 10 } = query;
