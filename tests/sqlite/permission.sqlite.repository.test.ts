@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { pushSQLiteSchema } from "drizzle-kit/api";
 import { drizzle } from "drizzle-orm/libsql";
 import { PermissionSqliteRepository } from "../../src/modules/core/persistents/sqlite/repositories/permission.sqlite.repository";
-import { permissionTable } from "../../src/modules/core/persistents/sqlite/schema/permission.sqlite.schema";
+import { permissionsTable } from "../../src/modules/core/persistents/sqlite/schema/permission.sqlite.schema";
 
 describe("PermissionSqliteRepository", () => {
     let repository: PermissionSqliteRepository;
@@ -15,10 +15,10 @@ describe("PermissionSqliteRepository", () => {
         client = createClient({ url: ":memory:" });
         db = drizzle(client);
 
-        const databaseConnection = drizzle(client, { schema: { permissionTable } });
+        const databaseConnection = drizzle(client, { schema: { permissionTable: permissionsTable } });
 
         // Use drizzle-kit to push schema
-        const { apply, statementsToExecute } = await pushSQLiteSchema({ permissionTable }, databaseConnection);
+        const { apply, statementsToExecute } = await pushSQLiteSchema({ permissionTable: permissionsTable }, databaseConnection);
 
         if (statementsToExecute.length > 0) {
             await apply();
@@ -53,9 +53,8 @@ describe("PermissionSqliteRepository", () => {
         expect(found).toEqual(created);
     });
 
-    it("should throw error if permission not found by name", async () => {
-        // Updated expectation to match generic repository behavior
-        expect(repository.findById("unknown")).rejects.toThrow("Permission not found");
+    it("should return null if permission not found by name", async () => {
+        expect(await repository.findById("unknown")).toBeNull();
     });
 
     it("should update a permission", async () => {
@@ -104,11 +103,11 @@ describe("PermissionSqliteRepository", () => {
         expect(deleted.name).toBe("delete:user");
 
         // Verify it's gone
-        expect(repository.findById(created.name)).rejects.toThrow("Permission not found");
+        expect(await repository.findById(created.name)).toBeNull();
     });
 
     it("should throw error if permission not found by name for delete", async () => {
-        expect(repository.delete("unknown")).rejects.toThrow();
+        expect(repository.delete("unknown")).rejects.toThrow("Permission not found");
     });
 
     it("should find all permissions", async () => {

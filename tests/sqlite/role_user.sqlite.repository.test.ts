@@ -83,7 +83,7 @@ describe("RoleUserSqliteRepository", () => {
         expect(deleted.role_id).toBe(role1.id);
         expect(deleted.user_id).toBe(user1.id);
 
-        expect(repository.findById(user1.id, role1.id)).rejects.toThrow("RoleUser not found");
+        expect(await repository.findById(user1.id, role1.id)).toBeNull();
     });
 
     it("should find a role user link by id", async () => {

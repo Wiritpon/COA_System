@@ -1,20 +1,12 @@
-import z, { ZodType } from "zod";
+import z, { ZodIssue, ZodType } from "zod";
 import { AnyDatabase, AnyTransaction } from "../../../../../common/persistents/types";
 import { UserCreateEntity } from "../../../domains/entities/user.entity";
 import { IUserRepository } from "../../../domains/repositories/user.repository";
+import { UserCreateDto } from "../../dtos/user.dto";
+import { BusinessValidationError } from "../../../../../common/errors";
 
 
-export const UserCreateDto = z.object({
-    username: z.string().min(1, "Username is required"),
-    email: z.email().min(1, "Email is required"),
-    password: z.string().min(1, "Password is required"),
-    password_confirmation: z.string().min(1, "Password Confirmation is required")
-}).refine((data) => data.password === data.password_confirmation, {
-    message: "Passwords do not match",
-    path: ["password_confirmation"],
-}) satisfies ZodType<UserCreateEntity>
 
-export type UserCreateDto = z.infer<typeof UserCreateDto>
 
 interface CreateUserDeps {
     userRepository: IUserRepository
@@ -26,28 +18,29 @@ interface CreateUserProps {
 }
 
 export const CreateUser = ({ userRepository }: CreateUserDeps) => async ({ userCreateDto }: CreateUserProps) => {
-    return await userRepository.transaction(async (transaction) => {
-        const asyncCreateUserDto = UserCreateDto.superRefine(async (data, ctx) => {
-            const user = await userRepository.findByUsername(data.username, transaction)
-            if (user) {
-                ctx.addIssue({
-                    code: "custom",
-                    message: "Username already exists",
-                    path: ["username"],
-                })
-            }
-        }).superRefine(async (data, ctx) => {
-            const user = await userRepository.findByEmail(data.email, transaction)
-            if (user) {
-                ctx.addIssue({
-                    code: "custom",
-                    message: "Email already exists",
-                    path: ["email"],
-                })
-            }
-        })
 
-        const validate = await asyncCreateUserDto.parseAsync(userCreateDto)
+    const validate = await UserCreateDto.parseAsync(userCreateDto)
+    const issues = [] as z.core.$ZodSuperRefineIssue[]
+
+    return await userRepository.transaction(async (transaction) => {
+        // Manual DB checks
+        const [existingUser, existingEmail] = await Promise.all([
+            userRepository.findByUsername(validate.username, transaction),
+            userRepository.findByEmail(validate.email, transaction)
+        ]);
+
+        if (existingUser) {
+            issues.push({ path: ["username"], message: "Username already taken", code: "custom" });
+        }
+        if (existingEmail) {
+            issues.push({ path: ["email"], message: "Email already registered", code: "custom" });
+        }
+
+        // If we have issues, throw them as a single object
+        if (issues.length > 0) {
+            throw new BusinessValidationError(issues);
+        }
+
 
         const { password_confirmation, ...userCreateEntity } = validate
         const user = await userRepository.create(userCreateEntity, transaction)

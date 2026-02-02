@@ -1,10 +1,11 @@
 import { createClient } from "@libsql/client";
-import { describe, expect, it, beforeEach, afterEach } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { pushSQLiteSchema } from "drizzle-kit/api";
 import { drizzle, LibSQLDatabase } from "drizzle-orm/libsql";
-import { CreateUser, UserCreateDto } from "../../../../src/modules/core/applications/usecases/users/createUser";
+import { CreateUser } from "../../../../src/modules/core/applications/usecases/users/createUser";
 import { UserSqliteRepository } from "../../../../src/modules/core/persistents/sqlite/repositories/user.sqlite.repository";
 import { usersTable } from "../../../../src/modules/core/persistents/sqlite/schema/user.sqlite.schema";
-import { pushSQLiteSchema } from "drizzle-kit/api";
+import { UserCreateDto } from "../../../../src/modules/core/applications/dtos/user.dto";
 
 describe("CreateUser Usecase", () => {
     let db: LibSQLDatabase;

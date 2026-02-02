@@ -31,11 +31,11 @@ export class RoleUserSqliteRepository implements IRoleUserRepository {
             ...result,
         } as RoleUserEntity
     }
-    async findById(user_id: RoleUserEntity["user_id"], role_id: RoleUserEntity["role_id"], transaction?: LibSQLDatabase): Promise<RoleUserEntity> {
+    async findById(user_id: RoleUserEntity["user_id"], role_id: RoleUserEntity["role_id"], transaction?: LibSQLDatabase): Promise<RoleUserEntity | null> {
         const client = transaction ?? this.db;
         const result = await client.select().from(this.table).where(and(eq(this.userId, user_id), eq(this.roleId, role_id)));
         if (!result[0]) {
-            throw new Error(`${this.entityName} not found`);
+            return null;
         }
         return {
             ...result[0],

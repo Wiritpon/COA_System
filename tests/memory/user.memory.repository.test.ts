@@ -34,7 +34,7 @@ describe("UserMemoryRepository", () => {
     });
 
     it("should throw error if user not found by id", async () => {
-        expect(repository.findById(999)).rejects.toThrow("User not found");
+        expect(await repository.findById(999)).toBeNull();
     });
 
     it("should update a user", async () => {

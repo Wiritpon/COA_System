@@ -5,7 +5,7 @@ import { rowToTimestampEntity, simpleEntityPaginateFunction } from "../../../../
 import { TPaginateQuery, TPaginateResult } from "../../../../../common/types";
 import { PermissionEntity } from "../../../domains/entities/permission.entity";
 import { IPermissionRepository } from "../../../domains/repositories/permission.repository";
-import { permissionTable } from "../schema/permission.sqlite.schema";
+import { permissionsTable } from "../schema/permission.sqlite.schema";
 
 export class PermissionSqliteRepository implements IPermissionRepository {
 
@@ -20,7 +20,7 @@ export class PermissionSqliteRepository implements IPermissionRepository {
             createdAt: now,
             updatedAt: now,
         };
-        const [row] = await client.insert(permissionTable).values(payload).returning();
+        const [row] = await client.insert(permissionsTable).values(payload).returning();
         return rowToTimestampEntity(row) as PermissionEntity;
     }
 
@@ -30,7 +30,7 @@ export class PermissionSqliteRepository implements IPermissionRepository {
             ...entity,
             updatedAt: new Date().toISOString(),
         };
-        const [row] = await client.update(permissionTable).set(payload).where(eq(permissionTable.name, name)).returning();
+        const [row] = await client.update(permissionsTable).set(payload).where(eq(permissionsTable.name, name)).returning();
         if (!row) {
             throw new Error("Permission not found");
         }
@@ -39,31 +39,31 @@ export class PermissionSqliteRepository implements IPermissionRepository {
 
     async delete(name: PermissionEntity["name"], transaction?: LibSQLDatabase<any>): Promise<PermissionEntity> {
         const client = transaction || this.db;
-        const [row] = await client.delete(permissionTable).where(eq(permissionTable.name, name)).returning();
+        const [row] = await client.delete(permissionsTable).where(eq(permissionsTable.name, name)).returning();
         if (!row) {
             throw new Error("Permission not found");
         }
         return rowToTimestampEntity(row) as PermissionEntity;
     }
 
-    async findById(name: PermissionEntity["name"], transaction?: LibSQLDatabase<any>): Promise<PermissionEntity> {
+    async findById(name: PermissionEntity["name"], transaction?: LibSQLDatabase<any>): Promise<PermissionEntity | null> {
         const client = transaction || this.db;
-        const [row] = await client.select().from(permissionTable).where(eq(permissionTable.name, name)).limit(1);
+        const [row] = await client.select().from(permissionsTable).where(eq(permissionsTable.name, name)).limit(1);
         if (!row) {
-            throw new Error("Permission not found");
+            return null;
         }
         return rowToTimestampEntity(row) as PermissionEntity;
     }
 
     async findAll(transaction?: LibSQLDatabase<any>): Promise<PermissionEntity[]> {
         const client = transaction || this.db;
-        const rows = await client.select().from(permissionTable);
+        const rows = await client.select().from(permissionsTable);
         return rows.map(rowToTimestampEntity) as PermissionEntity[];
     }
 
     async paginate(query: TPaginateQuery<PermissionEntity>, transaction?: LibSQLDatabase<any>): Promise<TPaginateResult<PermissionEntity>> {
         const client = transaction || this.db;
-        const result = await simpleEntityPaginateFunction(client, permissionTable, query);
+        const result = await simpleEntityPaginateFunction(client, permissionsTable, query);
         return {
             ...result,
             data: result.data.map(rowToTimestampEntity) as PermissionEntity[]

@@ -1,9 +1,8 @@
-import { ColumnBuilderBaseConfig, ColumnDataType } from "drizzle-orm";
-import { SQLiteColumnBuilderBase, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { PermissionEntity } from "../../../domains/entities/permission.entity";
 
 
-export const permissionTable = sqliteTable("permissions", {
+export const permissionsTable = sqliteTable("permissions", {
     name: text("name").primaryKey(),
     description: text("description"),
     createdAt: text("created_at").notNull(),

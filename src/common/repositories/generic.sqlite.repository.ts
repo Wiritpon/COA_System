@@ -75,11 +75,11 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
 
         return rowToEntity<AE>(result);
     }
-    async findById(id: number, transaction?: AnySqliteTransaction): Promise<AE> {
+    async findById(id: number, transaction?: AnySqliteTransaction): Promise<AE | null> {
         const client = transaction || this.db;
         const [result] = await client.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
         if (!result) {
-            throw new Error(`${this.entityName} not found`); // Match memory repo behavior
+            return null;
         }
         return rowToEntity<AE>(result);
     }
@@ -352,7 +352,7 @@ export class GenericSqliteRepository<AE extends BaseEntity, TB extends SQLiteTab
     async delete(id: number): Promise<AE> {
         return super.delete(id);
     }
-    async findById(id: number): Promise<AE> {
+    async findById(id: number): Promise<AE | null> {
         return super.findById(id);
     }
     async findAll(): Promise<AE[]> {

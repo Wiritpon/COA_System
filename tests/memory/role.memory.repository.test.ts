@@ -32,7 +32,7 @@ describe("RoleMemoryRepository", () => {
     });
 
     it("should throw error if role not found by id", async () => {
-        expect(repository.findById(999)).rejects.toThrow("Role not found");
+        expect(await repository.findById(999)).toBeNull()
     });
 
     it("should update a role", async () => {

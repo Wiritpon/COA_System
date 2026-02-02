@@ -47,10 +47,10 @@ export class PermissionMemoryRepository implements IPermissionRepository {
         const row = existing;
         return row;
     }
-    async findById(name: PermissionEntity["name"]): Promise<PermissionEntity> {
+    async findById(name: PermissionEntity["name"]): Promise<PermissionEntity | null> {
         const existing = this.data.find(row => row.name === name);
         if (!existing) {
-            throw new Error(`${this.entityName} not found`);
+            return null;
         }
         return existing;
     }

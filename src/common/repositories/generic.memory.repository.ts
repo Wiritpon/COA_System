@@ -46,10 +46,10 @@ export class GenericTransactionalMemoryRepository<AE extends BaseEntity> impleme
         this.data = this.data.map(user => user.id === id ? user : user);
         return user;
     }
-    async findById(id: number, _transaction?: any): Promise<AE> {
+    async findById(id: number, _transaction?: any): Promise<AE | null> {
         const user = this.data.find(user => user.id === id);
         if (!user) {
-            throw new Error(`${this.entityName} not found`);
+            return null;
         }
         return user;
     }
@@ -76,7 +76,7 @@ export class GenericMemoryRepository<AE extends BaseEntity> extends GenericTrans
     async delete(id: number): Promise<AE> {
         return super.delete(id);
     }
-    async findById(id: number): Promise<AE> {
+    async findById(id: number): Promise<AE | null> {
         return super.findById(id);
     }
     async findAll(): Promise<AE[]> {

@@ -39,12 +39,12 @@ describe("PermissionMemoryRepository", () => {
         });
 
         const found = await repository.findById("write:users");
-        expect(found.name).toBe("write:users");
-        expect(found.description).toBe("Write users");
+        expect(found?.name).toBe("write:users");
+        expect(found?.description).toBe("Write users");
     });
 
     it("should throw error if permission not found by name", async () => {
-        expect(repository.findById("non-existent")).rejects.toThrow("Permission not found");
+        expect(await repository.findById("non-existent")).toBeNull();
     });
 
     it("should update a permission", async () => {
@@ -71,7 +71,7 @@ describe("PermissionMemoryRepository", () => {
         const deleted = await repository.delete("delete:users");
         expect(deleted.name).toBe("delete:users");
 
-        expect(repository.findById("delete:users")).rejects.toThrow("Permission not found");
+        expect(await repository.findById("delete:users")).toBeNull();
     });
 
     it("should throw error if permission not found for delete", async () => {

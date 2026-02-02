@@ -59,7 +59,7 @@ describe("RoleSqliteRepository", () => {
 
     it("should throw error if role not found by id", async () => {
         // Updated expectation to match generic repository behavior
-        expect(repository.findById(9999)).rejects.toThrow("Role not found");
+        expect(await repository.findById(9999)).toBeNull()
     });
 
     it("should update a role", async () => {
