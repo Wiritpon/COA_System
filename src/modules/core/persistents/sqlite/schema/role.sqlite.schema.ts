@@ -1,5 +1,5 @@
-import { ColumnBuilderBaseConfig, ColumnDataType } from "drizzle-orm";
-import { int, SQLiteColumnBuilderBase, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { isNull } from "drizzle-orm";
+import { int, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { RoleEntity } from "../../../domains/entities/role.entity";
 
 
@@ -10,5 +10,7 @@ export const rolesTable = sqliteTable("roles", {
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
     deletedAt: text("deleted_at"),
-} as Record<keyof RoleEntity, SQLiteColumnBuilderBase<ColumnBuilderBaseConfig<ColumnDataType, string>, object>>);
+}, (table) => [
+    uniqueIndex("roles_name_idx").on(table.name).where(isNull(table.deletedAt)),
+]) satisfies Record<keyof RoleEntity, any>;
 

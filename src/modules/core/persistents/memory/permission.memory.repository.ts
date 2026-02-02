@@ -8,14 +8,14 @@ import { IPermissionRepository } from "../../domains/repositories/permission.rep
 export class PermissionMemoryRepository implements IPermissionRepository {
     private data: PermissionEntity[] = [];
 
-    constructor(private readonly entityName: string) {
+    constructor(private readonly entityName: string = "Permission") {
 
     }
     async create(entity: Omit<PermissionEntity, keyof TimestampEntity>): Promise<PermissionEntity> {
         //check name is unique
         const existing = this.data.find(row => row.name === entity.name);
         if (existing) {
-            throw new Error("Permission name already exists");
+            throw new Error(`${this.entityName} name already exists`);
         }
         const row: PermissionEntity = {
             ...entity,
@@ -28,7 +28,7 @@ export class PermissionMemoryRepository implements IPermissionRepository {
     async update(name: PermissionEntity["name"], entity: Partial<Omit<PermissionEntity, keyof TimestampEntity>>): Promise<PermissionEntity> {
         const existing = this.data.find(row => row.name === name);
         if (!existing) {
-            throw new Error("Permission not found");
+            throw new Error(`${this.entityName} not found`);
         }
         const row: PermissionEntity = {
             ...existing,
@@ -41,7 +41,7 @@ export class PermissionMemoryRepository implements IPermissionRepository {
         //delete entity by name
         const existing = this.data.find(row => row.name === name);
         if (!existing) {
-            throw new Error("Permission not found");
+            throw new Error(`${this.entityName} not found`);
         }
         this.data = this.data.filter(row => row.name !== name);
         const row = existing;
@@ -50,7 +50,7 @@ export class PermissionMemoryRepository implements IPermissionRepository {
     async findById(name: PermissionEntity["name"]): Promise<PermissionEntity> {
         const existing = this.data.find(row => row.name === name);
         if (!existing) {
-            throw new Error("Permission not found");
+            throw new Error(`${this.entityName} not found`);
         }
         return existing;
     }

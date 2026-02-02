@@ -1,6 +1,8 @@
+import { LibSQLDatabase } from "drizzle-orm/libsql";
 import { BaseEntity } from "../domains/baseEntity";
 import { TPaginateQuery, TPaginateResult } from "../types";
 import { IRepository, ITransactionalRepository } from "./repository.interface";
+import { SQLiteTransaction } from "drizzle-orm/sqlite-core";
 
 export class GenericTransactionalMemoryRepository<AE extends BaseEntity> implements ITransactionalRepository<AE> {
     protected data: AE[] = [];
@@ -8,6 +10,9 @@ export class GenericTransactionalMemoryRepository<AE extends BaseEntity> impleme
 
     constructor(protected readonly entityName: string) {
 
+    }
+    transaction<T>(callback: (transaction: SQLiteTransaction<any, any, any, any>) => Promise<T>): Promise<T> {
+        throw new Error("Method not implemented.");
     }
 
     async create(entity: Omit<AE, keyof BaseEntity>, _transaction?: any): Promise<AE> {

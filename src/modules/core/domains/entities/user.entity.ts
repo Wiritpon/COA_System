@@ -6,5 +6,7 @@ export type UserEntity = {
     password: string;
 } & BaseEntity
 
-export type UserCreateEntity = Omit<UserEntity, keyof BaseEntity>
+export type UserCreateEntity = Omit<UserEntity, keyof BaseEntity> & {
+    password_confirmation: string;
+}
 export type UserUpdateEntity = Partial<Omit<UserEntity, keyof BaseEntity>>

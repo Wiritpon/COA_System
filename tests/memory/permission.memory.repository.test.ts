@@ -6,7 +6,7 @@ describe("PermissionMemoryRepository", () => {
     let repository: PermissionMemoryRepository;
 
     beforeEach(() => {
-        repository = new PermissionMemoryRepository("permission");
+        repository = new PermissionMemoryRepository();
     });
 
     it("should create a permission", async () => {

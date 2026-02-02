@@ -1,9 +1,10 @@
 import { and, asc, between, count, desc, eq, gt, gte, ilike, inArray, lt, lte, ne, notInArray, SQL } from "drizzle-orm";
 import { LibSQLDatabase } from "drizzle-orm/libsql";
-import { SQLiteTable } from "drizzle-orm/sqlite-core";
+import { SQLiteTable, SQLiteTransaction } from "drizzle-orm/sqlite-core";
 import { BaseEntity, IdentityEntity, SoftDeleteEntity, TimestampEntity } from "../domains/baseEntity";
 import { TPaginateQuery, TPaginateResult } from "../types";
 import { IRepository, ITransactionalRepository } from "./repository.interface";
+import { AnySqliteTransaction, AnyTransaction } from "../persistents/types";
 
 export const rowToEntity = <AnyEntity extends BaseEntity>(row: any): AnyEntity => {
     return {
@@ -29,7 +30,13 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
         protected deletedAtColumn: keyof TB
     ) { }
 
-    async create(entity: Omit<AE, keyof BaseEntity>, transaction?: LibSQLDatabase<any>): Promise<AE> {
+    async transaction<ANY>(callback: (transaction: AnyTransaction) => Promise<ANY>): Promise<ANY> {
+        return this.db.transaction(async tx => {
+            return await callback(tx);
+        }) as Promise<ANY>;
+    }
+
+    async create(entity: Omit<AE, keyof BaseEntity>, transaction?: AnySqliteTransaction): Promise<AE> {
         const now = new Date().toISOString();
         const payload = {
             ...entity,
@@ -42,34 +49,33 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
         return rowToEntity<AE>(result);
     }
 
-    async update(id: number, entity: Partial<Omit<AE, keyof TimestampEntity | "deletedAt" | "id">>, transaction?: LibSQLDatabase<any>): Promise<AE> {
-        //check not found
+    async update(id: number, entity: Partial<Omit<AE, keyof TimestampEntity | "deletedAt" | "id">>, transaction?: AnySqliteTransaction): Promise<AE> {
         const client = transaction || this.db;
-        const [checkResult] = await client.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
-        if (!checkResult) {
-            throw new Error(`${this.entityName} not found`);
-        }
-
         const payload = {
             ...entity,
             updatedAt: new Date().toISOString()
         } as TB["$inferSelect"];
         const [result] = await client.update(this.table).set(payload).where(eq(this.table[this.idColumn] as any, id)).returning();
-        return rowToEntity<AE>(result);
-    }
-    async delete(id: number, transaction?: LibSQLDatabase<any>): Promise<AE> {
-        //check not found
-        const client = transaction || this.db;
-        const [checkResult] = await client.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
-        if (!checkResult) {
+
+        if (!result) {
             throw new Error(`${this.entityName} not found`);
         }
+
+        return rowToEntity<AE>(result);
+    }
+    async delete(id: number, transaction?: AnySqliteTransaction): Promise<AE> {
+        const client = transaction || this.db;
         const [result] = await client.update(this.table).set(
             { [this.deletedAtColumn]: new Date().toISOString() } as any
         ).where(eq(this.table[this.idColumn] as any, id)).returning();
+
+        if (!result) {
+            throw new Error(`${this.entityName} not found`);
+        }
+
         return rowToEntity<AE>(result);
     }
-    async findById(id: number, transaction?: LibSQLDatabase<any>): Promise<AE> {
+    async findById(id: number, transaction?: AnySqliteTransaction): Promise<AE> {
         const client = transaction || this.db;
         const [result] = await client.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
         if (!result) {
@@ -77,12 +83,12 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
         }
         return rowToEntity<AE>(result);
     }
-    async findAll(transaction?: LibSQLDatabase<any>): Promise<AE[]> {
+    async findAll(transaction?: AnySqliteTransaction): Promise<AE[]> {
         const client = transaction || this.db;
         const result = await client.select().from(this.table);
         return result.map(rowToEntity<AE>);
     }
-    async paginate(query: TPaginateQuery<AE>, transaction?: LibSQLDatabase<any>): Promise<TPaginateResult<AE>> {
+    async paginate(query: TPaginateQuery<AE>, transaction?: AnySqliteTransaction): Promise<TPaginateResult<AE>> {
         const client = transaction || this.db;
         const { page = 1, limit = 10 } = query;
         const offset = (page - 1) * limit;

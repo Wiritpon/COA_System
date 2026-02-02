@@ -1,0 +1,73 @@
+import { LibSQLDatabase } from "drizzle-orm/libsql";
+import { RoleUserEntity } from "../../../domains/entities/role_user.entity";
+import { IRoleUserRepository } from "../../../domains/repositories/role_user.repository";
+import { SQLiteTable } from "drizzle-orm/sqlite-core";
+import { and, Column, eq } from "drizzle-orm";
+
+export class RoleUserSqliteRepository implements IRoleUserRepository {
+    constructor(private readonly db: LibSQLDatabase<any>,
+        private readonly table: SQLiteTable,
+        private readonly roleId: Column,
+        private readonly userId: Column,
+        private readonly entityName: string = "RoleUser"
+    ) { }
+
+    async create(entity: RoleUserEntity, transaction?: LibSQLDatabase): Promise<RoleUserEntity> {
+        const client = transaction ?? this.db;
+        const result = await client.insert(this.table).values(entity).returning();
+        return {
+            ...result[0],
+        } as RoleUserEntity
+    }
+    async delete(user_id: RoleUserEntity["user_id"], role_id: RoleUserEntity["role_id"], transaction?: LibSQLDatabase): Promise<RoleUserEntity> {
+        const client = transaction ?? this.db;
+        const [result] = await client.delete(this.table).where(and(eq(this.userId, user_id), eq(this.roleId, role_id))).returning();
+
+        if (!result) {
+            throw new Error(`${this.entityName} not found`);
+        }
+
+        return {
+            ...result,
+        } as RoleUserEntity
+    }
+    async findById(user_id: RoleUserEntity["user_id"], role_id: RoleUserEntity["role_id"], transaction?: LibSQLDatabase): Promise<RoleUserEntity> {
+        const client = transaction ?? this.db;
+        const result = await client.select().from(this.table).where(and(eq(this.userId, user_id), eq(this.roleId, role_id)));
+        if (!result[0]) {
+            throw new Error(`${this.entityName} not found`);
+        }
+        return {
+            ...result[0],
+        } as RoleUserEntity
+    }
+    async findAll(transaction?: LibSQLDatabase): Promise<RoleUserEntity[]> {
+        const client = transaction ?? this.db;
+        const result = await client.select().from(this.table);
+        return result.map(row => ({
+            ...row,
+        })) as RoleUserEntity[];
+    }
+    async findByUserId(user_id: RoleUserEntity["user_id"], transaction?: LibSQLDatabase): Promise<RoleUserEntity[]> {
+        const client = transaction ?? this.db;
+        const result = await client.select().from(this.table).where(eq(this.userId, user_id));
+        return result.map(row => ({
+            ...row,
+        })) as RoleUserEntity[];
+    }
+    async findByRoleId(role_id: RoleUserEntity["role_id"], transaction?: LibSQLDatabase): Promise<RoleUserEntity[]> {
+        const client = transaction ?? this.db;
+        const result = await client.select().from(this.table).where(eq(this.roleId, role_id));
+        return result.map(row => ({
+            ...row,
+        })) as RoleUserEntity[];
+    }
+    async deleteByUserId(user_id: RoleUserEntity["user_id"], transaction?: LibSQLDatabase): Promise<void> {
+        const client = transaction ?? this.db;
+        await client.delete(this.table).where(eq(this.userId, user_id));
+    }
+    async deleteByRoleId(role_id: RoleUserEntity["role_id"], transaction?: LibSQLDatabase): Promise<void> {
+        const client = transaction ?? this.db;
+        await client.delete(this.table).where(eq(this.roleId, role_id));
+    }
+}
