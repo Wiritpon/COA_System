@@ -1,0 +1,42 @@
+import { Outlet } from "react-router";
+import { SidebarProvider } from "../providers/SidebarProvider";
+
+
+import { Navbar, NavbarBrand, NavbarContent } from "@heroui/react";
+import Sidebar from "../components/Sidebar/Sidebar";
+
+function NavbarComponent() {
+    return (
+        <Navbar isBordered maxWidth="full" className="bg-white border-b border-gray-200">
+            <NavbarContent>
+                <NavbarBrand>
+                    <h1 className="text-xl font-semibold text-gray-800">Application</h1>
+                </NavbarBrand>
+            </NavbarContent>
+        </Navbar>
+    )
+}
+
+function DashboardLayoutContent() {
+    return (
+        <div className="flex h-screen overflow-hidden">
+            {/* Sidebar is a flex item. When it expands/contracts, the sibling div will adjust. */}
+            <Sidebar />
+
+            <div className="flex flex-col flex-1 min-w-0">
+                <NavbarComponent />
+                <div className="flex-1 overflow-auto p-4">
+                    <Outlet />
+                </div>
+            </div>
+        </div>
+    )
+}
+
+export default function DashboardLayout() {
+    return (
+        <SidebarProvider>
+            <DashboardLayoutContent />
+        </SidebarProvider>
+    )
+}

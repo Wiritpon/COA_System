@@ -1,10 +1,11 @@
-import { and, asc, between, count, desc, eq, gt, gte, ilike, inArray, lt, lte, ne, notInArray, SQL } from "drizzle-orm";
+import { and, or, asc, between, count, desc, eq, gt, gte, ilike, inArray, like, lt, lte, ne, notInArray, SQL, SQL as SQLDrizzle } from "drizzle-orm";
 import { LibSQLDatabase } from "drizzle-orm/libsql";
-import { SQLiteTable, SQLiteTransaction } from "drizzle-orm/sqlite-core";
-import { BaseEntity, IdentityEntity, SoftDeleteEntity, TimestampEntity } from "../domains/baseEntity";
+import { SQLiteTable } from "drizzle-orm/sqlite-core";
+import { BaseEntity, TimestampEntity } from "../domains/baseEntity";
+import { AnySqliteTransaction, AnyTransaction } from "../persistents/types";
 import { TPaginateQuery, TPaginateResult } from "../types";
 import { IRepository, ITransactionalRepository } from "./repository.interface";
-import { AnySqliteTransaction, AnyTransaction } from "../persistents/types";
+
 
 export const rowToEntity = <AnyEntity extends BaseEntity>(row: any): AnyEntity => {
     return {
@@ -93,36 +94,49 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
         const { page = 1, limit = 10 } = query;
         const offset = (page - 1) * limit;
 
-        let conditions: SQL[] = []
+        let conditions: SQLDrizzle[] = []
 
         if (query.filter) {
             query.filter.forEach(filter => {
-                const col = this.table[filter.key as keyof TB] as any;
-                if (filter.operator === "=") {
-                    conditions.push(eq(col, filter.value));
-                } else if (filter.operator === "!=") {
-                    conditions.push(ne(col, filter.value));
-                } else if (filter.operator === ">") {
-                    conditions.push(gt(col, filter.value));
-                } else if (filter.operator === "<") {
-                    conditions.push(lt(col, filter.value));
-                } else if (filter.operator === ">=") {
-                    conditions.push(gte(col, filter.value));
-                } else if (filter.operator === "<=") {
-                    conditions.push(lte(col, filter.value));
-                } else if (filter.operator === "like") {
-                    conditions.push(ilike(col, filter.value));
-                } else if (filter.operator === "ilike") {
-                    conditions.push(ilike(col, filter.value));
-                } else if (filter.operator === "in") {
-                    conditions.push(inArray(col, filter.value));
-                } else if (filter.operator === "not in") {
-                    if (!Array.isArray(filter.value)) {
-                        return;
+                let cols = (filter.key as string).split("|")
+                let orCondition = [] as SQLDrizzle[]
+                cols.forEach(col => {
+                    if (filter.operator === "=") {
+                        orCondition.push(eq(this.table[col as keyof TB] as any, filter.value));
+                    } else if (filter.operator === "!=") {
+                        orCondition.push(ne(this.table[col as keyof TB] as any, filter.value));
+                    } else if (filter.operator === ">") {
+                        orCondition.push(gt(this.table[col as keyof TB] as any, filter.value));
+                    } else if (filter.operator === "<") {
+                        orCondition.push(lt(this.table[col as keyof TB] as any, filter.value));
+                    } else if (filter.operator === ">=") {
+                        orCondition.push(gte(this.table[col as keyof TB] as any, filter.value));
+                    } else if (filter.operator === "<=") {
+                        orCondition.push(lte(this.table[col as keyof TB] as any, filter.value));
+                    } else if (filter.operator === "like") {
+                        orCondition.push(like(this.table[col as keyof TB] as any, `%${filter.value}%`));
+                    } else if (filter.operator === "ilike") {
+                        orCondition.push(ilike(this.table[col as keyof TB] as any, `%${filter.value}%`));
+                    } else if (filter.operator === "in") {
+                        orCondition.push(inArray(this.table[col as keyof TB] as any, filter.value));
+                    } else if (filter.operator === "not in") {
+                        if (!Array.isArray(filter.value)) {
+                            return;
+                        }
+                        orCondition.push(notInArray(this.table[col as keyof TB] as any, filter.value));
+                    } else if (filter.operator === "between") {
+                        orCondition.push(between(this.table[col as keyof TB] as any, filter.value[0], filter.value[1]));
                     }
-                    conditions.push(notInArray(col, filter.value));
-                } else if (filter.operator === "between") {
-                    conditions.push(between(col, filter.value[0], filter.value[1]));
+
+                })
+
+                if (orCondition.length > 1) {
+                    const combined = or(...orCondition);
+                    if (combined) {
+                        conditions.push(combined);
+                    }
+                } else {
+                    conditions.push(...orCondition);
                 }
             })
         }
@@ -172,39 +186,53 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
 
 export async function sqlitePaginateFunction<AE extends BaseEntity, TB extends SQLiteTable>(db: LibSQLDatabase<any>, table: TB, query: TPaginateQuery<AE>): Promise<TPaginateResult<AE>> {
 
+    const client = db;
     const { page = 1, limit = 10 } = query;
     const offset = (page - 1) * limit;
 
-    let conditions: SQL[] = []
+    let conditions: SQLDrizzle[] = []
 
     if (query.filter) {
         query.filter.forEach(filter => {
-            const col = table[filter.key as keyof TB] as any;
-            if (filter.operator === "=") {
-                conditions.push(eq(col, filter.value));
-            } else if (filter.operator === "!=") {
-                conditions.push(ne(col, filter.value));
-            } else if (filter.operator === ">") {
-                conditions.push(gt(col, filter.value));
-            } else if (filter.operator === "<") {
-                conditions.push(lt(col, filter.value));
-            } else if (filter.operator === ">=") {
-                conditions.push(gte(col, filter.value));
-            } else if (filter.operator === "<=") {
-                conditions.push(lte(col, filter.value));
-            } else if (filter.operator === "like") {
-                conditions.push(ilike(col, filter.value));
-            } else if (filter.operator === "ilike") {
-                conditions.push(ilike(col, filter.value));
-            } else if (filter.operator === "in") {
-                conditions.push(inArray(col, filter.value));
-            } else if (filter.operator === "not in") {
-                if (!Array.isArray(filter.value)) {
-                    return;
+            let cols = (filter.key as string).split("|")
+            let orCondition = [] as SQLDrizzle[]
+            cols.forEach(col => {
+                if (filter.operator === "=") {
+                    orCondition.push(eq(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === "!=") {
+                    orCondition.push(ne(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === ">") {
+                    orCondition.push(gt(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === "<") {
+                    orCondition.push(lt(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === ">=") {
+                    orCondition.push(gte(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === "<=") {
+                    orCondition.push(lte(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === "like") {
+                    orCondition.push(like(table[col as keyof TB] as any, `%${filter.value}%`));
+                } else if (filter.operator === "ilike") {
+                    orCondition.push(ilike(table[col as keyof TB] as any, `%${filter.value}%`));
+                } else if (filter.operator === "in") {
+                    orCondition.push(inArray(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === "not in") {
+                    if (!Array.isArray(filter.value)) {
+                        return;
+                    }
+                    orCondition.push(notInArray(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === "between") {
+                    orCondition.push(between(table[col as keyof TB] as any, filter.value[0], filter.value[1]));
                 }
-                conditions.push(notInArray(col, filter.value));
-            } else if (filter.operator === "between") {
-                conditions.push(between(col, filter.value[0], filter.value[1]));
+
+            })
+
+            if (orCondition.length > 1) {
+                const combined = or(...orCondition);
+                if (combined) {
+                    conditions.push(combined);
+                }
+            } else {
+                conditions.push(...orCondition);
             }
         })
     }
@@ -222,8 +250,8 @@ export async function sqlitePaginateFunction<AE extends BaseEntity, TB extends S
         })
     }
 
-    let baseQuery = db.select().from(table).$dynamic();
-    let countQuery = db.select({ count: count() }).from(table).$dynamic();
+    let baseQuery = client.select().from(table).$dynamic();
+    let countQuery = client.select({ count: count() }).from(table).$dynamic();
 
     if (query.filter) {
         baseQuery = baseQuery.where(and(...conditions));
@@ -259,32 +287,45 @@ export async function simpleEntityPaginateFunction<AE, TB extends SQLiteTable>(d
 
     if (query.filter) {
         query.filter.forEach(filter => {
-            const col = table[filter.key as keyof TB] as any;
-            if (filter.operator === "=") {
-                conditions.push(eq(col, filter.value));
-            } else if (filter.operator === "!=") {
-                conditions.push(ne(col, filter.value));
-            } else if (filter.operator === ">") {
-                conditions.push(gt(col, filter.value));
-            } else if (filter.operator === "<") {
-                conditions.push(lt(col, filter.value));
-            } else if (filter.operator === ">=") {
-                conditions.push(gte(col, filter.value));
-            } else if (filter.operator === "<=") {
-                conditions.push(lte(col, filter.value));
-            } else if (filter.operator === "like") {
-                conditions.push(ilike(col, filter.value));
-            } else if (filter.operator === "ilike") {
-                conditions.push(ilike(col, filter.value));
-            } else if (filter.operator === "in") {
-                conditions.push(inArray(col, filter.value));
-            } else if (filter.operator === "not in") {
-                if (!Array.isArray(filter.value)) {
-                    return;
+            let cols = (filter.key as string).split("|")
+            let orCondition = [] as SQLDrizzle[]
+            cols.forEach(col => {
+                if (filter.operator === "=") {
+                    orCondition.push(eq(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === "!=") {
+                    orCondition.push(ne(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === ">") {
+                    orCondition.push(gt(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === "<") {
+                    orCondition.push(lt(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === ">=") {
+                    orCondition.push(gte(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === "<=") {
+                    orCondition.push(lte(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === "like") {
+                    orCondition.push(like(table[col as keyof TB] as any, `%${filter.value}%`));
+                } else if (filter.operator === "ilike") {
+                    orCondition.push(ilike(table[col as keyof TB] as any, `%${filter.value}%`));
+                } else if (filter.operator === "in") {
+                    orCondition.push(inArray(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === "not in") {
+                    if (!Array.isArray(filter.value)) {
+                        return;
+                    }
+                    orCondition.push(notInArray(table[col as keyof TB] as any, filter.value));
+                } else if (filter.operator === "between") {
+                    orCondition.push(between(table[col as keyof TB] as any, filter.value[0], filter.value[1]));
                 }
-                conditions.push(notInArray(col, filter.value));
-            } else if (filter.operator === "between") {
-                conditions.push(between(col, filter.value[0], filter.value[1]));
+
+            })
+
+            if (orCondition.length > 1) {
+                const combined = or(...orCondition);
+                if (combined) {
+                    conditions.push(combined);
+                }
+            } else {
+                conditions.push(...orCondition);
             }
         })
     }

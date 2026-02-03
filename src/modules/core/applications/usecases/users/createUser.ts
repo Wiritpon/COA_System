@@ -44,6 +44,7 @@ export const CreateUser = ({ userRepository }: CreateUserDeps) => async ({ userC
 
         const { password_confirmation, ...userCreateEntity } = validate
         const user = await userRepository.create(userCreateEntity, transaction)
+        console.log("user", user)
         return UserResponseDto.parse(user)
     })
 }

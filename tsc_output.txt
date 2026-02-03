@@ -1,0 +1,640 @@
+node_modules/@elysiajs/eden/dist/treaty.d.ts(55,21): error TS2536: Type '"query"' cannot be used to index type 'Params'.
+node_modules/@elysiajs/eden/dist/treaty.d.ts(56,23): error TS2536: Type '"headers"' cannot be used to index type 'Params'.
+node_modules/@elysiajs/eden/dist/treaty.d.ts(60,21): error TS2536: Type '"query"' cannot be used to index type 'Params'.
+node_modules/@elysiajs/eden/dist/treaty.d.ts(61,23): error TS2536: Type '"headers"' cannot be used to index type 'Params'.
+node_modules/@elysiajs/eden/dist/treaty2.d.ts(3,25): error TS2307: Cannot find module 'bun' or its corresponding type declarations.
+node_modules/@formatjs/ecma402-abstract/utils.d.ts(30,92): error TS2339: Property 'ListFormat' does not exist on type 'typeof Intl'.
+node_modules/@formatjs/ecma402-abstract/utils.d.ts(30,113): error TS2694: Namespace 'Intl' has no exported member 'ListFormat'.
+node_modules/@heroui/accordion/dist/base/accordion-item-base.d.ts(88,69): error TS2503: Cannot find namespace 'JSX'.
+node_modules/@heroui/accordion/dist/use-accordion-item.d.ts(201,117): error TS2694: Namespace 'React' has no exported member 'ReactFragment'.
+node_modules/@heroui/calendar/dist/use-calendar-base.d.ts(6,43): error TS2307: Cannot find module '@heroui/system/src/types' or its corresponding type declarations.
+node_modules/@heroui/form/dist/base-form.d.ts(3,8): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/@types/react/index"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/@heroui/listbox/dist/base/listbox-item-base.d.ts(97,101): error TS2503: Cannot find namespace 'JSX'.
+node_modules/@heroui/listbox/dist/base/listbox-section-base.d.ts(39,92): error TS2503: Cannot find namespace 'JSX'.
+node_modules/@heroui/listbox/dist/use-listbox.d.ts(203,122): error TS2694: Namespace 'React' has no exported member 'ReactFragment'.
+node_modules/@heroui/menu/dist/base/menu-item-base.d.ts(96,80): error TS2503: Cannot find namespace 'JSX'.
+node_modules/@heroui/menu/dist/base/menu-section-base.d.ts(39,86): error TS2503: Cannot find namespace 'JSX'.
+node_modules/@heroui/navbar/dist/navbar-menu.d.ts(4,8): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/@types/react/index"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/@heroui/popover/dist/popover-trigger.d.ts(2,8): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/@types/react/index"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/@heroui/ripple/dist/use-ripple.d.ts(1,8): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/@types/react/index"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/@heroui/select/dist/hidden-select.d.ts(3,8): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/@types/react/index"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/@heroui/snippet/dist/use-snippet.d.ts(235,116): error TS2694: Namespace 'React' has no exported member 'ReactFragment'.
+node_modules/@heroui/spinner/dist/use-spinner.d.ts(1,43): error TS2307: Cannot find module '@heroui/system/src/types' or its corresponding type declarations.
+node_modules/@heroui/system-rsc/dist/extend-variants.d.ts(22,15): error TS2322: Type 'CP[K]' is not assignable to type 'string | number | symbol'.
+  Type 'CP[keyof CP]' is not assignable to type 'string | number | symbol'.
+    Type 'CP[string] | CP[number] | CP[symbol]' is not assignable to type 'string | number | symbol'.
+      Type 'CP[string]' is not assignable to type 'string | number | symbol'.
+node_modules/@heroui/system-rsc/dist/types.d.ts(8,26): error TS2503: Cannot find namespace 'JSX'.
+node_modules/@heroui/system-rsc/dist/types.d.ts(9,42): error TS2344: Type 'string | number | symbol' does not satisfy the constraint 'string'.
+  Type 'number' is not assignable to type 'string'.
+node_modules/@heroui/system-rsc/dist/types.d.ts(30,23): error TS2694: Namespace 'React' has no exported member 'WeakValidationMap'.
+node_modules/@heroui/table/dist/base/table-body.d.ts(20,59): error TS2503: Cannot find namespace 'JSX'.
+node_modules/@heroui/table/dist/base/table-cell.d.ts(5,53): error TS2503: Cannot find namespace 'JSX'.
+node_modules/@heroui/table/dist/base/table-column.d.ts(5,63): error TS2503: Cannot find namespace 'JSX'.
+node_modules/@heroui/table/dist/base/table-header.d.ts(5,63): error TS2503: Cannot find namespace 'JSX'.
+node_modules/@heroui/table/dist/base/table-row.d.ts(5,51): error TS2503: Cannot find namespace 'JSX'.
+node_modules/@heroui/table/dist/use-table.d.ts(132,120): error TS2694: Namespace 'React' has no exported member 'ReactFragment'.
+node_modules/@heroui/tabs/dist/base/tab-item-base.d.ts(26,74): error TS2503: Cannot find namespace 'JSX'.
+node_modules/@heroui/theme/dist/components/accordion.d.ts(44,23): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/accordion.d.ts(223,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/alert.d.ts(207,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/autocomplete.d.ts(91,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/avatar.d.ts(262,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/avatar.d.ts(294,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/badge.d.ts(219,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/breadcrumbs.d.ts(254,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/breadcrumbs.d.ts(373,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/button.d.ts(161,25): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/button.d.ts(184,65): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/calendar.d.ts(274,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/card.d.ts(252,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/checkbox.d.ts(287,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/checkbox.d.ts(370,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/chip.d.ts(336,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/code.d.ts(77,25): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/date-input.d.ts(387,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/date-picker.d.ts(67,35): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue | SlotsClassValue<{ base: string; selectorButton: string; selectorIcon: string; popoverContent: string; calendar: string; calendarContent: string; timeInputLabel: string; timeInput: string; }, undefined>; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/date-picker.d.ts(201,35): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue | SlotsClassValue<{ base: string; selectorButton: string; selectorIcon: string; popoverContent: string; calendar: string; calendarContent: string; timeInputLabel: string; timeInput: string; }, undefined>; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/divider.d.ts(28,50): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/drawer.d.ts(166,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/drip.d.ts(11,168): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/dropdown.d.ts(19,172): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/dropdown.d.ts(177,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/dropdown.d.ts(229,35): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue | SlotsClassValue<{ base: string; heading: string; group: string; divider: string; }, undefined>; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/dropdown.d.ts(241,228): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/form.d.ts(16,218): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/image.d.ts(170,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/input-otp.d.ts(277,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/input.d.ts(454,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/kbd.d.ts(46,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/link.d.ts(103,25): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/menu.d.ts(43,35): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue | SlotsClassValue<{ base: string; list: string; emptyContent: string[]; }, undefined>; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/menu.d.ts(259,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/menu.d.ts(311,35): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue | SlotsClassValue<{ base: string; heading: string; group: string; divider: string; }, undefined>; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/modal.d.ts(376,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/navbar.d.ts(242,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/number-input.d.ts(472,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/pagination.d.ts(278,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/popover.d.ts(335,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/progress.d.ts(286,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/progress.d.ts(492,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/radio.d.ts(266,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/radio.d.ts(349,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/scroll-shadow.d.ts(42,24): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/select.d.ts(526,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/skeleton.d.ts(56,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/slider.d.ts(478,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/snippet.d.ts(202,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/spacer.d.ts(28,41): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/spinner.d.ts(394,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/table.d.ts(423,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/tabs.d.ts(342,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/toast.d.ts(37,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/toast.d.ts(323,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/toggle.d.ts(239,15): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/components/user.d.ts(55,35): error TS2344: Type 'unknown' does not satisfy the constraint '{ [key: string]: { [key: string]: ClassNameValue | SlotsClassValue<{ base: string[]; wrapper: string; name: string; description: string; }, undefined>; }; }'.
+  Index signature for type 'string' is missing in type '{}'.
+node_modules/@heroui/theme/dist/plugin.d.ts(2,20): error TS2307: Cannot find module 'tailwindcss/plugin.js' or its corresponding type declarations.
+  There are types at 'd:/zzbyws/fullstackdev/node_modules/tailwindcss/dist/plugin.d.mts', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'.
+node_modules/@internationalized/date/dist/types.d.ts(160,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@internationalized/date/dist/types.d.ts(201,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@internationalized/date/dist/types.d.ts(231,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@internationalized/date/dist/types.d.ts(280,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@react-aria/datepicker/dist/types.d.ts(4,8): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/@types/react/index"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/@react-aria/i18n/dist/types.d.ts(56,49): error TS2694: Namespace 'Intl' has no exported member 'ListFormatOptions'.
+node_modules/@react-aria/i18n/dist/types.d.ts(56,74): error TS2694: Namespace 'Intl' has no exported member 'ListFormat'.
+node_modules/@react-aria/interactions/dist/types.d.ts(2,8): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/@types/react/index"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/@react-aria/overlays/dist/types.d.ts(5,8): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/@types/react/index"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/@sinclair/typebox/build/cjs/value/assert/assert.d.ts(6,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@tanstack/devtools-event-client/dist/esm/plugin.d.ts(13,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@tanstack/query-core/build/legacy/focusManager.d.ts(6,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@tanstack/query-core/build/legacy/hydration-BlEVG2Lp.d.ts(9,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@tanstack/query-core/build/legacy/hydration-BlEVG2Lp.d.ts(115,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@tanstack/query-core/build/legacy/hydration-BlEVG2Lp.d.ts(156,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@tanstack/query-core/build/legacy/hydration-BlEVG2Lp.d.ts(205,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@tanstack/query-core/build/legacy/hydration-BlEVG2Lp.d.ts(266,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@tanstack/query-core/build/legacy/hydration-BlEVG2Lp.d.ts(427,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@tanstack/query-core/build/legacy/hydration-BlEVG2Lp.d.ts(444,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@tanstack/query-core/build/legacy/onlineManager.d.ts(6,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@tanstack/query-core/build/legacy/queriesObserver.d.ts(11,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@tanstack/query-core/build/legacy/removable.d.ts(2,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/@tanstack/query-core/build/legacy/timeoutManager.d.ts(41,5): error TS18028: Private identifiers are only available when targeting ECMAScript 2015 and higher.
+node_modules/drizzle-orm/gel-core/columns/date-duration.d.ts(1,35): error TS2307: Cannot find module 'gel' or its corresponding type declarations.
+node_modules/drizzle-orm/gel-core/columns/duration.d.ts(1,31): error TS2307: Cannot find module 'gel' or its corresponding type declarations.
+node_modules/drizzle-orm/gel-core/columns/localdate.d.ts(1,32): error TS2307: Cannot find module 'gel' or its corresponding type declarations.
+node_modules/drizzle-orm/gel-core/columns/localtime.d.ts(1,32): error TS2307: Cannot find module 'gel' or its corresponding type declarations.
+node_modules/drizzle-orm/gel-core/columns/relative-duration.d.ts(1,39): error TS2307: Cannot find module 'gel' or its corresponding type declarations.
+node_modules/drizzle-orm/gel-core/columns/timestamp.d.ts(1,36): error TS2307: Cannot find module 'gel' or its corresponding type declarations.
+node_modules/drizzle-orm/gel-core/query-builders/query.d.ts(23,22): error TS2420: Class 'GelRelationalQuery<TResult>' incorrectly implements interface 'SQLWrapper'.
+  Property 'getSQL' is missing in type 'GelRelationalQuery<TResult>' but required in type 'SQLWrapper'.
+node_modules/drizzle-orm/gel-core/roles.d.ts(7,22): error TS2559: Type 'GelRole' has no properties in common with type 'GelRoleConfig'.
+node_modules/drizzle-orm/mysql-core/db.d.ts(1,38): error TS2307: Cannot find module 'mysql2/promise' or its corresponding type declarations.
+node_modules/drizzle-orm/mysql-core/query-builders/delete.d.ts(36,22): error TS2420: Class 'MySqlDeleteBase<TTable, TQueryResult, TPreparedQueryHKT, TDynamic, TExcludedMethods>' incorrectly implements interface 'SQLWrapper'.
+  Property 'getSQL' is missing in type 'MySqlDeleteBase<TTable, TQueryResult, TPreparedQueryHKT, TDynamic, TExcludedMethods>' but required in type 'SQLWrapper'.
+node_modules/drizzle-orm/mysql-core/query-builders/select.d.ts(294,244): error TS2344: Type 'string' does not satisfy the constraint 'keyof this & string'.
+  Type 'string' is not assignable to type 'keyof this & string'.
+    Type 'string' is not assignable to type 'keyof this'.
+      Type '"session"' is not assignable to type '"offset" | "intersect" | "as" | "_" | "getSQL" | "union" | "except" | "for" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "toSQL" | "$dynamic" | "having" | ... 8 more ... | "$withCache"'.
+node_modules/drizzle-orm/mysql-core/query-builders/select.d.ts(320,247): error TS2344: Type 'string' does not satisfy the constraint 'keyof this & string'.
+  Type 'string' is not assignable to type 'keyof this & string'.
+    Type 'string' is not assignable to type 'keyof this'.
+      Type '"session"' is not assignable to type '"offset" | "intersect" | "as" | "_" | "getSQL" | "union" | "except" | "for" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "toSQL" | "$dynamic" | "having" | ... 8 more ... | "$withCache"'.
+node_modules/drizzle-orm/mysql-core/query-builders/select.d.ts(346,248): error TS2344: Type 'string' does not satisfy the constraint 'keyof this & string'.
+  Type 'string' is not assignable to type 'keyof this & string'.
+    Type 'string' is not assignable to type 'keyof this'.
+      Type '"session"' is not assignable to type '"offset" | "intersect" | "as" | "_" | "getSQL" | "union" | "except" | "for" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "toSQL" | "$dynamic" | "having" | ... 8 more ... | "$withCache"'.
+node_modules/drizzle-orm/mysql-core/query-builders/select.d.ts(387,251): error TS2344: Type 'string' does not satisfy the constraint 'keyof this & string'.
+  Type 'string' is not assignable to type 'keyof this & string'.
+    Type 'string' is not assignable to type 'keyof this'.
+      Type '"session"' is not assignable to type '"offset" | "intersect" | "as" | "_" | "getSQL" | "union" | "except" | "for" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "toSQL" | "$dynamic" | "having" | ... 8 more ... | "$withCache"'.
+node_modules/drizzle-orm/mysql-core/query-builders/select.d.ts(413,245): error TS2344: Type 'string' does not satisfy the constraint 'keyof this & string'.
+  Type 'string' is not assignable to type 'keyof this & string'.
+    Type 'string' is not assignable to type 'keyof this'.
+      Type '"session"' is not assignable to type '"offset" | "intersect" | "as" | "_" | "getSQL" | "union" | "except" | "for" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "toSQL" | "$dynamic" | "having" | ... 8 more ... | "$withCache"'.
+node_modules/drizzle-orm/mysql-core/query-builders/select.d.ts(454,248): error TS2344: Type 'string' does not satisfy the constraint 'keyof this & string'.
+  Type 'string' is not assignable to type 'keyof this & string'.
+    Type 'string' is not assignable to type 'keyof this'.
+      Type '"session"' is not assignable to type '"offset" | "intersect" | "as" | "_" | "getSQL" | "union" | "except" | "for" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "toSQL" | "$dynamic" | "having" | ... 8 more ... | "$withCache"'.
+node_modules/drizzle-orm/mysql-core/query-builders/select.d.ts(611,22): error TS2515: Non-abstract class 'MySqlSelectBase<TTableName, TSelection, TSelectMode, TPreparedQueryHKT, TNullabilityMap, TDynamic, TExcludedMethods, TResult, TSelectedFields>' does not implement inherited abstract member getSQL from class 'MySqlSelectQueryBuilderBase<MySqlSelectHKT, TTableName, TSelection, TSelectMode, TPreparedQueryHKT, TNullabilityMap, TDynamic, TExcludedMethods, TResult, TSelectedFields>'.
+node_modules/drizzle-orm/mysql-core/query-builders/select.types.d.ts(138,1149): error TS2344: Type 'MySqlSetOperatorExcludedMethods' does not satisfy the constraint '"offset" | "intersect" | "as" | "execute" | "_" | "getSQL" | "union" | "except" | "for" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "toSQL" | "prepare" | ... 14 more ... | "iterator"'.
+  Type '"session"' is not assignable to type '"offset" | "intersect" | "as" | "execute" | "_" | "getSQL" | "union" | "except" | "for" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "toSQL" | "prepare" | ... 14 more ... | "iterator"'.
+node_modules/drizzle-orm/pg-core/query-builders/query.d.ts(23,22): error TS2420: Class 'PgRelationalQuery<TResult>' incorrectly implements interface 'SQLWrapper'.
+  Property 'getSQL' is missing in type 'PgRelationalQuery<TResult>' but required in type 'SQLWrapper'.
+node_modules/drizzle-orm/pg-core/roles.d.ts(7,22): error TS2559: Type 'PgRole' has no properties in common with type 'PgRoleConfig'.
+node_modules/drizzle-orm/singlestore-core/columns/bigint.d.ts(13,22): error TS2515: Non-abstract class 'SingleStoreBigInt53Builder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilderWithAutoIncrement<T, { unsigned: boolean; }, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/bigint.d.ts(35,22): error TS2515: Non-abstract class 'SingleStoreBigInt64Builder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilderWithAutoIncrement<T, { unsigned: boolean; }, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/binary.d.ts(14,22): error TS2515: Non-abstract class 'SingleStoreBinaryBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilder<T, SingleStoreBinaryConfig, object, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/boolean.d.ts(14,22): error TS2515: Non-abstract class 'SingleStoreBooleanBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilder<T, object, object, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/char.d.ts(16,22): error TS2515: Non-abstract class 'SingleStoreCharBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilder<T, SingleStoreCharConfig<T["enumValues"], T["length"]>, { length: T["length"]; }, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/custom.d.ts(24,22): error TS2515: Non-abstract class 'SingleStoreCustomColumnBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilder<T, { fieldConfig: Record<string, any>; customTypeParams: CustomTypeParams<any>; }, { singlestoreColumnBuilderBrand: "SingleStoreCustomColumnBuilderBrand"; }, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/date.d.ts(16,22): error TS2515: Non-abstract class 'SingleStoreDateBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilder<T, object, object, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/date.d.ts(37,22): error TS2515: Non-abstract class 'SingleStoreDateStringBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilder<T, object, object, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/datetime.d.ts(16,22): error TS2515: Non-abstract class 'SingleStoreDateTimeBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilder<T, SingleStoreDatetimeConfig<"string" | "date">, object, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/datetime.d.ts(38,22): error TS2515: Non-abstract class 'SingleStoreDateTimeStringBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilder<T, SingleStoreDatetimeConfig<"string" | "date">, object, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/decimal.d.ts(15,22): error TS2515: Non-abstract class 'SingleStoreDecimalBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilderWithAutoIncrement<T, SingleStoreDecimalConfig<"string" | "number" | "bigint">, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/decimal.d.ts(36,22): error TS2515: Non-abstract class 'SingleStoreDecimalNumberBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilderWithAutoIncrement<T, SingleStoreDecimalConfig<"string" | "number" | "bigint">, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/decimal.d.ts(58,22): error TS2515: Non-abstract class 'SingleStoreDecimalBigIntBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilderWithAutoIncrement<T, SingleStoreDecimalConfig<"string" | "number" | "bigint">, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/double.d.ts(14,22): error TS2515: Non-abstract class 'SingleStoreDoubleBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilderWithAutoIncrement<T, SingleStoreDoubleConfig, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/enum.d.ts(19,5): error TS2416: Property 'generatedAlwaysAs' in type 'SingleStoreEnumColumnBuilder<T>' is not assignable to the same property in base type 'SingleStoreColumnBuilder<T, { enumValues: T["enumValues"]; }, object, ColumnBuilderExtraConfig>'.
+  Type '(as: SQL<unknown> | (() => SQL<unknown>) | T["data"], config?: Partial<GeneratedColumnConfig<unknown>>) => HasGenerated<this, {}>' is not assignable to type '(as: SQL<unknown> | (() => SQL<unknown>) | T["data"], config?: Partial<GeneratedColumnConfig<unknown>>) => HasGenerated<this, { type: "always"; }>'.
+    Type 'HasGenerated<this, {}>' is not assignable to type 'HasGenerated<this, { type: "always"; }>'.
+      Type 'HasGenerated<this, {}>' is not assignable to type '{ _: { hasDefault: true; generated: { type: "always"; }; }; }'.
+        The types of '_.generated' are incompatible between these types.
+          Property 'type' is missing in type '{}' but required in type '{ type: "always"; }'.
+node_modules/drizzle-orm/singlestore-core/columns/float.d.ts(14,22): error TS2515: Non-abstract class 'SingleStoreFloatBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilderWithAutoIncrement<T, SingleStoreFloatConfig, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/int.d.ts(14,22): error TS2515: Non-abstract class 'SingleStoreIntBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilderWithAutoIncrement<T, SingleStoreIntConfig, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/json.d.ts(14,22): error TS2515: Non-abstract class 'SingleStoreJsonBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilder<T, object, object, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/mediumint.d.ts(15,22): error TS2515: Non-abstract class 'SingleStoreMediumIntBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilderWithAutoIncrement<T, SingleStoreIntConfig, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/real.d.ts(14,22): error TS2515: Non-abstract class 'SingleStoreRealBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilderWithAutoIncrement<T, SingleStoreRealConfig, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/serial.d.ts(14,22): error TS2515: Non-abstract class 'SingleStoreSerialBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilderWithAutoIncrement<T, object, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/smallint.d.ts(15,22): error TS2515: Non-abstract class 'SingleStoreSmallIntBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilderWithAutoIncrement<T, SingleStoreIntConfig, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/text.d.ts(16,22): error TS2515: Non-abstract class 'SingleStoreTextBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilder<T, { textType: SingleStoreTextColumnType; enumValues: T["enumValues"]; }, object, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/time.d.ts(14,22): error TS2515: Non-abstract class 'SingleStoreTimeBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilder<T, object, object, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/timestamp.d.ts(15,22): error TS2515: Non-abstract class 'SingleStoreTimestampBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreDateColumnBaseBuilder<T, SingleStoreTimestampConfig<"string" | "date">, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/timestamp.d.ts(35,22): error TS2515: Non-abstract class 'SingleStoreTimestampStringBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreDateColumnBaseBuilder<T, SingleStoreTimestampConfig<"string" | "date">, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/tinyint.d.ts(15,22): error TS2515: Non-abstract class 'SingleStoreTinyIntBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilderWithAutoIncrement<T, SingleStoreIntConfig, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/varbinary.d.ts(14,22): error TS2515: Non-abstract class 'SingleStoreVarBinaryBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilder<T, SingleStoreVarbinaryOptions, object, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/varchar.d.ts(16,22): error TS2515: Non-abstract class 'SingleStoreVarCharBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilder<T, SingleStoreVarCharConfig<T["enumValues"], T["length"]>, { length: T["length"]; }, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/vector.d.ts(13,22): error TS2515: Non-abstract class 'SingleStoreVectorBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilder<T, SingleStoreVectorConfig, object, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/columns/year.d.ts(14,22): error TS2515: Non-abstract class 'SingleStoreYearBuilder<T>' does not implement inherited abstract member generatedAlwaysAs from class 'SingleStoreColumnBuilder<T, object, object, ColumnBuilderExtraConfig>'.
+node_modules/drizzle-orm/singlestore-core/db.d.ts(1,38): error TS2307: Cannot find module 'mysql2/promise' or its corresponding type declarations.
+node_modules/drizzle-orm/singlestore-core/query-builders/delete.d.ts(36,22): error TS2420: Class 'SingleStoreDeleteBase<TTable, TQueryResult, TPreparedQueryHKT, TDynamic, TExcludedMethods>' incorrectly implements interface 'SQLWrapper'.
+  Property 'getSQL' is missing in type 'SingleStoreDeleteBase<TTable, TQueryResult, TPreparedQueryHKT, TDynamic, TExcludedMethods>' but required in type 'SQLWrapper'.
+node_modules/drizzle-orm/singlestore-core/query-builders/select.d.ts(268,262): error TS2344: Type 'string' does not satisfy the constraint 'keyof this & string'.
+  Type 'string' is not assignable to type 'keyof this & string'.
+    Type 'string' is not assignable to type 'keyof this'.
+      Type '"session"' is not assignable to type '"offset" | "intersect" | "as" | "_" | "getSQL" | "union" | "except" | "for" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "fullJoin" | "toSQL" | "$dynamic" | ... 7 more ... | "minus"'.
+node_modules/drizzle-orm/singlestore-core/query-builders/select.d.ts(294,265): error TS2344: Type 'string' does not satisfy the constraint 'keyof this & string'.
+  Type 'string' is not assignable to type 'keyof this & string'.
+    Type 'string' is not assignable to type 'keyof this'.
+      Type '"session"' is not assignable to type '"offset" | "intersect" | "as" | "_" | "getSQL" | "union" | "except" | "for" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "fullJoin" | "toSQL" | "$dynamic" | ... 7 more ... | "minus"'.
+node_modules/drizzle-orm/singlestore-core/query-builders/select.d.ts(320,266): error TS2344: Type 'string' does not satisfy the constraint 'keyof this & string'.
+  Type 'string' is not assignable to type 'keyof this & string'.
+    Type 'string' is not assignable to type 'keyof this'.
+      Type '"session"' is not assignable to type '"offset" | "intersect" | "as" | "_" | "getSQL" | "union" | "except" | "for" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "fullJoin" | "toSQL" | "$dynamic" | ... 7 more ... | "minus"'.
+node_modules/drizzle-orm/singlestore-core/query-builders/select.d.ts(346,263): error TS2344: Type 'string' does not satisfy the constraint 'keyof this & string'.
+  Type 'string' is not assignable to type 'keyof this & string'.
+    Type 'string' is not assignable to type 'keyof this'.
+      Type '"session"' is not assignable to type '"offset" | "intersect" | "as" | "_" | "getSQL" | "union" | "except" | "for" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "fullJoin" | "toSQL" | "$dynamic" | ... 7 more ... | "minus"'.
+node_modules/drizzle-orm/singlestore-core/query-builders/select.d.ts(370,262): error TS2344: Type 'string' does not satisfy the constraint 'keyof this & string'.
+  Type 'string' is not assignable to type 'keyof this & string'.
+    Type 'string' is not assignable to type 'keyof this'.
+      Type '"session"' is not assignable to type '"offset" | "intersect" | "as" | "_" | "getSQL" | "union" | "except" | "for" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "fullJoin" | "toSQL" | "$dynamic" | ... 7 more ... | "minus"'.
+node_modules/drizzle-orm/singlestore-core/query-builders/select.d.ts(520,22): error TS2515: Non-abstract class 'SingleStoreSelectBase<TTableName, TSelection, TSelectMode, TPreparedQueryHKT, TNullabilityMap, TDynamic, TExcludedMethods, TResult, TSelectedFields>' does not implement inherited abstract member getSQL from class 'SingleStoreSelectQueryBuilderBase<SingleStoreSelectHKT, TTableName, TSelection, TSelectMode, TPreparedQueryHKT, TNullabilityMap, TDynamic, TExcludedMethods, TResult, TSelectedFields>'.
+node_modules/drizzle-orm/singlestore-core/query-builders/select.types.d.ts(130,1185): error TS2344: Type 'SingleStoreSetOperatorExcludedMethods' does not satisfy the constraint '"offset" | "intersect" | "as" | "execute" | "_" | "getSQL" | "union" | "except" | "for" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "fullJoin" | "toSQL" | ... 14 more ... | "minus"'.
+  Type '"session"' is not assignable to type '"offset" | "intersect" | "as" | "execute" | "_" | "getSQL" | "union" | "except" | "for" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "fullJoin" | "toSQL" | ... 14 more ... | "minus"'.
+node_modules/drizzle-orm/singlestore/driver.d.ts(1,100): error TS2307: Cannot find module 'mysql2' or its corresponding type declarations.
+node_modules/drizzle-orm/singlestore/driver.d.ts(2,39): error TS2307: Cannot find module 'mysql2/promise' or its corresponding type declarations.
+node_modules/drizzle-orm/singlestore/session.d.ts(1,94): error TS2307: Cannot find module 'mysql2/promise' or its corresponding type declarations.
+node_modules/drizzle-orm/sqlite-core/query-builders/query.d.ts(25,22): error TS2420: Class 'SQLiteRelationalQuery<TType, TResult>' incorrectly implements interface 'SQLWrapper'.
+  Property 'getSQL' is missing in type 'SQLiteRelationalQuery<TType, TResult>' but required in type 'SQLWrapper'.
+node_modules/drizzle-orm/sqlite-core/query-builders/select.d.ts(233,247): error TS2344: Type 'string' does not satisfy the constraint 'keyof this & string'.
+  Type 'string' is not assignable to type 'keyof this & string'.
+    Type 'string' is not assignable to type 'keyof this'.
+      Type '"config"' is not assignable to type '"offset" | "intersect" | "as" | "_" | "getSQL" | "union" | "except" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "fullJoin" | "toSQL" | "$dynamic" | "having" | "groupBy" | "crossJoin" | "unionAll"'.
+node_modules/drizzle-orm/sqlite-core/query-builders/select.d.ts(259,250): error TS2344: Type 'string' does not satisfy the constraint 'keyof this & string'.
+  Type 'string' is not assignable to type 'keyof this & string'.
+    Type 'string' is not assignable to type 'keyof this'.
+      Type '"config"' is not assignable to type '"offset" | "intersect" | "as" | "_" | "getSQL" | "union" | "except" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "fullJoin" | "toSQL" | "$dynamic" | "having" | "groupBy" | "crossJoin" | "unionAll"'.
+node_modules/drizzle-orm/sqlite-core/query-builders/select.d.ts(285,251): error TS2344: Type 'string' does not satisfy the constraint 'keyof this & string'.
+  Type 'string' is not assignable to type 'keyof this & string'.
+    Type 'string' is not assignable to type 'keyof this'.
+      Type '"config"' is not assignable to type '"offset" | "intersect" | "as" | "_" | "getSQL" | "union" | "except" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "fullJoin" | "toSQL" | "$dynamic" | "having" | "groupBy" | "crossJoin" | "unionAll"'.
+node_modules/drizzle-orm/sqlite-core/query-builders/select.d.ts(311,248): error TS2344: Type 'string' does not satisfy the constraint 'keyof this & string'.
+  Type 'string' is not assignable to type 'keyof this & string'.
+    Type 'string' is not assignable to type 'keyof this'.
+      Type '"config"' is not assignable to type '"offset" | "intersect" | "as" | "_" | "getSQL" | "union" | "except" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | "fullJoin" | "toSQL" | "$dynamic" | "having" | "groupBy" | "crossJoin" | "unionAll"'.
+node_modules/drizzle-orm/sqlite-core/query-builders/select.d.ts(452,22): error TS2515: Non-abstract class 'SQLiteSelectBase<TTableName, TResultType, TRunResult, TSelection, TSelectMode, TNullabilityMap, TDynamic, TExcludedMethods, TResult, TSelectedFields>' does not implement inherited abstract member getSQL from class 'SQLiteSelectQueryBuilderBase<SQLiteSelectHKT, TTableName, TResultType, TRunResult, TSelection, TSelectMode, TNullabilityMap, TDynamic, TExcludedMethods, TResult, TSelectedFields>'.
+node_modules/drizzle-orm/sqlite-core/query-builders/select.types.d.ts(123,1157): error TS2344: Type 'SQLiteSetOperatorExcludedMethods' does not satisfy the constraint '"values" | "all" | "offset" | "intersect" | "as" | "execute" | "get" | "_" | "getSQL" | "union" | "except" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | ... 12 more ... | "run"'.
+  Type '"config"' is not assignable to type '"values" | "all" | "offset" | "intersect" | "as" | "execute" | "get" | "_" | "getSQL" | "union" | "except" | "where" | "orderBy" | "limit" | "leftJoin" | "rightJoin" | "innerJoin" | ... 12 more ... | "run"'.
+node_modules/elysia/dist/context.d.ts(40,287): error TS2536: Type '{ readonly Continue: 100; readonly 'Switching Protocols': 101; readonly Processing: 102; readonly 'Early Hints': 103; readonly OK: 200; readonly Created: 201; readonly Accepted: 202; readonly 'Non-Authoritative Information': 203; ... 52 more ...; readonly 'Network Authentication Required': 511; }[Code]' cannot be used to index type 'Route["response"]'.
+node_modules/elysia/dist/context.d.ts(40,469): error TS2536: Type '{ readonly Continue: 100; readonly 'Switching Protocols': 101; readonly Processing: 102; readonly 'Early Hints': 103; readonly OK: 200; readonly Created: 201; readonly Accepted: 202; readonly 'Non-Authoritative Information': 203; ... 52 more ...; readonly 'Network Authentication Required': 511; }[Code]' cannot be used to index type 'Route["response"]'.
+node_modules/elysia/dist/context.d.ts(40,544): error TS2344: Type 'Code' does not satisfy the constraint 'number | "Continue" | "Switching Protocols" | "Processing" | "Early Hints" | "OK" | "Created" | "Accepted" | "Non-Authoritative Information" | "No Content" | "Reset Content" | ... 50 more ... | "Network Authentication Required"'.
+  Type 'keyof Route["response"] | { readonly 100: "Continue"; readonly 101: "Switching Protocols"; readonly 102: "Processing"; readonly 103: "Early Hints"; readonly 200: "OK"; readonly 201: "Created"; ... 54 more ...; readonly 511: "Network Authentication Required"; }[Extract<...> | ... 59 more ... | Extract<...>]' is not assignable to type 'number | "Continue" | "Switching Protocols" | "Processing" | "Early Hints" | "OK" | "Created" | "Accepted" | "Non-Authoritative Information" | "No Content" | "Reset Content" | ... 50 more ... | "Network Authentication Required"'.
+    Type 'keyof Route["response"]' is not assignable to type 'number | "Continue" | "Switching Protocols" | "Processing" | "Early Hints" | "OK" | "Created" | "Accepted" | "Non-Authoritative Information" | "No Content" | "Reset Content" | ... 50 more ... | "Network Authentication Required"'.
+      Type 'string | number | symbol' is not assignable to type 'number | "Continue" | "Switching Protocols" | "Processing" | "Early Hints" | "OK" | "Created" | "Accepted" | "Non-Authoritative Information" | "No Content" | "Reset Content" | ... 50 more ... | "Network Authentication Required"'.
+        Type 'string' is not assignable to type 'number | "Continue" | "Switching Protocols" | "Processing" | "Early Hints" | "OK" | "Created" | "Accepted" | "Non-Authoritative Information" | "No Content" | "Reset Content" | ... 50 more ... | "Network Authentication Required"'.
+node_modules/elysia/dist/error.d.ts(15,217): error TS2536: Type '{ readonly Continue: 100; readonly 'Switching Protocols': 101; readonly Processing: 102; readonly 'Early Hints': 103; readonly OK: 200; readonly Created: 201; readonly Accepted: 202; readonly 'Non-Authoritative Information': 203; ... 52 more ...; readonly 'Network Authentication Required': 511; }[Code]' cannot be used to index type 'Res'.
+node_modules/elysia/dist/error.d.ts(15,357): error TS2536: Type '{ readonly Continue: 100; readonly 'Switching Protocols': 101; readonly Processing: 102; readonly 'Early Hints': 103; readonly OK: 200; readonly Created: 201; readonly Accepted: 202; readonly 'Non-Authoritative Information': 203; ... 52 more ...; readonly 'Network Authentication Required': 511; }[Code]' cannot be used to index type 'Res'.
+node_modules/elysia/dist/error.d.ts(15,418): error TS2344: Type 'Code' does not satisfy the constraint 'number | "Continue" | "Switching Protocols" | "Processing" | "Early Hints" | "OK" | "Created" | "Accepted" | "Non-Authoritative Information" | "No Content" | "Reset Content" | ... 50 more ... | "Network Authentication Required"'.
+  Type 'keyof Res | { readonly 100: "Continue"; readonly 101: "Switching Protocols"; readonly 102: "Processing"; readonly 103: "Early Hints"; readonly 200: "OK"; readonly 201: "Created"; ... 54 more ...; readonly 511: "Network Authentication Required"; }[Extract<...> | ... 59 more ... | Extract<...>]' is not assignable to type 'number | "Continue" | "Switching Protocols" | "Processing" | "Early Hints" | "OK" | "Created" | "Accepted" | "Non-Authoritative Information" | "No Content" | "Reset Content" | ... 50 more ... | "Network Authentication Required"'.
+    Type 'keyof Res' is not assignable to type 'number | "Continue" | "Switching Protocols" | "Processing" | "Early Hints" | "OK" | "Created" | "Accepted" | "Non-Authoritative Information" | "No Content" | "Reset Content" | ... 50 more ... | "Network Authentication Required"'.
+      Type 'string | number | symbol' is not assignable to type 'number | "Continue" | "Switching Protocols" | "Processing" | "Early Hints" | "OK" | "Created" | "Accepted" | "Non-Authoritative Information" | "No Content" | "Reset Content" | ... 50 more ... | "Network Authentication Required"'.
+        Type 'string' is not assignable to type 'number | "Continue" | "Switching Protocols" | "Processing" | "Early Hints" | "OK" | "Created" | "Accepted" | "Non-Authoritative Information" | "No Content" | "Reset Content" | ... 50 more ... | "Network Authentication Required"'.
+node_modules/elysia/dist/index.d.ts(1287,63): error TS2536: Type '"response"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1292,41): error TS2536: Type '"resolve"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1299,42): error TS2536: Type '"response"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1321,63): error TS2536: Type '"response"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1324,40): error TS2536: Type '"resolve"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1327,205): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1332,41): error TS2536: Type '"resolve"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1339,205): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1342,41): error TS2536: Type '"resolve"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1345,206): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1348,40): error TS2536: Type '"resolve"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1351,205): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1356,41): error TS2536: Type '"resolve"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1363,205): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1366,41): error TS2536: Type '"resolve"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1369,206): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1378,41): error TS2536: Type '"resolve"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1385,42): error TS2536: Type '"response"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1388,40): error TS2536: Type '"resolve"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1391,42): error TS2536: Type '"response"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1476,72): error TS2536: Type '"resolve"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1500,153): error TS2344: Type 'IntersectIfObjectSchema<MergeSchema<UnwrapRoute<Input, Definitions["typebox"], BasePath>, MergeSchema<Volatile["schema"], MergeSchema<Ephemeral["schema"], Metadata["schema"]>>>, Metadata["standaloneSchema"] & ... 1 more ... & Volatile["standaloneSchema"]>' does not satisfy the constraint 'BaseMacro'.
+  Index signature for type 'string' is missing in type 'IntersectIfObjectSchema<MergeSchema<UnwrapRoute<Input, Definitions["typebox"], BasePath>, MergeSchema<Volatile["schema"], MergeSchema<Ephemeral["schema"], Metadata["schema"]>>>, Metadata["standaloneSchema"] & ... 1 more ... & Volatile["standaloneSchema"]>'.
+node_modules/elysia/dist/index.d.ts(1537,329): error TS2344: Type 'MacroContext' does not satisfy the constraint '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+  Type '{} extends Metadata["macroFn"] ? {} : { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+    Type '{} | { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+      Type 'Macro<{}, {}, {}, { decorator: {}; store: {}; derive: {}; resolve: {}; }, {}>' is missing the following properties from type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }': response, return, resolve
+node_modules/elysia/dist/index.d.ts(1537,397): error TS2344: Type 'Schema & MacroContext' does not satisfy the constraint 'RouteSchemaWithResolvedMacro'.
+node_modules/elysia/dist/index.d.ts(1538,208): error TS2344: Type 'UnionResponseStatus<Metadata["response"], UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>>' does not satisfy the constraint 'PossibleResponse'.
+  Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>> | ({} extends UnionResponseStatus<...> ? Metadata["response"] : { [key in keyof Metadata["response"] | keyof UnionResponseStatus<...>]: key extends keyof Metadata["response"] ? key extends keyof UnionRe...' is not assignable to type 'PossibleResponse'.
+    Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>' is not assignable to type 'PossibleResponse'.
+      Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> | ({} extends UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> ? Ephemeral["response"] : { [key in keyof Ephemeral["response"] | keyof UnionResponseStatus<...>]: key extends keyof Ephemeral["response"] ? key extends keyof Un...' is not assignable to type 'PossibleResponse'.
+        Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>' is not assignable to type 'PossibleResponse'.
+          Type '(MacroContext["return"] & {}) | ({} extends MacroContext["return"] & {} ? Volatile["response"] : { [key in keyof Volatile["response"] | keyof (MacroContext["return"] & {})]: key extends keyof Volatile["response"] ? key extends keyof (MacroContext["return"] & {}) ? Volatile["response"][key] | (MacroContext["return"] ...' is not assignable to type 'PossibleResponse'.
+            Type 'MacroContext["return"] & {}' is not assignable to type 'PossibleResponse'.
+              Index signature for type 'number' is missing in type '{}'.
+node_modules/elysia/dist/index.d.ts(1538,335): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1559,329): error TS2344: Type 'MacroContext' does not satisfy the constraint '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+  Type '{} extends Metadata["macroFn"] ? {} : { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+    Type '{} | { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+      Type 'Macro<{}, {}, {}, { decorator: {}; store: {}; derive: {}; resolve: {}; }, {}>' is missing the following properties from type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }': response, return, resolve
+node_modules/elysia/dist/index.d.ts(1559,397): error TS2344: Type 'Schema & MacroContext' does not satisfy the constraint 'RouteSchemaWithResolvedMacro'.
+node_modules/elysia/dist/index.d.ts(1560,209): error TS2344: Type 'UnionResponseStatus<Metadata["response"], UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>>' does not satisfy the constraint 'PossibleResponse'.
+  Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>> | ({} extends UnionResponseStatus<...> ? Metadata["response"] : { [key in keyof Metadata["response"] | keyof UnionResponseStatus<...>]: key extends keyof Metadata["response"] ? key extends keyof UnionRe...' is not assignable to type 'PossibleResponse'.
+    Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>' is not assignable to type 'PossibleResponse'.
+      Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> | ({} extends UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> ? Ephemeral["response"] : { [key in keyof Ephemeral["response"] | keyof UnionResponseStatus<...>]: key extends keyof Ephemeral["response"] ? key extends keyof Un...' is not assignable to type 'PossibleResponse'.
+        Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>' is not assignable to type 'PossibleResponse'.
+          Type '(MacroContext["return"] & {}) | ({} extends MacroContext["return"] & {} ? Volatile["response"] : { [key in keyof Volatile["response"] | keyof (MacroContext["return"] & {})]: key extends keyof Volatile["response"] ? key extends keyof (MacroContext["return"] & {}) ? Volatile["response"][key] | (MacroContext["return"] ...' is not assignable to type 'PossibleResponse'.
+            Type 'MacroContext["return"] & {}' is not assignable to type 'PossibleResponse'.
+              Index signature for type 'number' is missing in type '{}'.
+node_modules/elysia/dist/index.d.ts(1560,336): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1581,329): error TS2344: Type 'MacroContext' does not satisfy the constraint '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+  Type '{} extends Metadata["macroFn"] ? {} : { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+    Type '{} | { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+      Type 'Macro<{}, {}, {}, { decorator: {}; store: {}; derive: {}; resolve: {}; }, {}>' is missing the following properties from type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }': response, return, resolve
+node_modules/elysia/dist/index.d.ts(1581,397): error TS2344: Type 'Schema & MacroContext' does not satisfy the constraint 'RouteSchemaWithResolvedMacro'.
+node_modules/elysia/dist/index.d.ts(1582,208): error TS2344: Type 'UnionResponseStatus<Metadata["response"], UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>>' does not satisfy the constraint 'PossibleResponse'.
+  Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>> | ({} extends UnionResponseStatus<...> ? Metadata["response"] : { [key in keyof Metadata["response"] | keyof UnionResponseStatus<...>]: key extends keyof Metadata["response"] ? key extends keyof UnionRe...' is not assignable to type 'PossibleResponse'.
+    Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>' is not assignable to type 'PossibleResponse'.
+      Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> | ({} extends UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> ? Ephemeral["response"] : { [key in keyof Ephemeral["response"] | keyof UnionResponseStatus<...>]: key extends keyof Ephemeral["response"] ? key extends keyof Un...' is not assignable to type 'PossibleResponse'.
+        Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>' is not assignable to type 'PossibleResponse'.
+          Type '(MacroContext["return"] & {}) | ({} extends MacroContext["return"] & {} ? Volatile["response"] : { [key in keyof Volatile["response"] | keyof (MacroContext["return"] & {})]: key extends keyof Volatile["response"] ? key extends keyof (MacroContext["return"] & {}) ? Volatile["response"][key] | (MacroContext["return"] ...' is not assignable to type 'PossibleResponse'.
+            Type 'MacroContext["return"] & {}' is not assignable to type 'PossibleResponse'.
+              Index signature for type 'number' is missing in type '{}'.
+node_modules/elysia/dist/index.d.ts(1582,335): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1603,242): error TS2344: Type 'MacroContext' does not satisfy the constraint '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+  Type '{} extends Metadata["macroFn"] ? {} : { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+    Type '{} | { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+      Type 'Macro<{}, {}, {}, { decorator: {}; store: {}; derive: {}; resolve: {}; }, {}>' is missing the following properties from type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }': response, return, resolve
+node_modules/elysia/dist/index.d.ts(1603,310): error TS2344: Type 'Schema & MacroContext' does not satisfy the constraint 'RouteSchemaWithResolvedMacro'.
+node_modules/elysia/dist/index.d.ts(1604,210): error TS2344: Type 'UnionResponseStatus<Metadata["response"], UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>>' does not satisfy the constraint 'PossibleResponse'.
+  Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>> | ({} extends UnionResponseStatus<...> ? Metadata["response"] : { [key in keyof Metadata["response"] | keyof UnionResponseStatus<...>]: key extends keyof Metadata["response"] ? key extends keyof UnionRe...' is not assignable to type 'PossibleResponse'.
+    Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>' is not assignable to type 'PossibleResponse'.
+      Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> | ({} extends UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> ? Ephemeral["response"] : { [key in keyof Ephemeral["response"] | keyof UnionResponseStatus<...>]: key extends keyof Ephemeral["response"] ? key extends keyof Un...' is not assignable to type 'PossibleResponse'.
+        Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>' is not assignable to type 'PossibleResponse'.
+          Type '(MacroContext["return"] & {}) | ({} extends MacroContext["return"] & {} ? Volatile["response"] : { [key in keyof Volatile["response"] | keyof (MacroContext["return"] & {})]: key extends keyof Volatile["response"] ? key extends keyof (MacroContext["return"] & {}) ? Volatile["response"][key] | (MacroContext["return"] ...' is not assignable to type 'PossibleResponse'.
+            Type 'MacroContext["return"] & {}' is not assignable to type 'PossibleResponse'.
+              Index signature for type 'number' is missing in type '{}'.
+node_modules/elysia/dist/index.d.ts(1604,337): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1625,242): error TS2344: Type 'MacroContext' does not satisfy the constraint '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+  Type '{} extends Metadata["macroFn"] ? {} : { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+    Type '{} | { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+      Type 'Macro<{}, {}, {}, { decorator: {}; store: {}; derive: {}; resolve: {}; }, {}>' is missing the following properties from type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }': response, return, resolve
+node_modules/elysia/dist/index.d.ts(1625,310): error TS2344: Type 'Schema & MacroContext' does not satisfy the constraint 'RouteSchemaWithResolvedMacro'.
+node_modules/elysia/dist/index.d.ts(1626,211): error TS2344: Type 'UnionResponseStatus<Metadata["response"], UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>>' does not satisfy the constraint 'PossibleResponse'.
+  Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>> | ({} extends UnionResponseStatus<...> ? Metadata["response"] : { [key in keyof Metadata["response"] | keyof UnionResponseStatus<...>]: key extends keyof Metadata["response"] ? key extends keyof UnionRe...' is not assignable to type 'PossibleResponse'.
+    Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>' is not assignable to type 'PossibleResponse'.
+      Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> | ({} extends UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> ? Ephemeral["response"] : { [key in keyof Ephemeral["response"] | keyof UnionResponseStatus<...>]: key extends keyof Ephemeral["response"] ? key extends keyof Un...' is not assignable to type 'PossibleResponse'.
+        Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>' is not assignable to type 'PossibleResponse'.
+          Type '(MacroContext["return"] & {}) | ({} extends MacroContext["return"] & {} ? Volatile["response"] : { [key in keyof Volatile["response"] | keyof (MacroContext["return"] & {})]: key extends keyof Volatile["response"] ? key extends keyof (MacroContext["return"] & {}) ? Volatile["response"][key] | (MacroContext["return"] ...' is not assignable to type 'PossibleResponse'.
+            Type 'MacroContext["return"] & {}' is not assignable to type 'PossibleResponse'.
+              Index signature for type 'number' is missing in type '{}'.
+node_modules/elysia/dist/index.d.ts(1626,338): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1647,242): error TS2344: Type 'MacroContext' does not satisfy the constraint '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+  Type '{} extends Metadata["macroFn"] ? {} : { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+    Type '{} | { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+      Type 'Macro<{}, {}, {}, { decorator: {}; store: {}; derive: {}; resolve: {}; }, {}>' is missing the following properties from type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }': response, return, resolve
+node_modules/elysia/dist/index.d.ts(1647,310): error TS2344: Type 'Schema & MacroContext' does not satisfy the constraint 'RouteSchemaWithResolvedMacro'.
+node_modules/elysia/dist/index.d.ts(1648,212): error TS2344: Type 'UnionResponseStatus<Metadata["response"], UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>>' does not satisfy the constraint 'PossibleResponse'.
+  Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>> | ({} extends UnionResponseStatus<...> ? Metadata["response"] : { [key in keyof Metadata["response"] | keyof UnionResponseStatus<...>]: key extends keyof Metadata["response"] ? key extends keyof UnionRe...' is not assignable to type 'PossibleResponse'.
+    Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>' is not assignable to type 'PossibleResponse'.
+      Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> | ({} extends UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> ? Ephemeral["response"] : { [key in keyof Ephemeral["response"] | keyof UnionResponseStatus<...>]: key extends keyof Ephemeral["response"] ? key extends keyof Un...' is not assignable to type 'PossibleResponse'.
+        Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>' is not assignable to type 'PossibleResponse'.
+          Type '(MacroContext["return"] & {}) | ({} extends MacroContext["return"] & {} ? Volatile["response"] : { [key in keyof Volatile["response"] | keyof (MacroContext["return"] & {})]: key extends keyof Volatile["response"] ? key extends keyof (MacroContext["return"] & {}) ? Volatile["response"][key] | (MacroContext["return"] ...' is not assignable to type 'PossibleResponse'.
+            Type 'MacroContext["return"] & {}' is not assignable to type 'PossibleResponse'.
+              Index signature for type 'number' is missing in type '{}'.
+node_modules/elysia/dist/index.d.ts(1648,339): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1669,242): error TS2344: Type 'MacroContext' does not satisfy the constraint '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+  Type '{} extends Metadata["macroFn"] ? {} : { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+    Type '{} | { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+      Type 'Macro<{}, {}, {}, { decorator: {}; store: {}; derive: {}; resolve: {}; }, {}>' is missing the following properties from type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }': response, return, resolve
+node_modules/elysia/dist/index.d.ts(1669,310): error TS2344: Type 'Schema & MacroContext' does not satisfy the constraint 'RouteSchemaWithResolvedMacro'.
+node_modules/elysia/dist/index.d.ts(1670,223): error TS2344: Type 'UnionResponseStatus<Metadata["response"], UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>>' does not satisfy the constraint 'PossibleResponse'.
+  Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>> | ({} extends UnionResponseStatus<...> ? Metadata["response"] : { [key in keyof Metadata["response"] | keyof UnionResponseStatus<...>]: key extends keyof Metadata["response"] ? key extends keyof UnionRe...' is not assignable to type 'PossibleResponse'.
+    Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>' is not assignable to type 'PossibleResponse'.
+      Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> | ({} extends UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> ? Ephemeral["response"] : { [key in keyof Ephemeral["response"] | keyof UnionResponseStatus<...>]: key extends keyof Ephemeral["response"] ? key extends keyof Un...' is not assignable to type 'PossibleResponse'.
+        Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>' is not assignable to type 'PossibleResponse'.
+          Type '(MacroContext["return"] & {}) | ({} extends MacroContext["return"] & {} ? Volatile["response"] : { [key in keyof Volatile["response"] | keyof (MacroContext["return"] & {})]: key extends keyof Volatile["response"] ? key extends keyof (MacroContext["return"] & {}) ? Volatile["response"][key] | (MacroContext["return"] ...' is not assignable to type 'PossibleResponse'.
+            Type 'MacroContext["return"] & {}' is not assignable to type 'PossibleResponse'.
+              Index signature for type 'number' is missing in type '{}'.
+node_modules/elysia/dist/index.d.ts(1670,350): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1691,242): error TS2344: Type 'MacroContext' does not satisfy the constraint '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+  Type '{} extends Metadata["macroFn"] ? {} : { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+    Type '{} | { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+      Type 'Macro<{}, {}, {}, { decorator: {}; store: {}; derive: {}; resolve: {}; }, {}>' is missing the following properties from type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }': response, return, resolve
+node_modules/elysia/dist/index.d.ts(1691,310): error TS2344: Type 'Schema & MacroContext' does not satisfy the constraint 'RouteSchemaWithResolvedMacro'.
+node_modules/elysia/dist/index.d.ts(1692,209): error TS2344: Type 'UnionResponseStatus<Metadata["response"], UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>>' does not satisfy the constraint 'PossibleResponse'.
+  Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>> | ({} extends UnionResponseStatus<...> ? Metadata["response"] : { [key in keyof Metadata["response"] | keyof UnionResponseStatus<...>]: key extends keyof Metadata["response"] ? key extends keyof UnionRe...' is not assignable to type 'PossibleResponse'.
+    Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>' is not assignable to type 'PossibleResponse'.
+      Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> | ({} extends UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> ? Ephemeral["response"] : { [key in keyof Ephemeral["response"] | keyof UnionResponseStatus<...>]: key extends keyof Ephemeral["response"] ? key extends keyof Un...' is not assignable to type 'PossibleResponse'.
+        Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>' is not assignable to type 'PossibleResponse'.
+          Type '(MacroContext["return"] & {}) | ({} extends MacroContext["return"] & {} ? Volatile["response"] : { [key in keyof Volatile["response"] | keyof (MacroContext["return"] & {})]: key extends keyof Volatile["response"] ? key extends keyof (MacroContext["return"] & {}) ? Volatile["response"][key] | (MacroContext["return"] ...' is not assignable to type 'PossibleResponse'.
+            Type 'MacroContext["return"] & {}' is not assignable to type 'PossibleResponse'.
+              Index signature for type 'number' is missing in type '{}'.
+node_modules/elysia/dist/index.d.ts(1692,336): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1713,242): error TS2344: Type 'MacroContext' does not satisfy the constraint '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+  Type '{} extends Metadata["macroFn"] ? {} : { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+    Type '{} | { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+      Type 'Macro<{}, {}, {}, { decorator: {}; store: {}; derive: {}; resolve: {}; }, {}>' is missing the following properties from type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }': response, return, resolve
+node_modules/elysia/dist/index.d.ts(1713,310): error TS2344: Type 'Schema & MacroContext' does not satisfy the constraint 'RouteSchemaWithResolvedMacro'.
+node_modules/elysia/dist/index.d.ts(1714,212): error TS2344: Type 'UnionResponseStatus<Metadata["response"], UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>>' does not satisfy the constraint 'PossibleResponse'.
+  Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>> | ({} extends UnionResponseStatus<...> ? Metadata["response"] : { [key in keyof Metadata["response"] | keyof UnionResponseStatus<...>]: key extends keyof Metadata["response"] ? key extends keyof UnionRe...' is not assignable to type 'PossibleResponse'.
+    Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>' is not assignable to type 'PossibleResponse'.
+      Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> | ({} extends UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> ? Ephemeral["response"] : { [key in keyof Ephemeral["response"] | keyof UnionResponseStatus<...>]: key extends keyof Ephemeral["response"] ? key extends keyof Un...' is not assignable to type 'PossibleResponse'.
+        Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>' is not assignable to type 'PossibleResponse'.
+          Type '(MacroContext["return"] & {}) | ({} extends MacroContext["return"] & {} ? Volatile["response"] : { [key in keyof Volatile["response"] | keyof (MacroContext["return"] & {})]: key extends keyof Volatile["response"] ? key extends keyof (MacroContext["return"] & {}) ? Volatile["response"][key] | (MacroContext["return"] ...' is not assignable to type 'PossibleResponse'.
+            Type 'MacroContext["return"] & {}' is not assignable to type 'PossibleResponse'.
+              Index signature for type 'number' is missing in type '{}'.
+node_modules/elysia/dist/index.d.ts(1714,339): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1735,242): error TS2344: Type 'MacroContext' does not satisfy the constraint '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+  Type '{} extends Metadata["macroFn"] ? {} : { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+    Type '{} | { [K in keyof ({} extends Omit<Input, NonResolvableMacroKey> ? Omit<Input, NonResolvableMacroKey> : UnionToIntersect<...>)]: ({} extends Omit<...> ? Omit<...> : UnionToIntersect<...>)[K]; }' is not assignable to type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }'.
+      Type 'Macro<{}, {}, {}, { decorator: {}; store: {}; derive: {}; resolve: {}; }, {}>' is missing the following properties from type '{ response: PossibleResponse; return: PossibleResponse; resolve: Record<string, unknown>; }': response, return, resolve
+node_modules/elysia/dist/index.d.ts(1735,326): error TS2344: Type 'Schema & MacroContext' does not satisfy the constraint 'RouteSchemaWithResolvedMacro'.
+node_modules/elysia/dist/index.d.ts(1741,223): error TS2344: Type 'UnionResponseStatus<Metadata["response"], UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>>' does not satisfy the constraint 'PossibleResponse'.
+  Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>> | ({} extends UnionResponseStatus<...> ? Metadata["response"] : { [key in keyof Metadata["response"] | keyof UnionResponseStatus<...>]: key extends keyof Metadata["response"] ? key extends keyof UnionRe...' is not assignable to type 'PossibleResponse'.
+    Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>' is not assignable to type 'PossibleResponse'.
+      Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> | ({} extends UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> ? Ephemeral["response"] : { [key in keyof Ephemeral["response"] | keyof UnionResponseStatus<...>]: key extends keyof Ephemeral["response"] ? key extends keyof Un...' is not assignable to type 'PossibleResponse'.
+        Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>' is not assignable to type 'PossibleResponse'.
+          Type '(MacroContext["return"] & {}) | ({} extends MacroContext["return"] & {} ? Volatile["response"] : { [key in keyof Volatile["response"] | keyof (MacroContext["return"] & {})]: key extends keyof Volatile["response"] ? key extends keyof (MacroContext["return"] & {}) ? Volatile["response"][key] | (MacroContext["return"] ...' is not assignable to type 'PossibleResponse'.
+            Type 'MacroContext["return"] & {}' is not assignable to type 'PossibleResponse'.
+              Index signature for type 'number' is missing in type '{}'.
+node_modules/elysia/dist/index.d.ts(1741,350): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1762,63): error TS2536: Type '"resolve"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(1766,48): error TS2344: Type 'UnionResponseStatus<Metadata["response"], UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>>' does not satisfy the constraint 'PossibleResponse'.
+  Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>> | ({} extends UnionResponseStatus<...> ? Metadata["response"] : { [key in keyof Metadata["response"] | keyof UnionResponseStatus<...>]: key extends keyof Metadata["response"] ? key extends keyof UnionRe...' is not assignable to type 'PossibleResponse'.
+    Type 'UnionResponseStatus<Ephemeral["response"], UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>>' is not assignable to type 'PossibleResponse'.
+      Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> | ({} extends UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}> ? Ephemeral["response"] : { [key in keyof Ephemeral["response"] | keyof UnionResponseStatus<...>]: key extends keyof Ephemeral["response"] ? key extends keyof Un...' is not assignable to type 'PossibleResponse'.
+        Type 'UnionResponseStatus<Volatile["response"], MacroContext["return"] & {}>' is not assignable to type 'PossibleResponse'.
+          Type '(MacroContext["return"] & {}) | ({} extends MacroContext["return"] & {} ? Volatile["response"] : { [key in keyof Volatile["response"] | keyof (MacroContext["return"] & {})]: key extends keyof Volatile["response"] ? key extends keyof (MacroContext["return"] & {}) ? Volatile["response"][key] | (MacroContext["return"] ...' is not assignable to type 'PossibleResponse'.
+            Type 'MacroContext["return"] & {}' is not assignable to type 'PossibleResponse'.
+              Index signature for type 'number' is missing in type '{}'.
+node_modules/elysia/dist/index.d.ts(1766,175): error TS2536: Type '"return"' cannot be used to index type 'MacroContext'.
+node_modules/elysia/dist/index.d.ts(2042,82): error TS2536: Type 'Name' cannot be used to index type 'Definitions["typebox"]'.
+node_modules/elysia/dist/types.d.ts(24,48): error TS2536: Type 'P' cannot be used to index type 'T'.
+node_modules/elysia/dist/types.d.ts(258,36): error TS2536: Type 'key' cannot be used to index type 'A'.
+node_modules/elysia/dist/types.d.ts(258,77): error TS2536: Type 'key' cannot be used to index type 'A'.
+node_modules/elysia/dist/types.d.ts(267,44): error TS2536: Type 'key' cannot be used to index type 'B'.
+node_modules/elysia/dist/types.d.ts(267,85): error TS2536: Type 'key' cannot be used to index type 'B'.
+node_modules/elysia/dist/types.d.ts(314,236): error TS2344: Type 'Definitions & { readonly __elysia: Schema; }' does not satisfy the constraint 'TProperties'.
+  'string' index signatures are incompatible.
+    Type 'AnySchema' is not assignable to type 'TSchema'.
+      Type 'StandardSchemaV1Like<unknown, unknown>' is missing the following properties from type 'TSchema': params, static, [Kind]
+node_modules/elysia/dist/types.d.ts(316,37): error TS2344: Type 'Definitions & { readonly __elysia: Schema; }' does not satisfy the constraint 'TProperties'.
+  'string' index signatures are incompatible.
+    Type 'AnySchema' is not assignable to type 'TSchema'.
+      Type 'StandardSchemaV1Like<unknown, unknown>' is missing the following properties from type 'TSchema': params, static, [Kind]
+node_modules/elysia/dist/types.d.ts(318,70): error TS2536: Type '"output"' cannot be used to index type 'NonNullable<Schema["~standard"]["types"]>'.
+node_modules/elysia/dist/types.d.ts(318,82): error TS2536: Type '"types"' cannot be used to index type 'Schema["~standard"]'.
+node_modules/elysia/dist/types.d.ts(318,232): error TS2344: Type 'Definitions' does not satisfy the constraint 'TProperties'.
+  Type 'Record<string, AnySchema>' is not assignable to type 'TProperties'.
+    'string' index signatures are incompatible.
+      Type 'AnySchema' is not assignable to type 'TSchema'.
+        Type 'StandardSchemaV1Like<unknown, unknown>' is missing the following properties from type 'TSchema': params, static, [Kind]
+node_modules/elysia/dist/types.d.ts(319,240): error TS2344: Type 'Definitions & { readonly __elysia: Schema; }' does not satisfy the constraint 'TProperties'.
+  'string' index signatures are incompatible.
+    Type 'AnySchema' is not assignable to type 'TSchema'.
+      Type 'StandardSchemaV1Like<unknown, unknown>' is missing the following properties from type 'TSchema': params, static, [Kind]
+node_modules/elysia/dist/types.d.ts(321,44): error TS2344: Type 'Definitions & { readonly __elysia: Schema; }' does not satisfy the constraint 'TProperties'.
+  'string' index signatures are incompatible.
+    Type 'AnySchema' is not assignable to type 'TSchema'.
+      Type 'StandardSchemaV1Like<unknown, unknown>' is missing the following properties from type 'TSchema': params, static, [Kind]
+node_modules/elysia/dist/types.d.ts(323,70): error TS2536: Type '"output"' cannot be used to index type 'NonNullable<Schema["~standard"]["types"]>'.
+node_modules/elysia/dist/types.d.ts(323,82): error TS2536: Type '"types"' cannot be used to index type 'Schema["~standard"]'.
+node_modules/elysia/dist/types.d.ts(323,232): error TS2344: Type 'Definitions' does not satisfy the constraint 'TProperties'.
+  Type 'Record<string, AnySchema>' is not assignable to type 'TProperties'.
+    'string' index signatures are incompatible.
+      Type 'AnySchema' is not assignable to type 'TSchema'.
+        Type 'StandardSchemaV1Like<unknown, unknown>' is missing the following properties from type 'TSchema': params, static, [Kind]
+node_modules/elysia/dist/types.d.ts(431,128): error TS2344: Type 'T' does not satisfy the constraint '(...args: any) => any'.
+node_modules/elysia/dist/types.d.ts(435,55): error TS2344: Type 'Fn' does not satisfy the constraint '(...args: any) => any'.
+node_modules/elysia/dist/types.d.ts(436,162): error TS2344: Type 'T' does not satisfy the constraint '(...args: any) => any'.
+node_modules/elysia/dist/types.d.ts(440,78): error TS2344: Type 'Fn' does not satisfy the constraint '(...args: any) => any'.
+node_modules/elysia/dist/types.d.ts(456,82): error TS2536: Type '"resolve"' cannot be used to index type 'Value'.
+node_modules/elysia/dist/types.d.ts(457,112): error TS2536: Type '"beforeHandle"' cannot be used to index type 'Value'.
+node_modules/elysia/dist/types.d.ts(457,201): error TS2536: Type '"afterHandle"' cannot be used to index type 'Value'.
+node_modules/elysia/dist/types.d.ts(457,278): error TS2536: Type '"error"' cannot be used to index type 'Value'.
+node_modules/elysia/dist/types.d.ts(457,361): error TS2536: Type '"resolve"' cannot be used to index type 'Value'.
+node_modules/elysia/dist/types.d.ts(480,57): error TS2344: Type 'Status' does not satisfy the constraint 'number | "Continue" | "Switching Protocols" | "Processing" | "Early Hints" | "OK" | "Created" | "Accepted" | "Non-Authoritative Information" | "No Content" | "Reset Content" | ... 50 more ... | "Network Authentication Required"'.
+  Type 'keyof Route' is not assignable to type 'number | "Continue" | "Switching Protocols" | "Processing" | "Early Hints" | "OK" | "Created" | "Accepted" | "Non-Authoritative Information" | "No Content" | "Reset Content" | ... 50 more ... | "Network Authentication Required"'.
+    Type 'string | number | symbol' is not assignable to type 'number | "Continue" | "Switching Protocols" | "Processing" | "Early Hints" | "OK" | "Created" | "Accepted" | "Non-Authoritative Information" | "No Content" | "Reset Content" | ... 50 more ... | "Network Authentication Required"'.
+      Type 'string' is not assignable to type 'number | "Continue" | "Switching Protocols" | "Processing" | "Early Hints" | "OK" | "Created" | "Accepted" | "Non-Authoritative Information" | "No Content" | "Reset Content" | ... 50 more ... | "Network Authentication Required"'.
+node_modules/elysia/dist/types.d.ts(683,32): error TS2344: Type 'Fn' does not satisfy the constraint '(...args: any) => any'.
+node_modules/elysia/dist/types.d.ts(1006,189): error TS2344: Type 'Rest' does not satisfy the constraint 'Function[]'.
+  Type 'unknown[]' is not assignable to type 'Function[]'.
+    Type '{}' is missing the following properties from type 'Function': apply, call, bind, prototype, and 5 more.
+node_modules/elysia/dist/types.d.ts(1006,245): error TS2344: Type 'Current' does not satisfy the constraint 'Function'.
+node_modules/elysia/dist/types.d.ts(1009,58): error TS2536: Type 'K' cannot be used to index type 'B'.
+node_modules/elysia/dist/types.d.ts(1011,127): error TS2344: Type 'Schema["response"]' does not satisfy the constraint 'Record<number, unknown>'.
+node_modules/elysia/dist/types.d.ts(1083,18): error TS2430: Interface 'ModelValidator<T>' incorrectly extends interface 'TypeCheck<T>'.
+  Property 'schema' is private in type 'TypeCheck<T>' but not in type 'ModelValidator<T>'.
+node_modules/elysia/dist/types.d.ts(1083,54): error TS2344: Type 'T' does not satisfy the constraint 'TSchema'.
+node_modules/elysia/dist/universal/server.d.ts(1,61): error TS2307: Cannot find module 'bun' or its corresponding type declarations.
+node_modules/elysia/dist/universal/server.d.ts(204,19): error TS2503: Cannot find namespace 'Bun'.
+node_modules/elysia/dist/utils.d.ts(148,58): error TS2536: Type 'number' cannot be used to index type 'A[key]'.
+node_modules/zod/v4/locales/index.d.cts(1,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/ar"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(2,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/az"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(3,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/be"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(4,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/bg"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(5,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/ca"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(6,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/cs"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(7,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/da"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(8,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/de"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(9,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/en"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(10,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/eo"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(11,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/es"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(12,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/fa"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(13,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/fi"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(14,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/fr"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(15,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/fr-CA"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(16,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/he"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(17,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/hu"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(18,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/hy"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(19,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/id"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(20,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/is"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(21,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/it"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(22,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/ja"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(23,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/ka"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(24,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/kh"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(25,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/km"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(26,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/ko"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(27,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/lt"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(28,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/mk"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(29,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/ms"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(30,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/nl"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(31,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/no"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(32,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/ota"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(33,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/ps"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(34,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/pl"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(35,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/pt"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(36,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/ru"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(37,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/sl"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(38,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/sv"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(39,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/ta"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(40,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/th"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(41,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/tr"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(42,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/ua"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(43,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/uk"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(44,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/ur"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(45,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/uz"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(46,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/vi"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(47,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/zh-CN"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(48,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/zh-TW"' can only be default-imported using the 'esModuleInterop' flag
+node_modules/zod/v4/locales/index.d.cts(49,21): error TS1259: Module '"d:/zzbyws/fullstackdev/node_modules/zod/v4/locales/yo"' can only be default-imported using the 'esModuleInterop' flag
+src/common/utils/password.ts(5,6): error TS2503: Cannot find namespace 'Bun'.
+src/common/utils/password.ts(8,18): error TS2867: Cannot find name 'Bun'. Do you need to install type definitions for Bun? Try `npm i --save-dev @types/bun`.
+src/common/utils/password.ts(12,18): error TS2867: Cannot find name 'Bun'. Do you need to install type definitions for Bun? Try `npm i --save-dev @types/bun`.
+src/modules/core/applications/http/auth.http.ts(30,44): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'LoginProps'.
+  Type '{}' is missing the following properties from type 'LoginProps': email, password
+src/modules/core/applications/http/auth.http.ts(54,21): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/modules/core/applications/http/auth.http.ts(55,21): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/modules/core/applications/http/auth.http.ts(56,21): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/modules/core/applications/http/auth.http.ts(57,21): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/modules/core/applications/http/auth.http.ts(58,21): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/public/pages/backoffice/system/users/index.tsx(32,27): error TS2339: Property 'data' does not exist on type 'unknown'.
+src/public/pages/backoffice/system/users/index.tsx(36,33): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(40,33): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(44,33): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(48,33): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(52,33): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(61,9): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(62,13): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(63,17): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(64,21): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(66,29): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(68,37): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(83,21): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(85,29): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(90,37): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(102,13): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(103,17): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(104,29): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(106,17): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(122,9): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(123,13): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(124,17): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(125,21): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(126,21): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(128,17): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
+src/public/pages/backoffice/system/users/index.tsx(132,13): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.

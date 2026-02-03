@@ -1,3 +1,5 @@
+import z from "zod";
+
 export type TPaginateResult<T> = {
     data: T[];
     page: number;
@@ -26,3 +28,17 @@ export type TPaginateQuery<T> = {
     filter?: TFilterQuery<T>;
     sort?: TSortQuery<T>;
 }
+
+export const PaginateQueryDto = z.object({
+    page: z.number().default(1),
+    limit: z.number().default(20),
+    filter: z.array(z.object({
+        key: z.string(),
+        operator: z.enum(["=", "!=", ">", "<", ">=", "<=", "like", "ilike", "in", "not in", "between"]),
+        value: z.any()
+    })).optional().default([]),
+    sort: z.array(z.object({
+        key: z.string(),
+        order: z.enum(['asc', 'desc'])
+    })).optional().default([])
+});

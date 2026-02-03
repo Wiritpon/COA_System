@@ -6,4 +6,7 @@ export interface ISessionRepository {
     delete(id: string, transaction?: AnyTransaction): Promise<SessionEntity>
     findByRefreshToken(refreshToken: string, transaction?: AnyTransaction): Promise<SessionEntity | null>
     findByUserId(userId: number, transaction?: AnyTransaction): Promise<SessionEntity[]>
+    findById(id: string, transaction?: AnyTransaction): Promise<SessionEntity | null>
+
+    updateLastActive(id: string, transaction?: AnyTransaction): Promise<SessionEntity>
 }

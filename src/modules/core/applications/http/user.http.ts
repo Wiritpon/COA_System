@@ -2,6 +2,9 @@ import { Elysia } from "elysia";
 import { InitializeRoles } from "../usecases/roles/initializeRoles";
 import { IoC } from "../../../../ioc";
 import { InitializeSuperadmin } from "../usecases/users/initializeSuperadmin";
+import { PaginateUser } from "../usecases/users/paginateUser";
+import { PaginateQueryDto, TPaginateQuery } from "../../../../common/types";
+import { UserEntity } from "../../domains/entities/user.entity";
 
 export const UserUseCase = new Elysia()
     .use(IoC)
@@ -9,6 +12,9 @@ export const UserUseCase = new Elysia()
         userRepository: IoC.decorator.userRepository,
         roleRepository: IoC.decorator.roleRepository,
         roleUserRepository: IoC.decorator.roleUserRepository
+    }))
+    .decorate("paginateUser", PaginateUser({
+        userRepository: IoC.decorator.userRepository
     }))
 
 export const UserHttp = () => {
@@ -23,7 +29,16 @@ export const UserHttp = () => {
         .use(UserUseCase)
         .group("/users", (app) => app
             .get("/", () => "list users")
-            .post("/filter", () => "paginated users")
+            .post("/filter", async ({ body, paginateUser }) => {
+
+                const query = PaginateQueryDto.parse(body) as TPaginateQuery<UserEntity>
+
+                const result = await paginateUser(query)
+                return result
+
+            }, {
+                body: PaginateQueryDto
+            })
             .post("/", () => "create user")
             .put("/:id", () => "update user")
             .delete("/:id", () => "delete role")

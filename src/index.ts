@@ -1,18 +1,14 @@
+import { openapi } from '@elysiajs/openapi';
+import { staticPlugin } from '@elysiajs/static';
 import { Elysia } from "elysia";
-import { staticPlugin } from '@elysiajs/static'
-import { join } from "path"
 import { readFileSync } from "fs";
-import { IoC } from "./ioc";
-import { RoleHttp } from "./modules/core/applications/http/role.http";
-import { openapi } from '@elysiajs/openapi'
-import { UserHttp } from "./modules/core/applications/http/user.http";
+import { join } from "path";
+import api from "./api";
+import { SERVER_HOST, SERVER_PORT } from "./server_config";
 
 const indexHtml = readFileSync(join(import.meta.dir, "public/index.html"), "utf-8");
 
-const api = new Elysia({ prefix: "/api" })
-  .use(RoleHttp())
-  .use(UserHttp())
-  .get("", () => "hello world")
+
 
 const app = new Elysia()
   .use(api)
@@ -26,7 +22,10 @@ const app = new Elysia()
     prefix: "/*",
     assets: join(import.meta.dir, "public"),
   }))
-  .listen(3000);
+  .listen({
+    port: SERVER_PORT,
+    hostname: SERVER_HOST
+  });
 
 console.log(
   `🦊 Elysia is running at http://${app.server?.hostname}:${app.server?.port}`

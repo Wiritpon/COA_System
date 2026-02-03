@@ -1,0 +1,31 @@
+import { BrowserRouter, Route, Routes } from "react-router";
+import AuthLayout from "./layouts/AuthLayout";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import DashboardLayout from "./layouts/DashboardLayout";
+import UserIndex from "./pages/backoffice/system/users";
+import Dashboard from "./pages/backoffice/dashboard/dashboard";
+import SystemRoutes from "./pages/backoffice/system/routes";
+
+export function App() {
+
+    const queryClient = new QueryClient()
+
+    return (
+        <QueryClientProvider client={queryClient}>
+            <BrowserRouter>
+                <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route element={<AuthLayout />}>
+                        <Route path="/login" element={<Login />} />
+                    </Route>
+                    <Route path="backoffice" element={<DashboardLayout />}>
+                        <Route index element={<Dashboard />} />
+                        {SystemRoutes()}
+                    </Route>
+                </Routes>
+            </BrowserRouter>
+        </QueryClientProvider>
+    )
+}

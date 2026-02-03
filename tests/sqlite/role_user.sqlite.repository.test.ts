@@ -25,7 +25,7 @@ describe("RoleUserSqliteRepository", () => {
             await apply();
         }
 
-        repository = new RoleUserSqliteRepository(db, roleUserTable, roleUserTable.role_id, roleUserTable.user_id);
+        repository = new RoleUserSqliteRepository(db);
     });
 
     afterEach(() => {

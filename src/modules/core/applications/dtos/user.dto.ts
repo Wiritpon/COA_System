@@ -1,5 +1,5 @@
 import z, { ZodType } from "zod"
-import { UserCreateEntity } from "../../domains/entities/user.entity"
+import { UserCreateEntity, UserEntity } from "../../domains/entities/user.entity"
 
 export const UserCreateDto = z.object({
     username: z.string().min(1, "Username is required"),
@@ -18,7 +18,7 @@ export const UserResponseDto = z.object({
     id: z.number(),
     username: z.string(),
     email: z.string(),
-    created_at: z.date(),
-})
+    createdAt: z.date(),
+} satisfies Partial<Record<keyof UserEntity, unknown>>)
 
 export type UserResponseDto = z.infer<typeof UserResponseDto>
