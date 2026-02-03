@@ -2,12 +2,20 @@ import { Elysia } from "elysia";
 import { InitializeRoles } from "../usecases/roles/initializeRoles";
 import { IoC } from "../../../../ioc";
 
+export const RoleUseCase = new Elysia()
+    .use(IoC)
+    .decorate("initializeRoles", InitializeRoles({ roleRepository: IoC.decorator.roleRepository }))
+
 export const RoleHttp = () => {
 
-    const initializeRole = InitializeRoles({ roleRepository: IoC.decorator.roleRepository })
-    initializeRole()
+    RoleUseCase.decorator.initializeRoles()
 
-    return new Elysia()
+    return new Elysia({
+        detail: {
+            tags: ['api.roles']
+        }
+    })
+        .use(RoleUseCase)
         .group("/roles", (app) => app
             .get("/", () => "list roles")
             .post("/filter", () => "paginated roles")

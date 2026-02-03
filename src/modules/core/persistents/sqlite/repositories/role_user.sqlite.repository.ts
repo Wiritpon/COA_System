@@ -3,14 +3,17 @@ import { RoleUserEntity } from "../../../domains/entities/role_user.entity";
 import { IRoleUserRepository } from "../../../domains/repositories/role_user.repository";
 import { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { and, Column, eq } from "drizzle-orm";
+import { roleUserTable } from "../schema/role_user.sqlite.schema";
 
 export class RoleUserSqliteRepository implements IRoleUserRepository {
-    constructor(private readonly db: LibSQLDatabase<any>,
-        private readonly table: SQLiteTable,
-        private readonly roleId: Column,
-        private readonly userId: Column,
-        private readonly entityName: string = "RoleUser"
-    ) { }
+
+    private readonly table: SQLiteTable = roleUserTable;
+    private readonly roleId: Column = roleUserTable.role_id;
+    private readonly userId: Column = roleUserTable.user_id;
+    private readonly entityName: string = "RoleUser"
+
+
+    constructor(private readonly db: LibSQLDatabase<any>) { }
 
     async create(entity: RoleUserEntity, transaction?: LibSQLDatabase): Promise<RoleUserEntity> {
         const client = transaction ?? this.db;
