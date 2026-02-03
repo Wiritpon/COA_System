@@ -43,10 +43,9 @@ describe("CreateUser Usecase", () => {
         const result = await createUser({ userCreateDto: createUserValues });
 
         expect(result).toBeDefined();
-        expect(result.id).toBeDefined();
-        expect(result.username).toBe(createUserValues.username);
-        expect(result.email).toBe(createUserValues.email);
-        expect(result.password).toBe(createUserValues.password);
+        expect(result?.id).toBeDefined();
+        expect(result?.username).toBe(createUserValues.username);
+        expect(result?.email).toBe(createUserValues.email);
     });
 
     it("should fail if passwords do not match", async () => {

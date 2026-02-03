@@ -90,8 +90,8 @@ describe("RoleUserSqliteRepository", () => {
         const { user1, role1 } = await seedData();
         await repository.create({ role_id: role1.id, user_id: user1.id });
         const found = await repository.findById(user1.id, role1.id);
-        expect(found.role_id).toBe(role1.id);
-        expect(found.user_id).toBe(user1.id);
+        expect(found?.role_id).toBe(role1.id);
+        expect(found?.user_id).toBe(user1.id);
     });
 
     it("should find all role user links", async () => {

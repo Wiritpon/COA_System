@@ -59,13 +59,12 @@ describe("UpdateUser Usecase", () => {
         };
 
         const updateUser = UpdateUser({ userRepository: repository });
-        const result = await updateUser({ id: user.id, userUpdateDto: updateValues });
+        const result = await updateUser({ id: user!.id, userUpdateDto: updateValues });
 
         expect(result).toBeDefined();
-        expect(result.id).toBe(user.id);
-        expect(result.username).toBe(updateValues.username);
-        expect(result.email).toBe(updateValues.email);
-        expect(result.password).toBe(updateValues.password!);
+        expect(result?.id).toBe(user!.id);
+        expect(result?.username).toBe(updateValues.username);
+        expect(result?.email).toBe(updateValues.email);
     });
 
     it("should fail if passwords do not match", async () => {

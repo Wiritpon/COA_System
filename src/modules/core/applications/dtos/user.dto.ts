@@ -12,3 +12,13 @@ export const UserCreateDto = z.object({
 }) satisfies ZodType<UserCreateEntity>
 
 export type UserCreateDto = z.infer<typeof UserCreateDto>
+
+
+export const UserResponseDto = z.object({
+    id: z.number(),
+    username: z.string(),
+    email: z.string(),
+    created_at: z.date(),
+})
+
+export type UserResponseDto = z.infer<typeof UserResponseDto>

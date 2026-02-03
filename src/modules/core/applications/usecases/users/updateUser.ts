@@ -3,6 +3,7 @@ import { UserEntity, UserUpdateEntity } from "../../../domains/entities/user.ent
 import { IUserRepository } from "../../../domains/repositories/user.repository";
 import { AnyTransaction } from "../../../../../common/persistents/types";
 import { BusinessValidationError } from "../../../../../common/errors";
+import { UserResponseDto } from "../../dtos/user.dto";
 
 export const UserUpdateDto = z.object({
     username: z.string().min(1, "Username is required"),
@@ -56,6 +57,6 @@ export const UpdateUser = ({ userRepository }: UpdateUserDeps) => async ({ id, u
 
         const { password_confirmation, ...userUpdateEntity } = validate
         const user = await userRepository.update(id, userUpdateEntity, transaction)
-        return user
+        return UserResponseDto.parse(user)
     })
 }

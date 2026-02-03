@@ -2,7 +2,7 @@ import z, { ZodIssue, ZodType } from "zod";
 import { AnyDatabase, AnyTransaction } from "../../../../../common/persistents/types";
 import { UserCreateEntity } from "../../../domains/entities/user.entity";
 import { IUserRepository } from "../../../domains/repositories/user.repository";
-import { UserCreateDto } from "../../dtos/user.dto";
+import { UserCreateDto, UserResponseDto as UserResponseDto } from "../../dtos/user.dto";
 import { BusinessValidationError } from "../../../../../common/errors";
 
 
@@ -44,6 +44,6 @@ export const CreateUser = ({ userRepository }: CreateUserDeps) => async ({ userC
 
         const { password_confirmation, ...userCreateEntity } = validate
         const user = await userRepository.create(userCreateEntity, transaction)
-        return user
+        return UserResponseDto.parse(user)
     })
 }
