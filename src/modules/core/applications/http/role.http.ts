@@ -1,10 +1,10 @@
 import { Elysia } from "elysia";
-import { InitializeRole } from "../usecases/roles/initializeRole";
+import { InitializeRoles } from "../usecases/roles/initializeRoles";
 import { IoC } from "../../../../ioc";
 
 export const RoleHttp = () => {
 
-    const initializeRole = InitializeRole({ roleRepository: IoC.decorator.roleRepository })
+    const initializeRole = InitializeRoles({ roleRepository: IoC.decorator.roleRepository })
     initializeRole()
 
     return new Elysia()

@@ -5,7 +5,7 @@ interface InitializeRoleDeps {
     roleRepository: IRoleRepository
 }
 
-export const InitializeRole = ({ roleRepository }: InitializeRoleDeps) => async () => {
+export const InitializeRoles = ({ roleRepository }: InitializeRoleDeps) => async () => {
     const roles = [
         {
             name: "superadmin",
