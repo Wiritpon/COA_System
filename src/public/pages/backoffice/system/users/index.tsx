@@ -1,10 +1,14 @@
-import { createColumnHelper, getCoreRowModel, useReactTable, flexRender } from '@tanstack/react-table'
+import { useMemo } from 'react'
+import { createColumnHelper, getCoreRowModel, useReactTable, flexRender, Table } from '@tanstack/react-table'
+import { debounce } from '../../../../../common/utils/debounce'
 import { UserEntity } from "../../../../../modules/core/domains/entities/user.entity"
-import { Card, CardHeader, form, Input, Pagination, Spinner } from '@heroui/react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { BreadcrumbItem, Breadcrumbs, Button, CalendarDate, Card, CardHeader, DateRangePicker, form, Input, Pagination, RangeValue, Spinner } from '@heroui/react'
+import { useMutation, UseMutationResult, useQuery, useQueryClient } from '@tanstack/react-query'
 import { client } from '../../../../../client'
-import { useForm } from '@tanstack/react-form'
+import { ReactFormExtendedApi, useForm } from '@tanstack/react-form'
 import { TFilterOperator, TSortQuery } from '../../../../../common/types'
+import { ZZBYDatatable } from '../../../../components/Datatables/zzbyDatatable'
+import { FilterTextInput, FilterTextInputProps } from '../../../../components/Datatables/filterForm'
 
 
 
@@ -15,11 +19,18 @@ function UserDataTable() {
         defaultValues: {
             page: 1,
             limit: 20,
-            filter: [{
-                key: 'username|email' as keyof UserEntity,
-                operator: 'like' as TFilterOperator,
-                value: ''
-            }],
+            filter: {
+                keyword: {
+                    key: 'username|email' as keyof UserEntity,
+                    operator: 'like' as TFilterOperator,
+                    value: ''
+                },
+                createdAt: {
+                    key: 'createdAt' as keyof UserEntity,
+                    operator: 'between' as TFilterOperator,
+                    value: []
+                },
+            },
             sort: [] as TSortQuery<UserEntity>
         }
     })
@@ -28,15 +39,42 @@ function UserDataTable() {
 
     const users = useQuery({
         queryKey: ['users', filterForm.state.values],
-        queryFn: async () => await client.api.users.filter.post(filterForm.state.values),
+        queryFn: async () => {
+            const filterObj = filterForm.state.values.filter
+            const filterArray = (Object.values(filterObj) as { key: keyof UserEntity, operator: TFilterOperator, value: any }[])
+                .map((value) => {
+                    if (value.value === '' || (Array.isArray(value.value) && value.value.length === 0) || value.value === null) {
+                        return null
+                    }
+                    return value
+                })
+                .filter((v): v is { key: keyof UserEntity, operator: TFilterOperator, value: any } => v !== null)
+
+
+            let filterReq = {
+                page: filterForm.state.values.page,
+                limit: filterForm.state.values.limit,
+                filter: filterArray.map(f => ({ ...f, key: f.key as string })),
+                sort: filterForm.state.values.sort.map(s => ({ ...s, key: s.key as string }))
+            }
+
+            const data = await client.api.users.filter.post(filterReq)
+            return data
+        },
     })
 
     const mutation = useMutation({
-        mutationFn: async () => await client.api.users.filter.post(filterForm.state.values),
+        mutationFn: async () => {
+        },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['users', filterForm.state.values] });
         },
     });
+
+    const debouncedMutate = useMemo(
+        () => debounce(() => mutation.mutate(), 500),
+        [mutation.mutate]
+    );
 
     const table = useReactTable({
         data: users.data?.data?.data || [],
@@ -88,89 +126,35 @@ function UserDataTable() {
         <div className="w-full">
             <div className="overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm">
 
-                <div className="p-4">
-                    <form className='grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3'>
-                        <filterForm.Field name={'filter[0]'}
-                            children={(field) => {
-                                console.log('field', field)
-                                return <Input
-                                    label="Username Or Email"
-                                    type="text" value={field.state.value.value} onChange={(e) => {
-                                        filterForm.setFieldValue('filter', (prev) => {
-                                            return prev.map((item) => {
-                                                if (item.key === field.state.value.key) {
-                                                    return { ...item, value: e.target.value }
-                                                }
-                                                return item
-                                            })
-                                        })
+                <div className="p-3">
+                    <form className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3'>
 
-                                        mutation.mutate()
-                                    }} />
-                            }
-                            }
-                        />
+                        <FilterTextInput
+                            formObj={filterForm}
+                            name={'filter.keyword.value'}
+                            label="Username Or Email"
+                            mutate={() => debouncedMutate()} />
+
+                        <FilterDateRangeInput
+                            formObj={filterForm}
+                            name={'filter.createdAt.value'}
+                            label="Created At"
+                            mutate={() => debouncedMutate()} />
 
                     </form>
+
+                    <Button
+                        className="mt-3"
+                        color="default"
+                        size="sm"
+                        onClick={() => filterForm.reset()}
+                    >
+                        Reset
+                    </Button>
                 </div>
 
-                <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50/80 backdrop-blur-sm">
-                        {table.getHeaderGroups().map(headerGroup => (
-                            <tr key={headerGroup.id}>
-                                {headerGroup.headers.map(header => (
-                                    <th
-                                        key={header.id}
-                                        className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                                    >
-                                        {header.isPlaceholder
-                                            ? null
-                                            : flexRender(
-                                                header.column.columnDef.header,
-                                                header.getContext()
-                                            )}
-                                    </th>
-                                ))}
-                            </tr>
-                        ))}
-                    </thead>
-                    <tbody className="bg-white divide-y divide-gray-100 relative min-h-[200px]">
-                        {users.isFetching ? (
-                            <tr>
-                                <td colSpan={table.getAllColumns().length} className="px-6 py-12 text-center">
-                                    <div className="flex flex-col items-center justify-center gap-3">
-                                        <Spinner size="lg" color="primary" labelColor="primary" />
-                                        <p className="text-sm font-medium text-gray-500 animate-pulse">
-                                            Fetching data...
-                                        </p>
-                                    </div>
-                                </td>
-                            </tr>
-                        ) : table.getRowModel().rows.length === 0 ? (
-                            <tr>
-                                <td colSpan={table.getAllColumns().length} className="px-6 py-12 text-center text-gray-500">
-                                    No data found
-                                </td>
-                            </tr>
-                        ) : (
-                            table.getRowModel().rows.map(row => (
-                                <tr
-                                    key={row.id}
-                                    className="hover:bg-blue-50/40 transition-colors duration-200"
-                                >
-                                    {row.getVisibleCells().map(cell => (
-                                        <td
-                                            key={cell.id}
-                                            className="px-6 py-4 whitespace-nowrap text-sm"
-                                        >
-                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                        </td>
-                                    ))}
-                                </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
+                <ZZBYDatatable table={table} isFetching={users.isFetching} />
+
             </div>
             <div className="mt-6 flex items-center justify-between px-2">
                 <p className="text-sm text-gray-500">
@@ -195,8 +179,12 @@ export default function UserIndex() {
         <div className="p-8 max-w-7xl mx-auto">
             <div className="mb-8 flex justify-between items-end">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Users Control Center</h1>
-                    <p className="text-gray-500 text-lg mt-2">Manage your team members and account permissions efficiently.</p>
+                    <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Users Management</h1>
+                    <Breadcrumbs size="sm" className="mt-1.5">
+                        <BreadcrumbItem href="/backoffice/system">System</BreadcrumbItem>
+                        <BreadcrumbItem href="/backoffice/system/users">Users</BreadcrumbItem>
+                    </Breadcrumbs>
+
                 </div>
                 <button className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-semibold shadow-sm transition-all text-sm">
                     Add User
@@ -204,5 +192,59 @@ export default function UserIndex() {
             </div>
             <UserDataTable />
         </div>
+    )
+}
+
+import { parseDate, getLocalTimeZone, parseAbsolute, type DateValue, CalendarDateTime, ZonedDateTime, toCalendarDate } from "@internationalized/date";
+
+
+export function FilterDateRangeInput({ formObj, name, label, mutate }: FilterTextInputProps) {
+
+    const cvtDateRangeToArray = (dateRange: any) => {
+        if (!dateRange) return [];
+        return [
+            dateRange.start.toDate(getLocalTimeZone()).toISOString(),
+            dateRange.end.toDate(getLocalTimeZone()).toISOString(),
+        ]
+    };
+
+    const cvtArrayISOStringToDateRange = (dateRange: string[]): any => {
+        if (!dateRange || dateRange.length < 2 || !dateRange[0] || !dateRange[1]) {
+            return null;
+        }
+        try {
+            return {
+                start: toCalendarDate(parseAbsolute(dateRange[0], getLocalTimeZone())),
+                end: toCalendarDate(parseAbsolute(dateRange[1], getLocalTimeZone())),
+            }
+        } catch (e) {
+            console.error('Failed to parse date range:', e);
+            return null;
+        }
+    }
+
+    return (
+        <formObj.Field
+            name={name}
+            children={(field: any) => {
+                return (
+                    <DateRangePicker
+                        size='sm'
+                        hideTimeZone
+                        aria-label={label}
+                        label={label}
+                        value={field.state.value && Array.isArray(field.state.value) ? cvtArrayISOStringToDateRange(field.state.value) : null}
+                        onChange={(value) => {
+                            formObj.setFieldValue(name, cvtDateRangeToArray(value))
+                            mutate()
+                        }}
+
+                        onBlur={() => {
+                            // mutate();
+                        }}
+                    />
+                );
+            }}
+        />
     )
 }
