@@ -6,9 +6,9 @@ import { FaSort, FaSortDown, FaSortUp } from "react-icons/fa"
 export interface ZZBYDatatableProps<T> {
     table: Table<T>,
     isFetching: boolean,
-    filterForm: ReturnType<typeof useForm>
+    filterForm: any
 }
-export function ZZBYDatatable({ table, isFetching, filterForm }: ZZBYDatatableProps<any>) {
+export function ZZBYDatatable<T>({ table, isFetching, filterForm }: ZZBYDatatableProps<T>) {
 
 
     return (
