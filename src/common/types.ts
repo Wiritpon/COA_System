@@ -25,9 +25,24 @@ export type TSortQuery<T> = Array<{
 export type TPaginateQuery<T> = {
     page: number;
     limit: number;
-    filter?: TFilterQuery<T>;
-    sort?: TSortQuery<T>;
+    filter: TFilterQuery<T>;
+    sort: TSortQuery<T>;
 }
+
+export type TPaginateQueryForm<T> = {
+    page: number;
+    limit: number;
+    filter: {
+        [key: string]: {
+            key: keyof T;
+            operator: TFilterOperator;
+            value: any;
+        }
+    };
+    sort: TSortQuery<T>;
+}
+
+
 
 export const PaginateQueryDto = z.object({
     page: z.number().default(1),

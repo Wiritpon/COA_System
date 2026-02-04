@@ -1,64 +1,76 @@
+import { BreadcrumbItem, Breadcrumbs, Button, DateRangePicker, Pagination } from '@heroui/react'
+import { useForm } from '@tanstack/react-form'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ColumnDef, createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import { useMemo } from 'react'
-import { createColumnHelper, getCoreRowModel, useReactTable, flexRender, Table } from '@tanstack/react-table'
+import { client } from '../../../../../client'
+import { TFilterOperator, TPaginateQuery, TPaginateQueryForm, TPaginateResult, TSortQuery } from '../../../../../common/types'
 import { debounce } from '../../../../../common/utils/debounce'
 import { UserEntity } from "../../../../../modules/core/domains/entities/user.entity"
-import { BreadcrumbItem, Breadcrumbs, Button, CalendarDate, Card, CardHeader, DateRangePicker, form, Input, Pagination, RangeValue, Spinner } from '@heroui/react'
-import { useMutation, UseMutationResult, useQuery, useQueryClient } from '@tanstack/react-query'
-import { client } from '../../../../../client'
-import { ReactFormExtendedApi, useForm } from '@tanstack/react-form'
-import { TFilterOperator, TSortQuery } from '../../../../../common/types'
-import { ZZBYDatatable } from '../../../../components/Datatables/zzbyDatatable'
 import { FilterTextInput, FilterTextInputProps } from '../../../../components/Datatables/filterForm'
+import { ZZBYDatatable } from '../../../../components/Datatables/zzbyDatatable'
+
+type EntityColumn<T> = {
+    key: keyof T
+    header: string
+    cell: (info: any) => React.ReactNode
+}
+
+interface IGenericDataTableProps<T> {
+    colDefs: EntityColumn<T>[]
+    defaultFilter: TPaginateQueryForm<T>
+    queryFn: (body: TPaginateQuery<T>) => Promise<{ data: TPaginateResult<T> | null } & any>,
+    queryKey: string[]
+}
+const GenericDataTable = <T,>({ colDefs, defaultFilter, queryFn, queryKey }: IGenericDataTableProps<T>) => {
 
 
+    const columnsFactory = <T,>(colDefs: EntityColumn<T>[]) => {
 
-function UserDataTable() {
+        const columnHelper = createColumnHelper<T>()
+        const columns: ColumnDef<T, any>[] = colDefs.map(col => {
+            return columnHelper.accessor(col.key as any, {
+                header: col.header,
+                cell: col.cell,
+            })
+        })
 
-    const columnHelper = createColumnHelper<UserEntity>()
+        return columns
+    }
+
+    const columns = columnsFactory<T>(colDefs)
+
     const filterForm = useForm({
-        defaultValues: {
-            page: 1,
-            limit: 20,
-            filter: {
-                keyword: {
-                    key: 'username|email' as keyof UserEntity,
-                    operator: 'like' as TFilterOperator,
-                    value: ''
-                },
-                createdAt: {
-                    key: 'createdAt' as keyof UserEntity,
-                    operator: 'between' as TFilterOperator,
-                    value: []
-                },
-            },
-            sort: [] as TSortQuery<UserEntity>
+        defaultValues: defaultFilter,
+        onSubmit: async () => {
+            mutation.mutate()
         }
     })
 
     const queryClient = useQueryClient()
 
-    const users = useQuery({
-        queryKey: ['users', filterForm.state.values],
+    const data = useQuery({
+        queryKey: [...queryKey, filterForm.state.values],
         queryFn: async () => {
             const filterObj = filterForm.state.values.filter
-            const filterArray = (Object.values(filterObj) as { key: keyof UserEntity, operator: TFilterOperator, value: any }[])
+            const filterArray = (Object.values(filterObj) as { key: keyof T, operator: TFilterOperator, value: any }[])
                 .map((value) => {
                     if (value.value === '' || (Array.isArray(value.value) && value.value.length === 0) || value.value === null) {
                         return null
                     }
                     return value
                 })
-                .filter((v): v is { key: keyof UserEntity, operator: TFilterOperator, value: any } => v !== null)
+                .filter((v): v is { key: keyof T, operator: TFilterOperator, value: any } => v !== null)
 
 
-            let filterReq = {
+            let filterReq: TPaginateQuery<T> = {
                 page: filterForm.state.values.page,
                 limit: filterForm.state.values.limit,
-                filter: filterArray.map(f => ({ ...f, key: f.key as string })),
-                sort: filterForm.state.values.sort.map(s => ({ ...s, key: s.key as string }))
+                filter: filterArray,
+                sort: filterForm.state.values.sort
             }
 
-            const data = await client.api.users.filter.post(filterReq)
+            const data = await queryFn(filterReq)
             return data
         },
     })
@@ -77,36 +89,20 @@ function UserDataTable() {
     );
 
     const table = useReactTable({
-        data: users.data?.data?.data || [],
-        columns: [
-            columnHelper.accessor("id", {
-                header: "ID",
-                cell: (info) => <span className="font-mono text-blue-600 font-medium">#{info.getValue()}</span>,
-            }),
-            columnHelper.accessor("username", {
-                header: "Username",
-                cell: (info) => <span className="font-medium text-gray-900">{info.getValue()}</span>,
-            }),
-            columnHelper.accessor("email", {
-                header: "Email",
-                cell: (info) => <span className="text-gray-600">{info.getValue()}</span>,
-            }),
-            columnHelper.accessor("createdAt", {
-                header: "Created At",
-                cell: (info) => <span className="text-gray-500">{(info.getValue() as Date).toLocaleDateString()}</span>,
-            }),
-            columnHelper.accessor("updatedAt", {
-                header: "Updated At",
-                cell: (info) => <span className="text-gray-500">{(info.getValue() as Date).toLocaleDateString()}</span>,
-            }),
-        ],
-        pageCount: users.data?.data?.totalPages ?? -1,
+        data: (data.data?.data?.data as T[]) || [],
+        columns: columns,
+        pageCount: data.data?.data?.totalPages ?? -1,
         manualPagination: true,
+        manualSorting: true,
         state: {
             pagination: {
                 pageIndex: filterForm.state.values.page - 1,
                 pageSize: filterForm.state.values.limit,
             },
+            sorting: filterForm.state.values.sort.map(s => ({
+                id: s.key as string,
+                desc: s.order === 'desc'
+            })),
         },
         onPaginationChange: (updater) => {
             const nextState = typeof updater === 'function'
@@ -116,8 +112,8 @@ function UserDataTable() {
                 })
                 : updater;
 
-            filterForm.setFieldValue('page', nextState.pageIndex + 1);
-            filterForm.setFieldValue('limit', nextState.pageSize);
+            ; (filterForm as any).setFieldValue('page', nextState.pageIndex + 1);
+            ; (filterForm as any).setFieldValue('limit', nextState.pageSize);
         },
         getCoreRowModel: getCoreRowModel(),
     })
@@ -153,7 +149,7 @@ function UserDataTable() {
                     </Button>
                 </div>
 
-                <ZZBYDatatable table={table} isFetching={users.isFetching} />
+                <ZZBYDatatable filterForm={filterForm} table={table} isFetching={data.isFetching} />
 
             </div>
             <div className="mt-6 flex items-center justify-between px-2">
@@ -175,6 +171,57 @@ function UserDataTable() {
 }
 
 export default function UserIndex() {
+
+
+
+    const userColDefs: EntityColumn<UserEntity>[] = [
+        {
+            key: "id",
+            header: "ID",
+            cell: (info) => <span className="font-mono text-blue-600 font-medium">#{info.getValue()}</span>,
+        },
+        {
+            key: "username",
+            header: "Username",
+            cell: (info) => <span className="font-medium text-gray-900">{info.getValue()}</span>,
+        },
+        {
+            key: "email",
+            header: "Email",
+            cell: (info) => <span className="text-gray-600">{info.getValue()}</span>,
+        },
+        {
+            key: "createdAt",
+            header: "Created At",
+            cell: (info) => <span className="text-gray-500">{(info.getValue() as Date).toLocaleDateString()}</span>,
+        },
+        {
+            key: "updatedAt",
+            header: "Updated At",
+            cell: (info) => <span className="text-gray-500">{(info.getValue() as Date).toLocaleDateString()}</span>,
+        },
+    ]
+
+
+
+    const userDefaultFilter = {
+        page: 1,
+        limit: 20,
+        filter: {
+            keyword: {
+                key: 'username|email' as keyof UserEntity,
+                operator: 'like' as TFilterOperator,
+                value: ''
+            },
+            createdAt: {
+                key: 'createdAt' as keyof UserEntity,
+                operator: 'between' as TFilterOperator,
+                value: []
+            },
+        },
+        sort: [] as TSortQuery<UserEntity>
+    }
+
     return (
         <div className="p-8 max-w-7xl mx-auto">
             <div className="mb-8 flex justify-between items-end">
@@ -190,12 +237,15 @@ export default function UserIndex() {
                     Add User
                 </button>
             </div>
-            <UserDataTable />
+            <GenericDataTable<UserEntity>
+                queryKey={['users']}
+                queryFn={client.api.users.filter.post}
+                colDefs={userColDefs} defaultFilter={userDefaultFilter} />
         </div>
     )
 }
 
-import { parseDate, getLocalTimeZone, parseAbsolute, type DateValue, CalendarDateTime, ZonedDateTime, toCalendarDate } from "@internationalized/date";
+import { getLocalTimeZone, parseAbsolute, toCalendarDate } from "@internationalized/date"
 
 
 export function FilterDateRangeInput({ formObj, name, label, mutate }: FilterTextInputProps) {
