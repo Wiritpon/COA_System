@@ -82,12 +82,14 @@ const formGenerator = <T,>({
     apiSubmit,
     entityName,
     queryKey,
+    queryClient,
 }: {
     defaultValues: T;
     validators?: any;
     apiSubmit: (value: T) => Promise<any>
     entityName: string,
-    queryKey: any
+    queryKey: any,
+    queryClient: ReturnType<typeof useQueryClient>;
 }) => useForm({
     defaultValues,
     onSubmit: async ({ value }) => {
@@ -133,7 +135,8 @@ function UserEditContainer({ id, userData }: UserEditContainerProps) {
         },
         apiSubmit: apiSubmit,
         entityName: "User",
-        queryKey: ['user', id]
+        queryKey: ['user', id],
+        queryClient: queryClient
     })
 
     return (
