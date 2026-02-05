@@ -154,12 +154,17 @@ export const GenericDataTable = <T extends BaseEntity>({ colDefs, defaultFilter,
                     <form className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3'>
 
                         {filterFormDefs && filterFormDefs.map((def, index) => {
-                            return filterForMapping[def.widget]({
-                                formObj: filterForm,
-                                name: `filter.${def.name}.value`,
-                                label: def.label,
-                                mutate: () => debouncedMutate()
-                            })
+                            const widgetFn = filterForMapping[def.widget]
+                            return (
+                                <div key={`${def.widget}-${def.name}-${index}`}>
+                                    {widgetFn({
+                                        formObj: filterForm,
+                                        name: `filter.${def.name}.value`,
+                                        label: def.label,
+                                        mutate: () => debouncedMutate()
+                                    })}
+                                </div>
+                            )
                         })}
                     </form>
 

@@ -1,4 +1,4 @@
-import { addToast, BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHeader, Checkbox, CheckboxGroup, Input, Tab, Tabs, useToast } from "@heroui/react";
+import { addToast, BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHeader, Checkbox, CheckboxGroup, Input, Spinner, Tab, Tabs, useToast } from "@heroui/react";
 import { useForm } from "@tanstack/react-form";
 import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
@@ -6,20 +6,26 @@ import { client, fetcher } from "../../../../../client";
 import { RoleResponseDto } from "../../../../../modules/core/applications/dtos/role.dto";
 import { UserWithRolesResponseDto } from "../../../../../modules/core/applications/dtos/user.agg.dto";
 import { UserUpdateDtoWithRoles } from "../../../../../modules/core/applications/dtos/user.dto";
+import { useMemo } from "react";
 
 export interface UserFormProps {
     form: any;
-    rolelist: RoleResponseDto[];
 }
 export interface ZZBYFormInputProps {
     form: any
     name: string
     label: string
-    placeholder: string
+    placeholder?: string
     type?: string
     isReadOnly?: boolean
+
+    queryFn?: () => Promise<any>
+    mapFn?: (data: any) => { label: string, value: string }
+    valueMapFn?: (data: any) => string
 }
-export function ZZBYFormInput({ form, name, label, placeholder, type = 'text', isReadOnly = false }: ZZBYFormInputProps) {
+
+
+export function ZZBYFormFieldInput({ form, name, label, placeholder, type = 'text', isReadOnly = false }: ZZBYFormInputProps) {
 
     const getMessage = (field: any) => {
         if (field.state.meta.errors)
@@ -34,24 +40,82 @@ export function ZZBYFormInput({ form, name, label, placeholder, type = 'text', i
     return (
         <form.Field
             name={name}
-            children={(field: any) => (
-                <Input
-                    isReadOnly={isReadOnly}
-                    label={label}
-                    placeholder={placeholder}
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    type={type}
-                    isInvalid={getIsInvalid(field)}
-                    errorMessage={getMessage(field)} />
+            children={(field: any) => {
+                const value = field.state.value;
+                const safeValue = (typeof value === 'string' || typeof value === 'number') ? String(value) : '';
 
-            )}
+                return (
+                    <Input
+                        isReadOnly={isReadOnly}
+                        label={label}
+                        placeholder={placeholder}
+                        value={safeValue}
+                        onBlur={field.handleBlur}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        type={type}
+                        isInvalid={getIsInvalid(field)}
+                        errorMessage={getMessage(field)} />
+                );
+            }}
         />
     )
 }
 
-export function UserForm({ form, rolelist = [] }: UserFormProps) {
+export function ZZBYFieldCheckBoxGroup({ form, name, label, isReadOnly = false, queryFn, mapFn }: ZZBYFormInputProps) {
+    if (!queryFn || !mapFn) {
+        return null
+    }
+    const query = useQuery({
+        queryKey: [`${name}_options`],
+        queryFn: async () => {
+            const res = await queryFn();
+            return res;
+        },
+    })
+
+    if (query.isLoading) {
+        return <Spinner />
+    }
+
+    const data = (query.data as any)?.data || []
+    const options = Array.isArray(data) ? data.map(mapFn) : []
+
+    return (
+        <form.Field name={name}>
+            {(field: any) => {
+                const value = field.state.value;
+                const selectedIds = Array.isArray(value)
+                    ? value.map(id => {
+                        if (id === null || id === undefined) return "";
+                        if (typeof id === 'object') return "";
+                        return String(id);
+                    })
+                    : [];
+
+                return (
+                    <CheckboxGroup
+                        label={label}
+                        isReadOnly={isReadOnly}
+                        value={selectedIds}
+                        onValueChange={(values) => {
+                            field.handleChange(values.map(v => Number(v)));
+                        }}
+                        isInvalid={field.state.meta.isTouched && !!field.state.meta.errors.length}
+                        errorMessage={field.state.meta.isTouched && field.state.meta.errors[0]?.toString()}
+                    >
+                        {options.map((option: any, index: number) => (
+                            <Checkbox key={`${option.value}-${index}`} value={option.value}>
+                                {option.label}
+                            </Checkbox>
+                        ))}
+                    </CheckboxGroup>
+                );
+            }}
+        </form.Field>
+    )
+}
+
+export function UserForm({ form }: UserFormProps) {
 
     return (
         <Tabs className="pt-3">
@@ -63,7 +127,7 @@ export function UserForm({ form, rolelist = [] }: UserFormProps) {
                                 Login Information
                             </CardHeader>
                             <CardBody className="flex flex-col gap-3">
-                                <ZZBYFormInput
+                                <ZZBYFormFieldInput
                                     name="username"
                                     form={form}
                                     label="Username"
@@ -71,20 +135,20 @@ export function UserForm({ form, rolelist = [] }: UserFormProps) {
                                     isReadOnly={true}
                                 />
 
-                                <ZZBYFormInput
+                                <ZZBYFormFieldInput
                                     name="email"
                                     form={form}
                                     label="Email"
                                     placeholder="Enter email" />
 
-                                <ZZBYFormInput
+                                <ZZBYFormFieldInput
                                     name="password"
                                     form={form}
                                     label="Password"
                                     placeholder="Enter password"
                                     type="password" />
 
-                                <ZZBYFormInput
+                                <ZZBYFormFieldInput
                                     name="password_confirmation"
                                     form={form}
                                     label="Confirm Password"
@@ -100,28 +164,19 @@ export function UserForm({ form, rolelist = [] }: UserFormProps) {
                                 Role Information
                             </CardHeader>
                             <CardBody className="flex flex-col gap-3">
-                                <form.Field name="roles">
-                                    {(field: any) => {
-                                        const selectedIds = (field.state.value as number[] || []).map(id => id.toString());
-                                        return (
-                                            <CheckboxGroup
-                                                label="Select Roles"
-                                                value={selectedIds}
-                                                onValueChange={(values) => {
-                                                    field.handleChange(values.map(v => Number(v)));
-                                                }}
-                                                isInvalid={field.state.meta.isTouched && !!field.state.meta.errors.length}
-                                                errorMessage={field.state.meta.isTouched && field.state.meta.errors[0]?.toString()}
-                                            >
-                                                {rolelist.map((role: RoleResponseDto) => (
-                                                    <Checkbox key={role.id} value={role.id.toString()}>
-                                                        {role.name}
-                                                    </Checkbox>
-                                                ))}
-                                            </CheckboxGroup>
-                                        );
-                                    }}
-                                </form.Field>
+                                <ZZBYFieldCheckBoxGroup
+                                    form={form}
+                                    name="roles"
+                                    label="Select Roles"
+                                    queryFn={() => client.api.roles.get()}
+                                    mapFn={
+                                        (item: any) => {
+                                            const label = item?.name ?? item?.label ?? (item != null ? String(item) : '');
+                                            const value = String(item?.id ?? item?.value ?? (item != null ? String(item) : ''));
+                                            return { label, value };
+                                        }
+                                    }
+                                />
                             </CardBody>
                         </Card>
                     </div>
@@ -134,14 +189,18 @@ export function UserForm({ form, rolelist = [] }: UserFormProps) {
 interface UserEditContainerProps {
     id: string;
     userData: UserWithRolesResponseDto;
-    rolelist: RoleResponseDto[];
-    apiSubmit: (value: UserUpdateDtoWithRoles) => Promise<any>;
 }
 
-function UserEditContainer({ id, userData, rolelist, apiSubmit }: UserEditContainerProps) {
+function UserEditContainer({ id, userData }: UserEditContainerProps) {
 
     const queryClient = useQueryClient()
     const navigate = useNavigate();
+
+    const apiSubmit = (value: UserUpdateDtoWithRoles) => fetcher("/api/users/:id", {
+        method: "PUT",
+        body: value,
+        params: { id: id }
+    })
 
     const form = useForm({
         defaultValues: {
@@ -157,18 +216,14 @@ function UserEditContainer({ id, userData, rolelist, apiSubmit }: UserEditContai
                     description: "User updated successfully",
                     color: "success",
                 })
+                await queryClient.invalidateQueries({ queryKey: ['user', id] })
 
-                queryClient.invalidateQueries({
-                    queryKey: ["users", id],
-                })
             } else {
                 addToast({
-                    title: "Error",
+                    title: "Error : Please contact administrator",
                     description: "User updated failed",
                     color: "danger",
                 })
-                form.reset()
-                console.log(JSON.parse(JSON.stringify(resposne.error)))
             }
         },
         validators: {
@@ -200,7 +255,7 @@ function UserEditContainer({ id, userData, rolelist, apiSubmit }: UserEditContai
                 </div>
 
             </div>
-            <UserForm form={form} rolelist={rolelist} />
+            <UserForm form={form} />
         </div>
     )
 }
@@ -242,26 +297,9 @@ export default function UserEdit() {
         )
     }
 
-    if (!roleListQuery.data?.data) {
-        return (
-            <div className="p-3">
-                <div className="mb-4">Role list not found</div>
-                <Button color="primary" onPress={() => window.history.back()}>
-                    Back
-                </Button>
-            </div>
-        )
-    }
-
-    const apiSubmit = (value: UserUpdateDtoWithRoles) => fetcher("/api/users/:id", {
-        method: "PUT",
-        body: value,
-        params: { id: id }
-    })
-
     return <UserEditContainer
+        key={`${id}-${(userQuery.data.data as any).updatedAt || ''}`}
         id={id}
-        apiSubmit={apiSubmit}
         userData={userQuery.data.data}
-        rolelist={roleListQuery.data.data} />
+    />
 }

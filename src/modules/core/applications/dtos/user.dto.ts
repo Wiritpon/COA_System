@@ -35,6 +35,7 @@ export const UserResponseDto = z.object({
     username: z.string(),
     email: z.string(),
     createdAt: z.date(),
+    updatedAt: z.date(),
 } satisfies Partial<Record<keyof UserEntity, unknown>>)
 
 export type UserResponseDto = z.infer<typeof UserResponseDto>
