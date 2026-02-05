@@ -1,8 +1,8 @@
-import { BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHeader, Checkbox, CheckboxGroup, Input, Tab, Tabs } from "@heroui/react";
+import { addToast, BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHeader, Checkbox, CheckboxGroup, Input, Tab, Tabs, useToast } from "@heroui/react";
 import { useForm } from "@tanstack/react-form";
-import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router";
-import { client } from "../../../../../client";
+import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate, useParams } from "react-router";
+import { client, fetcher } from "../../../../../client";
 import { RoleResponseDto } from "../../../../../modules/core/applications/dtos/role.dto";
 import { UserWithRolesResponseDto } from "../../../../../modules/core/applications/dtos/user.agg.dto";
 import { UserUpdateDtoWithRoles } from "../../../../../modules/core/applications/dtos/user.dto";
@@ -135,20 +135,41 @@ interface UserEditContainerProps {
     id: string;
     userData: UserWithRolesResponseDto;
     rolelist: RoleResponseDto[];
+    apiSubmit: (value: UserUpdateDtoWithRoles) => Promise<any>;
 }
 
-function UserEditContainer({ id, userData, rolelist }: UserEditContainerProps) {
+function UserEditContainer({ id, userData, rolelist, apiSubmit }: UserEditContainerProps) {
+
+    const queryClient = useQueryClient()
+    const navigate = useNavigate();
 
     const form = useForm({
         defaultValues: {
             username: userData.username,
             email: userData.email,
-            password: '',
-            password_confirmation: '',
-            roles: userData.roles.map((role: RoleResponseDto) => role.id)
+            roles: userData.roles.map((role: RoleResponseDto) => role.id),
         },
         onSubmit: async ({ value }) => {
-            console.log(value)
+            let resposne = await apiSubmit(value)
+            if (resposne.status === 200) {
+                addToast({
+                    title: "Success",
+                    description: "User updated successfully",
+                    color: "success",
+                })
+
+                queryClient.invalidateQueries({
+                    queryKey: ["users", id],
+                })
+            } else {
+                addToast({
+                    title: "Error",
+                    description: "User updated failed",
+                    color: "danger",
+                })
+                form.reset()
+                console.log(JSON.parse(JSON.stringify(resposne.error)))
+            }
         },
         validators: {
             onSubmit: UserUpdateDtoWithRoles
@@ -167,9 +188,17 @@ function UserEditContainer({ id, userData, rolelist }: UserEditContainerProps) {
                     </Breadcrumbs>
 
                 </div>
-                <Button color="primary" onPress={() => form.handleSubmit()}>
-                    Save
-                </Button>
+
+                <div className="flex flex-row gap-3">
+                    <Button color="primary" onPress={() => form.handleSubmit()}>
+                        Save
+                    </Button>
+
+                    <Button color="default" onPress={() => navigate('/backoffice/system/users')}>
+                        Cancel
+                    </Button>
+                </div>
+
             </div>
             <UserForm form={form} rolelist={rolelist} />
         </div>
@@ -224,5 +253,15 @@ export default function UserEdit() {
         )
     }
 
-    return <UserEditContainer id={id} userData={userQuery.data.data} rolelist={roleListQuery.data.data} />
+    const apiSubmit = (value: UserUpdateDtoWithRoles) => fetcher("/api/users/:id", {
+        method: "PUT",
+        body: value,
+        params: { id: id }
+    })
+
+    return <UserEditContainer
+        id={id}
+        apiSubmit={apiSubmit}
+        userData={userQuery.data.data}
+        rolelist={roleListQuery.data.data} />
 }

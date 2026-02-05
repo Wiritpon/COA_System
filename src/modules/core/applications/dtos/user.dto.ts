@@ -15,8 +15,8 @@ export const UserCreateDto = z.object({
 export const UserUpdateDto = z.object({
     username: z.string().min(1, "Username is required"),
     email: z.email().min(1, "Email is required"),
-    password: z.string(),
-    password_confirmation: z.string()
+    password: z.string().optional(),
+    password_confirmation: z.string().optional()
 }).refine((data) => data.password === data.password_confirmation, {
     message: "Passwords do not match",
     path: ["password_confirmation"],

@@ -7,25 +7,29 @@ import DashboardLayout from "./layouts/DashboardLayout";
 import UserIndex from "./pages/backoffice/system/users";
 import Dashboard from "./pages/backoffice/dashboard/dashboard";
 import SystemRoutes from "./pages/backoffice/system/routes";
+import { HeroUIProvider, ToastProvider } from "@heroui/react";
 
 export function App() {
 
     const queryClient = new QueryClient()
 
     return (
-        <QueryClientProvider client={queryClient}>
-            <BrowserRouter>
-                <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route element={<AuthLayout />}>
-                        <Route path="/login" element={<Login />} />
-                    </Route>
-                    <Route path="backoffice" element={<DashboardLayout />}>
-                        <Route index element={<Dashboard />} />
-                        {SystemRoutes()}
-                    </Route>
-                </Routes>
-            </BrowserRouter>
-        </QueryClientProvider>
+        <HeroUIProvider>
+            <ToastProvider />
+            <QueryClientProvider client={queryClient}>
+                <BrowserRouter>
+                    <Routes>
+                        <Route path="/" element={<Home />} />
+                        <Route element={<AuthLayout />}>
+                            <Route path="/login" element={<Login />} />
+                        </Route>
+                        <Route path="backoffice" element={<DashboardLayout />}>
+                            <Route index element={<Dashboard />} />
+                            {SystemRoutes()}
+                        </Route>
+                    </Routes>
+                </BrowserRouter>
+            </QueryClientProvider>
+        </HeroUIProvider>
     )
 }

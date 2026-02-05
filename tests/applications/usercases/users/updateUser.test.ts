@@ -3,8 +3,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "bun:test"
 import { pushSQLiteSchema } from "drizzle-kit/api";
 import { drizzle, LibSQLDatabase } from "drizzle-orm/libsql";
 import { z } from "zod";
+import { UserUpdateDto } from "../../../../src/modules/core/applications/dtos/user.dto";
 import { CreateUser } from "../../../../src/modules/core/applications/usecases/users/createUser";
-import { UpdateUser, UserUpdateDto } from "../../../../src/modules/core/applications/usecases/users/updateUser";
+import { UpdateUser } from "../../../../src/modules/core/applications/usecases/users/updateUser";
 import { UserSqliteRepository } from "../../../../src/modules/core/persistents/sqlite/repositories/user.sqlite.repository";
 import { usersTable } from "../../../../src/modules/core/persistents/sqlite/schema/user.sqlite.schema";
 

@@ -3,33 +3,96 @@ import { UserEntity, UserUpdateEntity } from "../../../domains/entities/user.ent
 import { IUserRepository } from "../../../domains/repositories/user.repository";
 import { AnyTransaction } from "../../../../../common/persistents/types";
 import { BusinessValidationError } from "../../../../../common/errors";
-import { UserResponseDto } from "../../dtos/user.dto";
-
-export const UserUpdateDto = z.object({
-    username: z.string().min(1, "Username is required"),
-    email: z.email().min(1, "Email is required"),
-    password: z.string().min(1, "Password is required").optional(),
-    password_confirmation: z.string().min(1, "Password Confirmation is required").optional()
-}).refine((data) => data.password === data.password_confirmation, {
-    message: "Passwords do not match",
-    path: ["password_confirmation"],
-}) satisfies ZodType<UserUpdateEntity>
+import { UserResponseDto, UserUpdateDto, UserUpdateDtoWithRoles } from "../../dtos/user.dto";
+import { IRoleUserRepository } from "../../../domains/repositories/role_user.repository";
+import { IRoleRepository } from "../../../domains/repositories/role.repository";
+import { hashPassword } from "../../../../../common/utils/password";
 
 
 interface UpdateUserDeps {
     userRepository: IUserRepository
 }
 
+interface UpdateUserDepsWithRoles {
+    userRepository: IUserRepository
+    roleRepository: IRoleRepository
+    roleUserRepository: IRoleUserRepository
+}
+
+
 interface UpdateUserProps {
     id: UserEntity["id"],
-    userUpdateDto: z.infer<typeof UserUpdateDto>
+    userUpdateDto: UserUpdateDto
+    transaction?: AnyTransaction
+}
+
+interface UpdateUserWithRolesProps {
+    id: UserEntity["id"],
+    userUpdateDtoWithRoles: UserUpdateDtoWithRoles
     transaction?: AnyTransaction
 }
 
 
+export const UpdateUserWithRoles = ({ userRepository, roleRepository, roleUserRepository }: UpdateUserDepsWithRoles) => async ({ id, userUpdateDtoWithRoles }: UpdateUserWithRolesProps) => {
+    const issues = [] as z.core.$ZodSuperRefineIssue[]
+
+    return await userRepository.transaction(async (transaction) => {
+        //check user not found here
+        const checkuser = await userRepository.findById(id, transaction)
+        if (!checkuser) {
+            throw new Error("User not found")
+        }
+
+        const [existingUser, existingEmail, superAdminRole] = await Promise.all([
+            userRepository.findByUsername(userUpdateDtoWithRoles.username, transaction),
+            userRepository.findByEmail(userUpdateDtoWithRoles.email, transaction),
+            roleRepository.findByName("superadmin", transaction)
+
+        ]);
+
+        if (existingUser && existingUser.id !== id) {
+            issues.push({ path: ["username"], message: "Username already exists", code: "custom" })
+        }
+        if (existingEmail && existingEmail.id !== id) {
+            issues.push({ path: ["email"], message: "Email already exists", code: "custom" })
+        }
+
+        if (!superAdminRole) {
+            issues.push({ path: ["roles"], message: "Superadmin role not found", code: "custom" })
+        }
+
+        if (issues.length > 0) {
+            throw new BusinessValidationError(issues)
+        }
+        if (!userUpdateDtoWithRoles.password) {
+            delete userUpdateDtoWithRoles.password
+            delete userUpdateDtoWithRoles.password_confirmation
+        } else {
+            userUpdateDtoWithRoles.password = await hashPassword(userUpdateDtoWithRoles.password)
+        }
+        const user = await userRepository.update(id, userUpdateDtoWithRoles, transaction)
+
+
+        const userSelectedRoles = userUpdateDtoWithRoles.roles ?? []
+
+        if (user.username === 'superadmin' && superAdminRole) {
+            if (!userSelectedRoles.includes(superAdminRole.id)) {
+                userSelectedRoles.push(superAdminRole.id)
+            }
+        }
+
+        const roleUsers = await roleUserRepository.syncRoles(
+            user.id,
+            userSelectedRoles,
+            transaction
+        )
+
+        return UserResponseDto.parse(user)
+    })
+}
+
 export const UpdateUser = ({ userRepository }: UpdateUserDeps) => async ({ id, userUpdateDto }: UpdateUserProps) => {
     const issues = [] as z.core.$ZodSuperRefineIssue[]
-    const validate = await UserUpdateDto.parseAsync(userUpdateDto)
 
     return await userRepository.transaction(async (transaction) => {
         //check user not found here
@@ -39,8 +102,9 @@ export const UpdateUser = ({ userRepository }: UpdateUserDeps) => async ({ id, u
         }
 
         const [existingUser, existingEmail] = await Promise.all([
-            userRepository.findByUsername(validate.username, transaction),
-            userRepository.findByEmail(validate.email, transaction)
+            userRepository.findByUsername(userUpdateDto.username, transaction),
+            userRepository.findByEmail(userUpdateDto.email, transaction),
+
         ]);
 
         if (existingUser && existingUser.id !== id) {
@@ -54,9 +118,14 @@ export const UpdateUser = ({ userRepository }: UpdateUserDeps) => async ({ id, u
         if (issues.length > 0) {
             throw new BusinessValidationError(issues)
         }
+        if (!userUpdateDto.password) {
+            delete userUpdateDto.password
+            delete userUpdateDto.password_confirmation
+        } else {
+            userUpdateDto.password = await hashPassword(userUpdateDto.password)
+        }
+        const user = await userRepository.update(id, userUpdateDto, transaction)
 
-        const { password_confirmation, ...userUpdateEntity } = validate
-        const user = await userRepository.update(id, userUpdateEntity, transaction)
         return UserResponseDto.parse(user)
     })
 }

@@ -123,13 +123,21 @@ describe("PermissionSqliteRepository", () => {
             await repository.create({ name: `perm${i}`, description: `desc${i}` });
         }
 
-        const result = await repository.paginate({ page: 1, limit: 10 });
+        const result = await repository.paginate({
+            page: 1, limit: 10,
+            filter: [],
+            sort: []
+        });
         expect(result.data.length).toBe(10);
         expect(result.total).toBe(15);
         expect(result.totalPages).toBe(2);
         expect(result.page).toBe(1);
 
-        const page2 = await repository.paginate({ page: 2, limit: 10 });
+        const page2 = await repository.paginate({
+            page: 2, limit: 10,
+            filter: [],
+            sort: []
+        });
         expect(page2.data.length).toBe(5);
     });
 
@@ -140,7 +148,8 @@ describe("PermissionSqliteRepository", () => {
         const result = await repository.paginate({
             page: 1,
             limit: 10,
-            filter: [{ key: "name", operator: "=", value: "admin" }]
+            filter: [{ key: "name", operator: "=", value: "admin" }],
+            sort: []
         });
 
         expect(result.data.length).toBe(1);
