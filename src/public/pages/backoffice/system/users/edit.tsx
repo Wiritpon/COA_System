@@ -76,6 +76,41 @@ interface UserEditContainerProps {
     userData: UserWithRolesResponseDto;
 }
 
+const formGenerator = <T,>({
+    defaultValues,
+    validators,
+    apiSubmit,
+    entityName,
+    queryKey,
+}: {
+    defaultValues: T;
+    validators?: any;
+    apiSubmit: (value: T) => Promise<any>
+    entityName: string,
+    queryKey: any
+}) => useForm({
+    defaultValues,
+    onSubmit: async ({ value }) => {
+        let resposne = await apiSubmit(value)
+        if (resposne.status === 200) {
+            addToast({
+                title: "Success",
+                description: `${entityName} updated successfully`,
+                color: "success",
+            })
+            await queryClient.invalidateQueries(queryKey)
+
+        } else {
+            addToast({
+                title: "Error : Please contact administrator",
+                description: `${entityName} updated failed`,
+                color: "danger",
+            })
+        }
+    },
+    validators: validators,
+})
+
 function UserEditContainer({ id, userData }: UserEditContainerProps) {
 
     const queryClient = useQueryClient()
@@ -87,33 +122,18 @@ function UserEditContainer({ id, userData }: UserEditContainerProps) {
         params: { id: id }
     })
 
-    const form = useForm({
+    const form = formGenerator({
         defaultValues: {
             username: userData.username,
             email: userData.email,
-            roles: userData.roles.map((role: RoleResponseDto) => role.id),
-        },
-        onSubmit: async ({ value }) => {
-            let resposne = await apiSubmit(value)
-            if (resposne.status === 200) {
-                addToast({
-                    title: "Success",
-                    description: "User updated successfully",
-                    color: "success",
-                })
-                await queryClient.invalidateQueries({ queryKey: ['user', id] })
-
-            } else {
-                addToast({
-                    title: "Error : Please contact administrator",
-                    description: "User updated failed",
-                    color: "danger",
-                })
-            }
+            roles: userData.roles.map((role: any) => role.id),
         },
         validators: {
             onSubmit: UserUpdateDtoWithRoles
         },
+        apiSubmit: apiSubmit,
+        entityName: "User",
+        queryKey: ['user', id]
     })
 
     return (
