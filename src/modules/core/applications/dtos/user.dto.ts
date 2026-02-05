@@ -6,7 +6,7 @@ export const UserCreateDto = z.object({
     email: z.email().min(1, "Email is required"),
     password: z.string().min(1, "Password is required"),
     password_confirmation: z.string().min(1, "Password Confirmation is required")
-}).refine((data) => data.password === data.password_confirmation, {
+}).refine((data) => (data.password ?? "") === (data.password_confirmation ?? ""), {
     message: "Passwords do not match",
     path: ["password_confirmation"],
 }) satisfies ZodType<UserCreateEntity>
@@ -17,17 +17,21 @@ export const UserUpdateDto = z.object({
     email: z.email().min(1, "Email is required"),
     password: z.string().optional(),
     password_confirmation: z.string().optional()
-}).refine((data) => data.password === data.password_confirmation, {
+}).refine((data) => (data.password ?? "") === (data.password_confirmation ?? ""), {
     message: "Passwords do not match",
     path: ["password_confirmation"],
 }) satisfies ZodType<UserUpdateEntity>
 
+export const UserCreateDtoWithRoles = UserCreateDto.extend({
+    roles: z.array(z.number())
+}) satisfies ZodType<UserCreateEntity>
 export const UserUpdateDtoWithRoles = UserUpdateDto.extend({
     roles: z.array(z.number())
 }) satisfies ZodType<UserUpdateEntity>
 
 export type UserCreateDto = z.infer<typeof UserCreateDto>
 export type UserUpdateDto = z.infer<typeof UserUpdateDto>
+export type UserCreateDtoWithRoles = z.infer<typeof UserCreateDtoWithRoles>
 export type UserUpdateDtoWithRoles = z.infer<typeof UserUpdateDtoWithRoles>
 
 export const UserResponseDto = z.object({

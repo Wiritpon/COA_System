@@ -6,8 +6,9 @@ import { GetUserWithRoles } from "../usecases/users/getUser";
 import { InitializeSuperadmin } from "../usecases/users/initializeSuperadmin";
 import { PaginateUser } from "../usecases/users/paginateUser";
 import { UpdateUserWithRoles } from "../usecases/users/updateUser";
-import { UserUpdateDtoWithRoles } from "../dtos/user.dto";
+import { UserCreateDtoWithRoles, UserUpdateDtoWithRoles } from "../dtos/user.dto";
 import z from "zod";
+import { CreateUser } from "../usecases/users/createUser";
 
 export const UserUseCase = new Elysia()
     .use(IoC)
@@ -27,6 +28,9 @@ export const UserUseCase = new Elysia()
         userRepository: IoC.decorator.userRepository,
         roleRepository: IoC.decorator.roleRepository,
         roleUserRepository: IoC.decorator.roleUserRepository
+    }))
+    .decorate('createUser', CreateUser({
+        userRepository: IoC.decorator.userRepository,
     }))
 
 export const UserHttp = () => {
@@ -56,7 +60,14 @@ export const UserHttp = () => {
                 const user = await getUser({ id })
                 return user
             })
-            .post("", () => "create user")
+            .post("", async ({ body, createUser }) => {
+                const user = await createUser({
+                    userCreateDto: body
+                })
+                return user
+            }, {
+                body: UserCreateDtoWithRoles
+            })
             .put(":id", async ({ params, body, updateUser }) => {
                 const id = Number(params.id)
                 console.log(body)

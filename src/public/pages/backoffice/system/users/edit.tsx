@@ -1,18 +1,16 @@
-import { addToast, BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHeader, Tab, Tabs } from "@heroui/react";
-import { useForm } from "@tanstack/react-form";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHeader, Tab, Tabs } from "@heroui/react";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
 import { client, fetcher } from "../../../../../client";
-import { RoleResponseDto } from "../../../../../modules/core/applications/dtos/role.dto";
-import { UserWithRolesResponseDto } from "../../../../../modules/core/applications/dtos/user.agg.dto";
-import { UserUpdateDtoWithRoles } from "../../../../../modules/core/applications/dtos/user.dto";
-import { ZZBYFormFieldInput, ZZBYRoleCheckboxInput } from "../../../../components/ZZBYForm";
+import { UserCreateDtoWithRoles, UserUpdateDtoWithRoles } from "../../../../../modules/core/applications/dtos/user.dto";
+import { ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper, ZZBYRoleCheckboxInput } from "../../../../components/ZZBYForm";
 
 
 export interface UserFormProps {
     form: any;
+    mode: "CREATE" | "EDIT";
 }
-export function UserForm({ form }: UserFormProps) {
+export function UserForm({ form, mode }: UserFormProps) {
 
     return (
         <Tabs className="pt-3">
@@ -29,7 +27,7 @@ export function UserForm({ form }: UserFormProps) {
                                     form={form}
                                     label="Username"
                                     placeholder="Enter username"
-                                    isReadOnly={true}
+                                    isReadOnly={mode === "EDIT"}
                                 />
 
                                 <ZZBYFormFieldInput
@@ -71,143 +69,122 @@ export function UserForm({ form }: UserFormProps) {
     )
 }
 
-interface UserEditContainerProps {
-    id: string;
-    userData: UserWithRolesResponseDto;
-}
-
-const formGenerator = <T,>({
-    defaultValues,
-    validators,
-    apiSubmit,
-    entityName,
-    queryKey,
-    queryClient,
-}: {
-    defaultValues: T;
-    validators?: any;
-    apiSubmit: (value: T) => Promise<any>
-    entityName: string,
-    queryKey: any,
-    queryClient: ReturnType<typeof useQueryClient>;
-}) => useForm({
-    defaultValues,
-    onSubmit: async ({ value }) => {
-        let resposne = await apiSubmit(value)
-        if (resposne.status === 200) {
-            addToast({
-                title: "Success",
-                description: `${entityName} updated successfully`,
-                color: "success",
-            })
-            await queryClient.invalidateQueries(queryKey)
-
-        } else {
-            addToast({
-                title: "Error : Please contact administrator",
-                description: `${entityName} updated failed`,
-                color: "danger",
-            })
-        }
-    },
-    validators: validators,
-})
-
-function UserEditContainer({ id, userData }: UserEditContainerProps) {
-
-    const queryClient = useQueryClient()
-    const navigate = useNavigate();
-
-    const apiSubmit = (value: UserUpdateDtoWithRoles) => fetcher("/api/users/:id", {
-        method: "PUT",
-        body: value,
-        params: { id: id }
-    })
-
-    const form = formGenerator({
-        defaultValues: {
-            username: userData.username,
-            email: userData.email,
-            roles: userData.roles.map((role: any) => role.id),
-        },
-        validators: {
-            onSubmit: UserUpdateDtoWithRoles
-        },
-        apiSubmit: apiSubmit,
-        entityName: "User",
-        queryKey: ['user', id],
-        queryClient: queryClient
-    })
-
-    return (
-        <div className="p-3 max-w-7xl mx-auto">
-            <div className="mb-3 flex justify-between items-end">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900 tracking-tight">User Edit : {id} </h1>
-                    <Breadcrumbs size="sm" className="mt-1.5">
-                        <BreadcrumbItem href="/backoffice/system">System</BreadcrumbItem>
-                        <BreadcrumbItem href="/backoffice/system/users">Users</BreadcrumbItem>
-                        <BreadcrumbItem href={`/backoffice/system/users/${id}`}>User Edit : {id}</BreadcrumbItem>
-                    </Breadcrumbs>
-
-                </div>
-
-                <div className="flex flex-row gap-3">
-                    <Button color="primary" onPress={() => form.handleSubmit()}>
-                        Save
-                    </Button>
-
-                    <Button color="default" onPress={() => navigate('/backoffice/system/users')}>
-                        Cancel
-                    </Button>
-                </div>
-
-            </div>
-            <UserForm form={form} />
-        </div>
-    )
-}
 
 export default function UserEdit() {
     const routeParams = useParams();
+    const navigate = useNavigate();
+
     const id = routeParams.id as string;
-
-    const userQuery = useQuery({
-        queryKey: ['user', id],
-        queryFn: () => client.api.users({ id: id }).get(),
+    const mode: "EDIT" | "CREATE" = id ? "EDIT" : "CREATE"
+    let formProps: ZZBYFormGeneratorWrapperProps<any>
+    let queryKey = mode === "EDIT" ? ['user', id] : ['users']
+    let entityName = "User"
+    let validatorsOnSubmit = mode === "EDIT" ? UserUpdateDtoWithRoles : UserCreateDtoWithRoles
+    const itemQuery = useQuery({
+        queryKey: queryKey,
+        queryFn: () => mode === "EDIT" ? client.api.users({ id: id }).get() : null,
+        enabled: mode === "EDIT" && !!id
     })
 
-    const roleListQuery = useQuery({
-        queryKey: ['rolelist'],
-        queryFn: () => client.api.roles.get(),
-    })
+    if (mode === "EDIT") {
+        if (itemQuery.isLoading) {
+            return <div className="p-3">Loading...</div>
+        }
 
-    if (userQuery.isLoading || roleListQuery.isLoading) {
-        return <div className="p-3">Loading...</div>
+        if (itemQuery.error) {
+            throw itemQuery.error
+        }
+
+        if (!itemQuery.data?.data) {
+            return (
+                <div className="p-3">
+                    <div className="mb-4">User not found</div>
+                    <Button color="primary" onPress={() => window.history.back()}>
+                        Back
+                    </Button>
+                </div>
+            )
+        }
+
+        const userData = itemQuery.data.data as any;
+        formProps = {
+            mode: mode,
+            defaultValues: {
+                username: userData.username,
+                email: userData.email,
+                roles: userData.roles.map((role: any) => role.id) ?? [],
+            },
+            validators: {
+                onSubmit: validatorsOnSubmit
+            },
+            apiSubmit: (value: any) => fetcher("/api/users/:id", {
+                method: "PUT",
+                body: value as any,
+                params: { id: id! }
+            }),
+            entityName: entityName,
+            queryKey: queryKey,
+            redirectEdit: (id: string) => navigate(`/backoffice/system/users/${id}`)
+        }
+
+    } else {
+
+        formProps = {
+            mode: mode,
+            defaultValues: {
+                username: '',
+                email: '',
+                roles: [],
+                password: '',
+                password_confirmation: ''
+            },
+            validators: {
+                onSubmit: validatorsOnSubmit
+            },
+            apiSubmit: (value: any) => fetcher("/api/users", {
+                method: "POST",
+                body: value as any,
+            }),
+            entityName: entityName,
+            queryKey: queryKey,
+            redirectEdit: (id: string) => navigate(`/backoffice/system/users/${id}`, { replace: true })
+        }
     }
 
-    if (userQuery.error) {
-        throw userQuery.error
-    }
+    return (
+        <ZZBYFormWrapper formProps={formProps}>
+            {(form) => (
+                <div className="p-3 max-w-7xl mx-auto">
+                    <div className="mb-3 flex justify-between items-end">
+                        <div>
+                            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">{mode === "CREATE" ? "Create User" : `User Edit : ${id}`} </h1>
+                            <Breadcrumbs size="sm" className="mt-1.5">
+                                <BreadcrumbItem href="/backoffice/system">System</BreadcrumbItem>
+                                <BreadcrumbItem href="/backoffice/system/users">Users</BreadcrumbItem>
+                                {
+                                    mode === "CREATE"
+                                        ? <BreadcrumbItem>Create User</BreadcrumbItem>
+                                        : <BreadcrumbItem href={`/backoffice/system/users/${id}`}>User Edit : {id}</BreadcrumbItem>
+                                }
+                            </Breadcrumbs>
 
-    if (roleListQuery.error) {
-        throw roleListQuery.error
-    }
+                        </div>
 
-    if (!userQuery.data?.data) {
-        return (
-            <div className="p-3">
-                <div className="mb-4">User not found</div>
-                <Button color="primary" onPress={() => window.history.back()}>
-                    Back
-                </Button>
-            </div>
-        )
-    }
+                        <div className="flex flex-row gap-3">
+                            <Button color="primary" onPress={() => form.handleSubmit()}>
+                                Save
+                            </Button>
 
-    return <UserEditContainer
-        key={`${id}-${(userQuery.data.data as any).updatedAt || ''}`}
-        id={id}
-        userData={userQuery.data.data}
-    />
+                            <Button color="default" onPress={() => navigate('/backoffice/system/users')}>
+                                Cancel
+                            </Button>
+                        </div>
+
+                    </div>
+                    <UserForm form={form} mode={mode} />
+                </div>
+            )}
+        </ZZBYFormWrapper>
+    )
+
 }

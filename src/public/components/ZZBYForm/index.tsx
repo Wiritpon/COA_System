@@ -1,6 +1,7 @@
-import { Checkbox, CheckboxGroup, Input, Spinner } from "@heroui/react";
+import { addToast, Checkbox, CheckboxGroup, Input, Spinner } from "@heroui/react";
+import { useForm } from "@tanstack/react-form";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { client } from "../../../client";
-import { useQuery } from "@tanstack/react-query";
 
 
 export interface ZZBYFormInputProps {
@@ -20,9 +21,7 @@ export interface ZZBYFormInputProps {
 export function ZZBYFormFieldInput({ form, name, label, placeholder, type = 'text', isReadOnly = false }: ZZBYFormInputProps) {
 
     const getMessage = (field: any) => {
-        if (field.state.meta.errors)
-            return field.state.meta.errors[0]?.message ?? ''
-        return ''
+        return field.state.meta.errors?.[0]?.toString() ?? ''
     }
 
     const getIsInvalid = (field: any) => {
@@ -130,3 +129,104 @@ export function ZZBYRoleCheckboxInput({ form, name }: ZZBYRoleCheckboxInputProps
         />
     )
 }
+
+
+
+export type FormGeneratorProps<T> = {
+    mode: "CREATE" | "EDIT"
+    defaultValues: T;
+    validators?: any;
+    apiSubmit: (value: T) => Promise<any>
+    entityName: string,
+    queryKey: any,
+    queryClient: ReturnType<typeof useQueryClient>;
+    redirectEdit?: (id: string) => void;
+}
+
+export type ZZBYFormGeneratorWrapperProps<T> = {
+    mode: "CREATE" | "EDIT"
+    defaultValues: T;
+    validators?: any;
+    apiSubmit: (value: T) => Promise<any>
+    entityName: string,
+    queryKey: any,
+    redirectEdit?: (id: string) => void;
+}
+
+
+export const formGenerator = <T,>({
+    mode,
+    defaultValues,
+    validators,
+    apiSubmit,
+    entityName,
+    queryKey,
+    queryClient,
+    redirectEdit,
+}: FormGeneratorProps<T>) => {
+
+    let form = useForm({
+        defaultValues,
+        onSubmit: async ({ value }) => {
+            let response = await apiSubmit(value)
+            if (response.status === 200) {
+                addToast({
+                    title: "Success",
+                    description: `${entityName} saved successfully`,
+                    color: "success",
+                })
+
+                if (mode === "CREATE" && redirectEdit) {
+                    redirectEdit(response.data.id)
+                }
+                await queryClient.invalidateQueries(queryKey)
+
+            } else if (response.status === 422) {
+                addToast({
+                    title: "Error : Invalid Data",
+                    description: `${response.error.value.message}`,
+                    color: "danger",
+                })
+                let allerrors = response.error.value.all
+                allerrors.forEach((error: any) => {
+                    error.path.forEach((path: any) => {
+                        form.setFieldMeta(path, (prev) => ({
+                            ...prev,
+                            isTouched: true,
+                            errorMap: {
+                                onSubmit: error.message,
+                            },
+                        }));
+                    })
+                })
+            }
+            else {
+                addToast({
+                    title: "Error : Please contact administrator",
+                    description: `${entityName} save failed`,
+                    color: "danger",
+                })
+            }
+        },
+        validators: validators,
+    })
+    return form
+}
+
+export type ZZBYFormWrapperProps<T> = {
+    children: (form: any) => React.ReactNode,
+    formProps: ZZBYFormGeneratorWrapperProps<T>
+}
+export function ZZBYFormWrapper<T>({ children, formProps }: ZZBYFormWrapperProps<T>) {
+
+
+    const queryClient = useQueryClient()
+    const form = formGenerator({ ...formProps, queryClient: queryClient })
+
+    return (
+        <>
+            {children(form)}
+        </>
+    )
+}
+

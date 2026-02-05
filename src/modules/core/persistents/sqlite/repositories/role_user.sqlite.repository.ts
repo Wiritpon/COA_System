@@ -21,6 +21,11 @@ export class RoleUserSqliteRepository implements IRoleUserRepository {
         const client = transaction ?? this.db;
         //delete rolesusers by id
         await client.delete(this.table).where(eq(this.userId, user_id));
+
+        if (userSelectedRoles.length === 0) {
+            return [];
+        }
+
         //create rolesusers by id
         const result = await client.insert(this.table).values(userSelectedRoles.map(role_id => ({
             user_id,

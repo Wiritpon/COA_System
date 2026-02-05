@@ -2,8 +2,23 @@ import { Elysia } from "elysia";
 import { RoleHttp } from "./modules/core/applications/http/role.http";
 import { UserHttp } from "./modules/core/applications/http/user.http";
 import { AuthHttp } from "./modules/core/applications/http/auth.http";
+import { BusinessValidationError } from "./common/errors";
 
 const api = new Elysia({ prefix: "/api" })
+    .error({
+        BUSINESS_VALIDATION_ERROR: BusinessValidationError
+    })
+    .onError(({ code, error, set }) => {
+        if (code === 'BUSINESS_VALIDATION_ERROR') {
+            set.status = 422
+            return {
+                status: 422,
+                name: error.name,
+                message: error.message,
+                all: error.issues
+            }
+        }
+    })
     .use(RoleHttp())
     .use(UserHttp())
     .use(AuthHttp())

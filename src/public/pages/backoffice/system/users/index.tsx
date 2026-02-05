@@ -10,6 +10,7 @@ import { UserEntity } from "../../../../../modules/core/domains/entities/user.en
 import { FilterDateRangeInput, FilterFormDefs, FilterTextInput } from '../../../../components/Datatables/filterForm'
 import { EntityColumn, GenericDataTable, ZZBYDatatable } from '../../../../components/Datatables/zzbyDatatable'
 import { BaseEntity } from '../../../../../common/domains/baseEntity'
+import { useNavigate } from 'react-router'
 
 
 
@@ -77,6 +78,7 @@ export default function UserIndex() {
         }
     ]
 
+    const navigate = useNavigate()
     return (
         <div className="p-3 max-w-7xl mx-auto">
             <div className="mb-3 flex justify-between items-end">
@@ -88,7 +90,7 @@ export default function UserIndex() {
                     </Breadcrumbs>
 
                 </div>
-                <Button color="default" >
+                <Button color="default" onPress={() => navigate('/backoffice/system/users/create')}>
                     Add User
                 </Button>
             </div>
