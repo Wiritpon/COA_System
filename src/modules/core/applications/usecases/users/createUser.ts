@@ -19,7 +19,7 @@ interface CreateUserProps {
 
 export const CreateUser = ({ userRepository }: CreateUserDeps) => async ({ userCreateDto }: CreateUserProps) => {
 
-    const validate = await UserCreateDto.parseAsync(userCreateDto)
+    const validate = await TUserCreateDto.parseAsync(userCreateDto)
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
     return await userRepository.transaction(async (transaction) => {

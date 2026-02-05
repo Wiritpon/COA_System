@@ -1,5 +1,5 @@
 import z, { ZodType } from "zod"
-import { UserCreateEntity, UserEntity } from "../../domains/entities/user.entity"
+import { UserCreateEntity, UserEntity, UserUpdateEntity } from "../../domains/entities/user.entity"
 
 export const UserCreateDto = z.object({
     username: z.string().min(1, "Username is required"),
@@ -11,8 +11,24 @@ export const UserCreateDto = z.object({
     path: ["password_confirmation"],
 }) satisfies ZodType<UserCreateEntity>
 
-export type UserCreateDto = z.infer<typeof UserCreateDto>
 
+export const UserUpdateDto = z.object({
+    username: z.string().min(1, "Username is required"),
+    email: z.email().min(1, "Email is required"),
+    password: z.string(),
+    password_confirmation: z.string()
+}).refine((data) => data.password === data.password_confirmation, {
+    message: "Passwords do not match",
+    path: ["password_confirmation"],
+}) satisfies ZodType<UserUpdateEntity>
+
+export const UserUpdateDtoWithRoles = UserUpdateDto.extend({
+    roles: z.array(z.number())
+}) satisfies ZodType<UserUpdateEntity>
+
+export type UserCreateDto = z.infer<typeof UserCreateDto>
+export type UserUpdateDto = z.infer<typeof UserUpdateDto>
+export type UserUpdateDtoWithRoles = z.infer<typeof UserUpdateDtoWithRoles>
 
 export const UserResponseDto = z.object({
     id: z.number(),
@@ -22,3 +38,5 @@ export const UserResponseDto = z.object({
 } satisfies Partial<Record<keyof UserEntity, unknown>>)
 
 export type UserResponseDto = z.infer<typeof UserResponseDto>
+
+

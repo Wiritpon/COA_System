@@ -2,8 +2,10 @@ import { LibSQLDatabase } from "drizzle-orm/libsql";
 import { RoleUserEntity } from "../../../domains/entities/role_user.entity";
 import { IRoleUserRepository } from "../../../domains/repositories/role_user.repository";
 import { SQLiteTable } from "drizzle-orm/sqlite-core";
-import { and, Column, eq } from "drizzle-orm";
+import { and, Column, eq, isNull } from "drizzle-orm";
 import { roleUserTable } from "../schema/role_user.sqlite.schema";
+import { rolesTable } from "../schema/role.sqlite.schema";
+import { RoleEntity } from "../../../domains/entities/role.entity";
 
 export class RoleUserSqliteRepository implements IRoleUserRepository {
 
@@ -14,6 +16,20 @@ export class RoleUserSqliteRepository implements IRoleUserRepository {
 
 
     constructor(private readonly db: LibSQLDatabase<any>) { }
+    async findRolesByUserId(user_id: RoleUserEntity["user_id"], transaction?: LibSQLDatabase): Promise<RoleEntity[]> {
+        const client = transaction ?? this.db;
+        const result = await client.select({
+            roles: rolesTable
+        }).from(this.table)
+            .innerJoin(rolesTable, eq(this.roleId, rolesTable.id))
+            .where(and(eq(this.userId, user_id), isNull(rolesTable.deletedAt)));
+        return result.map(row => ({
+            ...row.roles,
+            createdAt: new Date(row.roles.createdAt),
+            updatedAt: new Date(row.roles.updatedAt),
+            deletedAt: row.roles.deletedAt ? new Date(row.roles.deletedAt) : null,
+        })) as RoleEntity[];
+    }
 
     async create(entity: RoleUserEntity, transaction?: LibSQLDatabase): Promise<RoleUserEntity> {
         const client = transaction ?? this.db;
