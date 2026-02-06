@@ -8,7 +8,8 @@ import { PaginateUser } from "../usecases/users/paginateUser";
 import { UpdateUserWithRoles } from "../usecases/users/updateUser";
 import { UserCreateDtoWithRoles, UserUpdateDtoWithRoles } from "../dtos/user.dto";
 import z from "zod";
-import { CreateUser } from "../usecases/users/createUser";
+import { CreateUser, CreateUserWithSyncRoles } from "../usecases/users/createUser";
+import { DeleteUser } from "../usecases/users/deleteUser";
 
 export const UserUseCase = new Elysia()
     .use(IoC)
@@ -29,7 +30,11 @@ export const UserUseCase = new Elysia()
         roleRepository: IoC.decorator.roleRepository,
         roleUserRepository: IoC.decorator.roleUserRepository
     }))
-    .decorate('createUser', CreateUser({
+    .decorate('createUser', CreateUserWithSyncRoles({
+        userRepository: IoC.decorator.userRepository,
+        roleUserRepository: IoC.decorator.roleUserRepository
+    }))
+    .decorate('deleteUser', DeleteUser({
         userRepository: IoC.decorator.userRepository,
     }))
 
@@ -62,7 +67,7 @@ export const UserHttp = () => {
             })
             .post("", async ({ body, createUser }) => {
                 const user = await createUser({
-                    userCreateDto: body
+                    dto: body
                 })
                 return user
             }, {
@@ -84,6 +89,10 @@ export const UserHttp = () => {
             }, {
                 body: UserUpdateDtoWithRoles
             })
-            .delete(":id", () => "delete role")
+            .delete(":id", async ({ params, deleteUser }) => {
+                const id = Number(params.id)
+                const user = await deleteUser({ id })
+                return user
+            })
         )
 }

@@ -16,10 +16,12 @@ export type TFilterQuery<T> = Array<{
     value: any;
 }>;
 
+export type TSortOrder = 'asc' | 'desc';
+
 //sort query 
 export type TSortQuery<T> = Array<{
     key: keyof T;
-    order: 'asc' | 'desc';
+    order: TSortOrder;
 }>;
 
 export type TPaginateQuery<T> = {

@@ -18,15 +18,20 @@ export interface ZZBYFormInputProps {
 }
 
 
+const getMessage = (field: any) => {
+    const error = field.state.meta.errors?.[0]
+    if (typeof error === 'object' && error !== null) {
+        return (error as any).message
+    }
+    return error?.toString() ?? ''
+}
+
+const getIsInvalid = (field: any) => {
+    return field.state.meta.isTouched && !!field.state.meta.errors.length
+}
+
+
 export function ZZBYFormFieldInput({ form, name, label, placeholder, type = 'text', isReadOnly = false }: ZZBYFormInputProps) {
-
-    const getMessage = (field: any) => {
-        return field.state.meta.errors?.[0]?.toString() ?? ''
-    }
-
-    const getIsInvalid = (field: any) => {
-        return field.state.meta.isTouched && !!field.state.meta.errors.length
-    }
 
     return (
         <form.Field
@@ -91,8 +96,8 @@ export function ZZBYFieldCheckBoxGroup({ form, name, label, isReadOnly = false, 
                         onValueChange={(values) => {
                             field.handleChange(values.map(v => Number(v)));
                         }}
-                        isInvalid={field.state.meta.isTouched && !!field.state.meta.errors.length}
-                        errorMessage={field.state.meta.isTouched && field.state.meta.errors[0]?.toString()}
+                        isInvalid={getIsInvalid(field)}
+                        errorMessage={getMessage(field)}
                     >
                         {options.map((option: any, index: number) => (
                             <Checkbox key={`${option.value}-${index}`} value={option.value}>

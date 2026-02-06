@@ -1,4 +1,4 @@
-import { and, or, asc, between, count, desc, eq, gt, gte, ilike, inArray, like, lt, lte, ne, notInArray, SQL, SQL as SQLDrizzle } from "drizzle-orm";
+import { and, or, asc, between, count, desc, eq, gt, gte, ilike, inArray, like, lt, lte, ne, notInArray, SQL, SQL as SQLDrizzle, isNull } from "drizzle-orm";
 import { LibSQLDatabase } from "drizzle-orm/libsql";
 import { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { BaseEntity, TimestampEntity } from "../domains/baseEntity";
@@ -56,7 +56,8 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
             ...entity,
             updatedAt: new Date().toISOString()
         } as TB["$inferSelect"];
-        const [result] = await client.update(this.table).set(payload).where(eq(this.table[this.idColumn] as any, id)).returning();
+        const [result] = await client.update(this.table).set(payload).where(
+            eq(this.table[this.idColumn] as any, id)).returning();
 
         if (!result) {
             throw new Error(`${this.entityName} not found`);
@@ -78,7 +79,12 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
     }
     async findById(id: number, transaction?: AnySqliteTransaction): Promise<AE | null> {
         const client = transaction || this.db;
-        const [result] = await client.select().from(this.table).where(eq(this.table[this.idColumn] as any, id));
+        const [result] = await client.select().from(this.table).where(
+            and(
+                eq(this.table[this.idColumn] as any, id),
+                isNull(this.table[this.deletedAtColumn] as any)
+            )
+        );
         if (!result) {
             return null;
         }
@@ -86,7 +92,9 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
     }
     async findAll(transaction?: AnySqliteTransaction): Promise<AE[]> {
         const client = transaction || this.db;
-        const result = await client.select().from(this.table);
+        const result = await client.select().from(this.table).where(
+            isNull(this.table[this.deletedAtColumn] as any)
+        );
         return result.map(rowToEntity<AE>);
     }
     async paginate(query: TPaginateQuery<AE>, transaction?: AnySqliteTransaction): Promise<TPaginateResult<AE>> {
@@ -139,6 +147,11 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
                     conditions.push(...orCondition);
                 }
             })
+        }
+
+        //add deletedAt filter
+        if (true) {
+            conditions.push(isNull(this.table[this.deletedAtColumn] as any));
         }
 
         let orderBy: SQL[] = []

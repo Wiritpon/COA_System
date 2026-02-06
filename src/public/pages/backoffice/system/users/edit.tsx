@@ -1,4 +1,4 @@
-import { BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHeader, Tab, Tabs } from "@heroui/react";
+import { BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHeader, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Tab, Tabs } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
 import { client, fetcher } from "../../../../../client";
@@ -151,11 +151,12 @@ export default function UserEdit() {
         }
     }
 
+    const backRoute = '/backoffice/system/users';
     return (
         <ZZBYFormWrapper formProps={formProps}>
             {(form) => (
                 <div className="p-3 max-w-7xl mx-auto">
-                    <div className="mb-3 flex justify-between items-end">
+                    <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">{mode === "CREATE" ? "Create User" : `User Edit : ${id}`} </h1>
                             <Breadcrumbs size="sm" className="mt-1.5">
@@ -171,12 +172,50 @@ export default function UserEdit() {
                         </div>
 
                         <div className="flex flex-row gap-3">
-                            <Button color="primary" onPress={() => form.handleSubmit()}>
-                                Save
-                            </Button>
+                            {(
+                                <Dropdown>
+                                    <DropdownTrigger>
+                                        <Button isIconOnly>
+                                            <span className="text-lg font-bold">...</span>
+                                        </Button>
+                                    </DropdownTrigger>
+                                    <DropdownMenu aria-label="User Actions">
+                                        {mode == "EDIT" ? (
+                                            <DropdownItem
+                                                key="delete"
+                                                className="text-danger"
+                                                color="danger"
+                                                onPress={async () => {
+                                                    if (confirm(`Are you sure you want to delete this ${entityName}?`)) {
+                                                        await fetcher("/api/users/:id", {
+                                                            method: "DELETE",
+                                                            params: { id: id! }
+                                                        });
+                                                        navigate(backRoute);
+                                                    }
+                                                }}
+                                            >
+                                                Delete
+                                            </DropdownItem>
+                                        ) : null}
 
+                                        <DropdownItem
+                                            key="cancel"
+                                            onPress={() => navigate(backRoute)}
+                                        >
+                                            Cancel
+                                        </DropdownItem>
+                                    </DropdownMenu>
+                                </Dropdown>
+                            )}
+
+                            {/* 
                             <Button color="default" onPress={() => navigate('/backoffice/system/users')}>
                                 Cancel
+                            </Button> */}
+
+                            <Button color="primary" onPress={() => form.handleSubmit()}>
+                                Save
                             </Button>
                         </div>
 

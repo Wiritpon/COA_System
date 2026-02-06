@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ColumnDef, createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import { useMemo } from 'react'
 import { client } from '../../../../../client'
-import { TFilterOperator, TPaginateQuery, TPaginateQueryForm, TPaginateResult, TSortQuery } from '../../../../../common/types'
+import { TFilterOperator, TPaginateQuery, TPaginateQueryForm, TPaginateResult, TSortOrder, TSortQuery } from '../../../../../common/types'
 import { debounce } from '../../../../../common/utils/debounce'
 import { UserEntity } from "../../../../../modules/core/domains/entities/user.entity"
 import { FilterDateRangeInput, FilterFormDefs, FilterTextInput } from '../../../../components/Datatables/filterForm'
@@ -47,7 +47,7 @@ export default function UserIndex() {
         },
     ]
 
-    const userDefaultFilter = {
+    const userDefaultFilter: TPaginateQueryForm<UserEntity> = {
         page: 1,
         limit: 20,
         filter: {
@@ -62,7 +62,7 @@ export default function UserIndex() {
                 value: []
             },
         },
-        sort: [] as TSortQuery<UserEntity>
+        sort: [{ key: 'id', order: 'asc' as TSortOrder }]
     }
 
     const userFilterForm: FilterFormDefs[] = [
@@ -81,7 +81,7 @@ export default function UserIndex() {
     const navigate = useNavigate()
     return (
         <div className="p-3 max-w-7xl mx-auto">
-            <div className="mb-3 flex justify-between items-end">
+            <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Users Management</h1>
                     <Breadcrumbs size="sm" className="mt-1.5">
