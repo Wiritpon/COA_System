@@ -1,6 +1,7 @@
 import { Route } from "react-router";
 import UserIndex from "./users";
 import UserEdit from "./users/edit";
+import RoleIndex from "./roles";
 
 export default function SystemRoutes() {
 
@@ -12,7 +13,7 @@ export default function SystemRoutes() {
             <Route path="users/:id" element={<UserEdit />} />
             <Route path="users/create" element={<UserEdit />} />
 
-            <Route path="roles" element={<h1>Roles</h1>} />
+            <Route path="roles" element={<RoleIndex />} />
             <Route path="permissions" element={<h1>Permissions</h1>} />
         </Route>
     )

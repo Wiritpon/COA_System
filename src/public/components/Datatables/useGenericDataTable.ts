@@ -94,9 +94,9 @@ export function useGenericDataTable<T extends BaseEntity>({
             newSort = []
         }
 
-        (filterForm as any).setFieldValue('sort', newSort as any)
-        // No need to manually submit if we rely on useQuery being reactive to filterForm.state.values
-    }, [filterForm])
+        (filterForm as any).setFieldValue('sort', newSort as any);
+        mutation.mutate();
+    }, [filterForm, mutation])
 
     // 6. Table Instance
     const table = useReactTable({
@@ -110,7 +110,7 @@ export function useGenericDataTable<T extends BaseEntity>({
                 pageIndex: filterForm.state.values.page - 1,
                 pageSize: filterForm.state.values.limit,
             },
-            sorting: filterForm.state.values.sort.map(s => ({
+            sorting: filterForm.state.values.sort.map((s: any) => ({
                 id: s.key as string,
                 desc: s.order === 'desc'
             })),
@@ -125,6 +125,7 @@ export function useGenericDataTable<T extends BaseEntity>({
 
             (filterForm as any).setFieldValue('page', nextState.pageIndex + 1);
             (filterForm as any).setFieldValue('limit', nextState.pageSize);
+            mutation.mutate();
         },
         getCoreRowModel: getCoreRowModel(),
     })
