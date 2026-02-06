@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router";
 import { client, fetcher } from "../../../../../client";
 import { RoleCreateDto, RoleUpdateDto } from "../../../../../modules/core/applications/dtos/role.dto";
 import { ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper } from "../../../../components/ZZBYForm";
+import { DeleteDropdownItem } from "../../../../components/Datatables/deleteDropdownItem";
 
 
 export interface RoleFormProps {
@@ -153,42 +154,15 @@ export default function RoleEdit() {
                                     </DropdownTrigger>
                                     <DropdownMenu aria-label="Role Actions">
                                         {mode == "EDIT" ? (
-                                            <DropdownItem
-                                                key="delete"
-                                                className="text-danger"
-                                                color="danger"
-                                                onPress={async () => {
-                                                    if (confirm(`Are you sure you want to delete this ${entityName}?`)) {
-                                                        const response = await fetcher("/api/roles/:id", {
-                                                            method: "DELETE",
-                                                            params: { id: id! }
-                                                        });
-
-                                                        if (response.status === 200) {
-                                                            addToast({
-                                                                title: "Success",
-                                                                description: `${entityName} deleted successfully`,
-                                                                color: "success",
-                                                            })
-                                                            navigate(backRoute);
-                                                        } else if (response.status === 422) {
-                                                            addToast({
-                                                                title: "Error : Deletion Failed",
-                                                                description: response.error?.value?.message || "Invalid request",
-                                                                color: "danger",
-                                                            })
-                                                        } else {
-                                                            addToast({
-                                                                title: "Error",
-                                                                description: `Failed to delete ${entityName}`,
-                                                                color: "danger",
-                                                            })
-                                                        }
-                                                    }
-                                                }}
-                                            >
-                                                Delete
-                                            </DropdownItem>
+                                            DeleteDropdownItem({
+                                                entityName: entityName,
+                                                id: id!,
+                                                backRoute: backRoute,
+                                                deleteFn: () => fetcher("/api/roles/:id", {
+                                                    method: "DELETE",
+                                                    params: { id: id! }
+                                                })
+                                            })
                                         ) : null}
 
                                         <DropdownItem

@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router";
 import { client, fetcher } from "../../../../../client";
 import { UserCreateDtoWithRoles, UserUpdateDtoWithRoles } from "../../../../../modules/core/applications/dtos/user.dto";
 import { ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper, ZZBYRoleCheckboxInput } from "../../../../components/ZZBYForm";
+import { DeleteDropdownItem } from "../../../../components/Datatables/deleteDropdownItem";
 
 
 export interface UserFormProps {
@@ -180,44 +181,15 @@ export default function UserEdit() {
                                         </Button>
                                     </DropdownTrigger>
                                     <DropdownMenu aria-label="User Actions">
-                                        {mode == "EDIT" ? (
-                                            <DropdownItem
-                                                key="delete"
-                                                className="text-danger"
-                                                color="danger"
-                                                onPress={async () => {
-                                                    if (confirm(`Are you sure you want to delete this ${entityName}?`)) {
-                                                        const response = await fetcher("/api/users/:id", {
-                                                            method: "DELETE",
-                                                            params: { id: id! }
-                                                        });
-
-                                                        if (response.status === 200) {
-                                                            addToast({
-                                                                title: "Success",
-                                                                description: `${entityName} deleted successfully`,
-                                                                color: "success",
-                                                            })
-                                                            navigate(backRoute);
-                                                        } else if (response.status === 422) {
-                                                            addToast({
-                                                                title: "Error : Deletion Failed",
-                                                                description: response.error?.value?.message || "Invalid request",
-                                                                color: "danger",
-                                                            })
-                                                        } else {
-                                                            addToast({
-                                                                title: "Error",
-                                                                description: `Failed to delete ${entityName}`,
-                                                                color: "danger",
-                                                            })
-                                                        }
-                                                    }
-                                                }}
-                                            >
-                                                Delete
-                                            </DropdownItem>
-                                        ) : null}
+                                        {mode == "EDIT" ? DeleteDropdownItem({
+                                            entityName: entityName,
+                                            id: id,
+                                            backRoute: backRoute,
+                                            deleteFn: () => fetcher("/api/users/:id", {
+                                                method: "DELETE",
+                                                params: { id: id! }
+                                            })
+                                        }) : null}
 
                                         <DropdownItem
                                             key="cancel"
