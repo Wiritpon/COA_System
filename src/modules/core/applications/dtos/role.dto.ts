@@ -9,3 +9,17 @@ export const RoleResponseDto = z.object({
 })
 
 export type RoleResponseDto = z.infer<typeof RoleResponseDto>
+
+export const RoleCreateDto = z.object({
+    name: z.string().min(1, "Name is required"),
+    description: z.string().optional().default(""),
+})
+
+export type RoleCreateDto = z.infer<typeof RoleCreateDto>
+
+export const RoleUpdateDto = z.object({
+    name: z.string().min(1, "Name is required"),
+    description: z.string().optional().default(""),
+})
+
+export type RoleUpdateDto = z.infer<typeof RoleUpdateDto>

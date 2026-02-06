@@ -49,7 +49,7 @@ export default function RoleIndex() {
                 value: ''
             },
         },
-        sort: [{ key: 'id', order: 'desc' as TSortOrder }]
+        sort: [{ key: 'id', order: 'asc' as TSortOrder }]
     }
 
     const roleFilterForm: FilterFormDefs[] = [

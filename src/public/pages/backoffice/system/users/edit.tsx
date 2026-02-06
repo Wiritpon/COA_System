@@ -1,4 +1,4 @@
-import { BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHeader, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Tab, Tabs } from "@heroui/react";
+import { addToast, BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHeader, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Tab, Tabs } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
 import { client, fetcher } from "../../../../../client";
@@ -187,11 +187,31 @@ export default function UserEdit() {
                                                 color="danger"
                                                 onPress={async () => {
                                                     if (confirm(`Are you sure you want to delete this ${entityName}?`)) {
-                                                        await fetcher("/api/users/:id", {
+                                                        const response = await fetcher("/api/users/:id", {
                                                             method: "DELETE",
                                                             params: { id: id! }
                                                         });
-                                                        navigate(backRoute);
+
+                                                        if (response.status === 200) {
+                                                            addToast({
+                                                                title: "Success",
+                                                                description: `${entityName} deleted successfully`,
+                                                                color: "success",
+                                                            })
+                                                            navigate(backRoute);
+                                                        } else if (response.status === 422) {
+                                                            addToast({
+                                                                title: "Error : Deletion Failed",
+                                                                description: response.error?.value?.message || "Invalid request",
+                                                                color: "danger",
+                                                            })
+                                                        } else {
+                                                            addToast({
+                                                                title: "Error",
+                                                                description: `Failed to delete ${entityName}`,
+                                                                color: "danger",
+                                                            })
+                                                        }
                                                     }
                                                 }}
                                             >
