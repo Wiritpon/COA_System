@@ -6,6 +6,7 @@ export const PermissionResponseDto = z.object({
     description: z.string().optional(),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
+
 } satisfies Partial<Record<keyof PermissionEntity, unknown>>)
 
 export type PermissionResponseDto = z.infer<typeof PermissionResponseDto>

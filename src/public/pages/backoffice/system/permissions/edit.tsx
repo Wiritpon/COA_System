@@ -28,7 +28,7 @@ export function PermissionForm({ form, mode }: PermissionFormProps) {
                                     form={form}
                                     label="Permission Name"
                                     placeholder="Enter permission name"
-                                    isReadOnly={mode === "EDIT"}
+                                    isReadOnly={true}
                                 />
 
                                 <ZZBYFormFieldInput
@@ -36,6 +36,7 @@ export function PermissionForm({ form, mode }: PermissionFormProps) {
                                     form={form}
                                     label="Description"
                                     placeholder="Enter description"
+                                    isReadOnly={true}
                                 />
 
                             </CardBody>
@@ -134,52 +135,18 @@ export default function PermissionEdit() {
                 <div className="p-3 max-w-7xl mx-auto">
                     <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                         <div>
-                            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">{mode === "CREATE" ? "Create Permission" : `Permission Edit : ${name}`} </h1>
+                            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Permission View : {name} </h1>
                             <Breadcrumbs size="sm" className="mt-1.5">
                                 <BreadcrumbItem href="/backoffice/system">System</BreadcrumbItem>
                                 <BreadcrumbItem href="/backoffice/system/permissions">Permissions</BreadcrumbItem>
-                                {
-                                    mode === "CREATE"
-                                        ? <BreadcrumbItem>Create Permission</BreadcrumbItem>
-                                        : <BreadcrumbItem href={`/backoffice/system/permissions/${name}`}>Permission Edit : {name}</BreadcrumbItem>
-                                }
+                                <BreadcrumbItem href={`/backoffice/system/permissions/${name}`}>Permission View : {name}</BreadcrumbItem>
                             </Breadcrumbs>
 
                         </div>
 
                         <div className="flex flex-row gap-3">
-                            {(
-                                <Dropdown>
-                                    <DropdownTrigger>
-                                        <Button isIconOnly variant="flat">
-                                            <span className="text-lg font-bold">...</span>
-                                        </Button>
-                                    </DropdownTrigger>
-                                    <DropdownMenu aria-label="Permission Actions">
-                                        {mode == "EDIT" ? (
-                                            DeleteDropdownItem({
-                                                entityName: entityName,
-                                                id: name!,
-                                                backRoute: backRoute,
-                                                deleteFn: () => fetcher("/api/permissions/:name", {
-                                                    method: "DELETE",
-                                                    params: { name: name! }
-                                                })
-                                            })
-                                        ) : null}
-
-                                        <DropdownItem
-                                            key="cancel"
-                                            onPress={() => navigate(backRoute)}
-                                        >
-                                            Cancel
-                                        </DropdownItem>
-                                    </DropdownMenu>
-                                </Dropdown>
-                            )}
-
-                            <Button color="primary" onPress={() => form.handleSubmit()}>
-                                Save
+                            <Button color="default" variant="flat" onPress={() => navigate(backRoute)}>
+                                Back
                             </Button>
                         </div>
 

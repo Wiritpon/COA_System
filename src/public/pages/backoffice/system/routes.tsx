@@ -21,7 +21,6 @@ export default function SystemRoutes() {
             <Route path="roles/create" element={<RoleEdit />} />
             <Route path="permissions" element={<PermissionIndex />} />
             <Route path="permissions/:name" element={<PermissionEdit />} />
-            <Route path="permissions/create" element={<PermissionEdit />} />
         </Route>
     )
 }

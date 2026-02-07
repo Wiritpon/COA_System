@@ -1,4 +1,4 @@
-import { BreadcrumbItem, Breadcrumbs, Button } from '@heroui/react'
+import { BreadcrumbItem, Breadcrumbs, Button, Chip } from '@heroui/react'
 import { useNavigate } from 'react-router'
 import { client } from '../../../../../client'
 import { TFilterOperator, TPaginateQueryForm, TSortOrder } from '../../../../../common/types'
@@ -67,9 +67,6 @@ export default function PermissionIndex() {
                     </Breadcrumbs>
 
                 </div>
-                <Button color="default" onPress={() => navigate('/backoffice/system/permissions/create')}>
-                    Add Permission
-                </Button>
             </div>
             <GenericDataTable<PermissionEntity>
                 queryKey={['permissions']}

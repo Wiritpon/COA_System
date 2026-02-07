@@ -13,7 +13,7 @@ interface CreatePermissionProps {
 
 export const CreatePermission = ({ permissionRepository }: CreatePermissionDeps) => async ({ dto }: CreatePermissionProps) => {
 
-    const validate = await PermissionCreateDto.parseAsync(dto)
+    const validate = dto
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
     return await permissionRepository.transaction(async (transaction) => {
