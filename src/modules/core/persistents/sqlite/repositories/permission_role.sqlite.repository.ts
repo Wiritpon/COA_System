@@ -9,6 +9,17 @@ import { permissionsTable } from "../schema/permission.sqlite.schema";
 
 export class PermissionRoleSqliteRepository implements IPermissionRoleRepository {
     constructor(private readonly db: LibSQLDatabase<any>) { }
+    async syncPermissions(id: number, permissions: string[] | undefined, transaction: AnySqliteTransaction): Promise<PermissionEntity[]> {
+        const client = transaction || this.db;
+        await client.delete(permissionRoleTable).where(eq(permissionRoleTable.role_id, id));
+        if (permissions) {
+            await client.insert(permissionRoleTable).values(permissions.map(permission => ({
+                permission_name: permission,
+                role_id: id,
+            })));
+        }
+        return this.findPermissionsByRoleId(id, transaction);
+    }
 
 
 

@@ -2,12 +2,12 @@ import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import { PermissionRoleSqliteRepository } from "../../src/modules/core/persistents/sqlite/repositories/permission_role.sqlite.repository";
-import { permissionRoleTable } from "../../src/modules/core/persistents/sqlite/schema/permission_role.sqlite.schema copy";
 import { permissionsTable } from "../../src/modules/core/persistents/sqlite/schema/permission.sqlite.schema";
 import { rolesTable } from "../../src/modules/core/persistents/sqlite/schema/role.sqlite.schema";
 import { pushSQLiteSchema } from "drizzle-kit/api";
 import { PermissionSqliteRepository } from "../../src/modules/core/persistents/sqlite/repositories/permission.sqlite.repository";
 import { RoleSqliteRepository } from "../../src/modules/core/persistents/sqlite/repositories/role.sqlite.repository";
+import { permissionRoleTable } from "../../src/modules/core/persistents/sqlite/schema/permission_role.sqlite.schema";
 
 describe("PermissionRoleSqliteRepository", () => {
     let repository: PermissionRoleSqliteRepository;

@@ -1,10 +1,12 @@
-import { addToast, BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHeader, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Tab, Tabs } from "@heroui/react";
+import { addToast, BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHeader, Checkbox, CheckboxGroup, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Tab, Tabs } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router";
 import { client, fetcher } from "../../../../../client";
 import { RoleCreateDto, RoleUpdateDto } from "../../../../../modules/core/applications/dtos/role.dto";
+import { RoleWithPermissionsCreateDto, RoleWithPermissionsUpdateDto } from "../../../../../modules/core/applications/dtos/role.aggs.dto";
 import { ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper } from "../../../../components/ZZBYForm";
 import { DeleteDropdownItem } from "../../../../components/Datatables/deleteDropdownItem";
+import { PermissionResponseDto } from "../../../../../modules/core/applications/dtos/permission.dto";
 
 
 export interface RoleFormProps {
@@ -12,6 +14,26 @@ export interface RoleFormProps {
     mode: "CREATE" | "EDIT";
 }
 export function RoleForm({ form, mode }: RoleFormProps) {
+
+    const permissionQuery = useQuery({
+        queryKey: ['permissions'],
+        queryFn: () => client.api.permissions.get().then(r => {
+            // group by entity
+            if (!r.data) {
+                return {}
+            }
+            const grouped: Record<string, PermissionResponseDto[]> = r.data.reduce((acc, permission) => {
+                const entity = permission.name.split(':')[0]
+                if (!acc[entity]) {
+                    acc[entity] = []
+                }
+                acc[entity].push(permission)
+                return acc
+            }, {} as Record<string, PermissionResponseDto[]>)
+            return grouped
+        }),
+    })
+
 
     return (
         <Tabs className="pt-3">
@@ -42,6 +64,48 @@ export function RoleForm({ form, mode }: RoleFormProps) {
                     </div>
                 </div>
             </Tab>
+            <Tab key={'permissions'} title="Permissions" >
+                <div className='grid grid-cols-1 gap-3'>
+                    <div className="grid grid-cols-1 lg:grid-cols-2">
+                        <Card>
+                            <CardHeader>
+                                Permissions
+                            </CardHeader>
+                            <CardBody>
+                                <form.Field name="permissions">
+                                    {(field: any) => {
+                                        const currentPermissions: string[] = field.state.value || [];
+                                        return (
+                                            <CheckboxGroup
+                                                label="Select Permissions"
+                                                value={currentPermissions}
+                                                onValueChange={(values) => field.handleChange(values)}
+                                            >
+                                                {permissionQuery.data && Object.keys(permissionQuery.data).map((entity) => (
+                                                    <div key={entity} className="mb-4">
+                                                        <h3 className="font-bold text-small text-default-500 mb-2 uppercase">{entity}</h3>
+                                                        <div className="flex flex-wrap gap-4 ml-2">
+                                                            {permissionQuery.data[entity].map((permission: PermissionResponseDto) => (
+                                                                <Checkbox
+                                                                    key={permission.name}
+                                                                    value={permission.name}
+                                                                    size="sm"
+                                                                >
+                                                                    {permission.name}
+                                                                </Checkbox>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </CheckboxGroup>
+                                        )
+                                    }}
+                                </form.Field>
+                            </CardBody>
+                        </Card>
+                    </div>
+                </div>
+            </Tab>
         </Tabs >
     )
 }
@@ -56,7 +120,7 @@ export default function RoleEdit() {
     let formProps: ZZBYFormGeneratorWrapperProps<any>
     let queryKey = mode === "EDIT" ? ['role', id] : ['roles']
     let entityName = "Role"
-    let validatorsOnSubmit = mode === "EDIT" ? RoleUpdateDto : RoleCreateDto
+    let validatorsOnSubmit = mode === "EDIT" ? RoleWithPermissionsUpdateDto : RoleWithPermissionsCreateDto
     const itemQuery = useQuery({
         queryKey: queryKey,
         queryFn: () => mode === "EDIT" ? client.api.roles({ id: id }).get() : null,
@@ -89,6 +153,7 @@ export default function RoleEdit() {
             defaultValues: {
                 name: roleData.name,
                 description: roleData.description,
+                permissions: roleData.permissions || [],
             },
             validators: {
                 onSubmit: validatorsOnSubmit
@@ -110,6 +175,7 @@ export default function RoleEdit() {
             defaultValues: {
                 name: '',
                 description: '',
+                permissions: [],
             },
             validators: {
                 onSubmit: validatorsOnSubmit

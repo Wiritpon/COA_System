@@ -5,19 +5,20 @@ import { GetRoles } from "../usecases/roles/getRoles";
 import { PaginateRole } from "../usecases/roles/paginateRole";
 import { PaginateQueryDto, TPaginateQuery } from "../../../../common/types";
 import { RoleEntity } from "../../domains/entities/role.entity";
-import { CreateRole } from "../usecases/roles/createRole";
-import { UpdateRole } from "../usecases/roles/updateRole";
+import { CreateRole, CreateRoleWithPermissions } from "../usecases/roles/createRole";
+import { UpdateRole, UpdateRoleWithPermissions } from "../usecases/roles/updateRole";
 import { DeleteRole } from "../usecases/roles/deleteRole";
 import { GetRole, GetRoleWithPermissions } from "../usecases/roles/getRole";
 import { RoleCreateDto, RoleUpdateDto } from "../dtos/role.dto";
+import { RoleWithPermissionsCreateDto, RoleWithPermissionsUpdateDto } from "../dtos/role.aggs.dto";
 
 export const RoleUseCase = new Elysia()
     .use(IoC)
     .decorate("initializeRoles", InitializeRoles({ roleRepository: IoC.decorator.roleRepository }))
     .decorate("getRoles", GetRoles({ roleRepository: IoC.decorator.roleRepository }))
     .decorate("paginateRole", PaginateRole({ roleRepository: IoC.decorator.roleRepository }))
-    .decorate("createRole", CreateRole({ roleRepository: IoC.decorator.roleRepository }))
-    .decorate("updateRole", UpdateRole({ roleRepository: IoC.decorator.roleRepository }))
+    .decorate("createRole", CreateRoleWithPermissions({ roleRepository: IoC.decorator.roleRepository, permissionRoleRepository: IoC.decorator.permissionRoleRepository }))
+    .decorate("updateRole", UpdateRoleWithPermissions({ roleRepository: IoC.decorator.roleRepository, permissionRoleRepository: IoC.decorator.permissionRoleRepository }))
     .decorate("deleteRole", DeleteRole({ roleRepository: IoC.decorator.roleRepository }))
     .decorate("getRole", GetRoleWithPermissions({ roleRepository: IoC.decorator.roleRepository, permissionRoleRepository: IoC.decorator.permissionRoleRepository }))
 
@@ -48,13 +49,13 @@ export const RoleHttp = () => {
             .post("", async ({ body, createRole }) => {
                 return await createRole({ dto: body })
             }, {
-                body: RoleCreateDto
+                body: RoleWithPermissionsCreateDto
             })
             .put(":id", async ({ params, body, updateRole }) => {
                 const id = Number(params.id)
                 return await updateRole({ id, dto: body })
             }, {
-                body: RoleUpdateDto
+                body: RoleWithPermissionsUpdateDto
             })
             .delete(":id", async ({ params, deleteRole }) => {
                 const id = Number(params.id)

@@ -1,32 +1,33 @@
 import z from "zod"
 import { PermissionEntity } from "../../domains/entities/permission.entity"
+import { RoleWithPermissionsEntity } from "../../domains/entities/role.aggregate"
 import { RoleEntity } from "../../domains/entities/role.entity"
-import { PermissionEntityToResponseDto, PermissionResponseDto } from "./permission.dto"
 import { RoleCreateDto, RoleUpdateDto } from "./role.dto"
 
 export const RoleWithPermissionsResponseDto = z.object({
     id: z.number(),
     name: z.string(),
-    description: z.string(),
+    description: z.string().default(""),
     createdAt: z.date(),
     updatedAt: z.date(),
-    permissions: z.array(PermissionResponseDto),
-})
+    permissions: z.array(z.string()),
+} satisfies Partial<Record<keyof RoleWithPermissionsEntity, unknown>>)
 
 export type RoleWithPermissionsResponseDto = z.infer<typeof RoleWithPermissionsResponseDto>
 
 
-export function RoleWithPermissionsEntityToResponseDto(role: RoleEntity, permissions: PermissionEntity[]): RoleWithPermissionsResponseDto {
+export function RoleWithPermissionsEntityToResponseDto(
+    role: RoleEntity,
+    permissions: PermissionEntity[]
+): RoleWithPermissionsResponseDto {
     return RoleWithPermissionsResponseDto.parse({
         ...role,
-        createdAt: role.createdAt,
-        updatedAt: role.updatedAt,
-        permissions: permissions.map(permission => PermissionEntityToResponseDto(permission)),
+        permissions: permissions.map(permission => permission.name),
     })
 }
 
 export const RoleWithPermissionsCreateDto = RoleCreateDto.extend({
-    permissions: z.array(z.string()).optional().default([]),
+    permissions: z.array(z.string()).default([]),
 })
 
 export type RoleWithPermissionsCreateDto = z.infer<typeof RoleWithPermissionsCreateDto>

@@ -5,6 +5,7 @@ import { PermissionRoleEntity } from "../entities/permission_role.entity";
 
 //no soft delete
 export interface IPermissionRoleRepository {
+    syncPermissions(id: number, permissions: string[] | undefined, transaction: AnyTransaction): Promise<PermissionEntity[]>;
 
     create(entity: PermissionRoleEntity, transaction?: AnyTransaction): Promise<PermissionRoleEntity>;
     delete(permission_name: PermissionRoleEntity['permission_name'], role_id: PermissionRoleEntity['role_id'], transaction?: AnyTransaction): Promise<PermissionRoleEntity>;
