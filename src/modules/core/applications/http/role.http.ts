@@ -8,7 +8,7 @@ import { RoleEntity } from "../../domains/entities/role.entity";
 import { CreateRole } from "../usecases/roles/createRole";
 import { UpdateRole } from "../usecases/roles/updateRole";
 import { DeleteRole } from "../usecases/roles/deleteRole";
-import { GetRole } from "../usecases/roles/getRole";
+import { GetRole, GetRoleWithPermissions } from "../usecases/roles/getRole";
 import { RoleCreateDto, RoleUpdateDto } from "../dtos/role.dto";
 
 export const RoleUseCase = new Elysia()
@@ -19,7 +19,7 @@ export const RoleUseCase = new Elysia()
     .decorate("createRole", CreateRole({ roleRepository: IoC.decorator.roleRepository }))
     .decorate("updateRole", UpdateRole({ roleRepository: IoC.decorator.roleRepository }))
     .decorate("deleteRole", DeleteRole({ roleRepository: IoC.decorator.roleRepository }))
-    .decorate("getRole", GetRole({ roleRepository: IoC.decorator.roleRepository }))
+    .decorate("getRole", GetRoleWithPermissions({ roleRepository: IoC.decorator.roleRepository, permissionRoleRepository: IoC.decorator.permissionRoleRepository }))
 
 export const RoleHttp = () => {
 

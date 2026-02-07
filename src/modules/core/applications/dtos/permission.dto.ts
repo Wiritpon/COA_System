@@ -3,9 +3,9 @@ import { PermissionEntity } from "../../domains/entities/permission.entity"
 
 export const PermissionResponseDto = z.object({
     name: z.string(),
-    description: z.string().optional(),
-    createdAt: z.iso.datetime(),
-    updatedAt: z.iso.datetime(),
+    description: z.string().nullish(),
+    createdAt: z.date(),
+    updatedAt: z.date(),
 
 } satisfies Partial<Record<keyof PermissionEntity, unknown>>)
 
@@ -28,7 +28,7 @@ export type PermissionUpdateDto = z.infer<typeof PermissionUpdateDto>
 export function PermissionEntityToResponseDto(permission: PermissionEntity): PermissionResponseDto {
     return PermissionResponseDto.parse({
         ...permission,
-        createdAt: permission.createdAt ? permission.createdAt.toISOString() : undefined,
-        updatedAt: permission.updatedAt ? permission.updatedAt.toISOString() : undefined,
+        createdAt: permission.createdAt,
+        updatedAt: permission.updatedAt,
     })
 }

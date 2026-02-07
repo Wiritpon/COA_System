@@ -1,7 +1,7 @@
 import { status } from "elysia"
 import { IRoleUserRepository } from "../../../domains/repositories/role_user.repository"
 import { IUserRepository } from "../../../domains/repositories/user.repository"
-import { UserWithRolesResponseDto } from "../../dtos/user.agg.dto"
+import { UserWithRolesResponseDto } from "../../dtos/user.aggs.dto"
 import { UserResponseDto } from "../../dtos/user.dto"
 
 interface GetUserProps {

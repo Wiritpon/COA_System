@@ -1,4 +1,5 @@
 import z from "zod"
+import { RoleEntity } from "../../domains/entities/role.entity"
 
 export const RoleResponseDto = z.object({
     id: z.number(),
@@ -23,3 +24,15 @@ export const RoleUpdateDto = z.object({
 })
 
 export type RoleUpdateDto = z.infer<typeof RoleUpdateDto>
+
+
+
+export function RoleEntityToResponseDto(role: RoleEntity): RoleResponseDto {
+    return RoleResponseDto.parse({
+        ...role,
+        createdAt: role.createdAt,
+        updatedAt: role.updatedAt,
+    })
+}
+
+

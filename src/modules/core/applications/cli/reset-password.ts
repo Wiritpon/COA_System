@@ -5,7 +5,7 @@ import { UserSqliteRepository } from "../../persistents/sqlite/repositories/user
 import sqliteClient from "../../../../common/persistents/sqliteClient";
 
 
-async function main() {
+export async function main() {
 
     const DB = process.env.DB
     const DB_FILE_NAME = process.env.DB_FILE_NAME
@@ -63,5 +63,3 @@ async function main() {
     }
 
 }
-
-main().catch(console.error)

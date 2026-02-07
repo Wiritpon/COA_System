@@ -1,0 +1,18 @@
+export default [
+    'users:create',
+    'users:read',
+    'users:update',
+    'users:delete',
+    'sessions:create',
+    'sessions:read',
+    'sessions:update',
+    'sessions:delete',
+    'roles:create',
+    'roles:read',
+    'roles:update',
+    'roles:delete',
+    'permissions:create',
+    'permissions:read',
+    'permissions:update',
+    'permissions:delete',
+]

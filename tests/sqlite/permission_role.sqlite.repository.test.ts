@@ -59,7 +59,7 @@ describe("PermissionRoleSqliteRepository", () => {
         const permissionRole = await repository.create({
             permission_name: permission.name,
             role_id: role.id
-        }, db);
+        });
 
         expect(permissionRole.permission_name).toBe(permission.name);
         expect(permissionRole.role_id).toBe(role.id);
@@ -72,16 +72,16 @@ describe("PermissionRoleSqliteRepository", () => {
         await repository.create({
             permission_name: permission.name,
             role_id: role.id
-        }, db);
+        });
 
-        const found = await repository.findById(permission.name, role.id, db);
+        const found = await repository.findById(permission.name, role.id);
         expect(found).not.toBeNull();
         expect(found?.permission_name).toBe(permission.name);
         expect(found?.role_id).toBe(role.id);
     });
 
     it("should return null if permission role not found by ids", async () => {
-        const found = await repository.findById("non-existent", 9999, db);
+        const found = await repository.findById("non-existent", 9999);
         expect(found).toBeNull();
     });
 
@@ -90,10 +90,10 @@ describe("PermissionRoleSqliteRepository", () => {
         const role1 = await createRole("role1");
         const role2 = await createRole("role2");
 
-        await repository.create({ permission_name: permission.name, role_id: role1.id }, db);
-        await repository.create({ permission_name: permission.name, role_id: role2.id }, db);
+        await repository.create({ permission_name: permission.name, role_id: role1.id });
+        await repository.create({ permission_name: permission.name, role_id: role2.id });
 
-        const found = await repository.findByPermissionName(permission.name, db);
+        const found = await repository.findByPermissionName(permission.name);
         expect(found.length).toBe(2);
     });
 
@@ -102,10 +102,10 @@ describe("PermissionRoleSqliteRepository", () => {
         const permission2 = await createPermission("p2");
         const role = await createRole();
 
-        await repository.create({ permission_name: permission1.name, role_id: role.id }, db);
-        await repository.create({ permission_name: permission2.name, role_id: role.id }, db);
+        await repository.create({ permission_name: permission1.name, role_id: role.id });
+        await repository.create({ permission_name: permission2.name, role_id: role.id });
 
-        const found = await repository.findByRoleId(role.id, db);
+        const found = await repository.findByRoleId(role.id);
         expect(found.length).toBe(2);
     });
 
@@ -116,18 +116,18 @@ describe("PermissionRoleSqliteRepository", () => {
         await repository.create({
             permission_name: permission.name,
             role_id: role.id
-        }, db);
+        });
 
-        const deleted = await repository.delete(permission.name, role.id, db);
+        const deleted = await repository.delete(permission.name, role.id);
         expect(deleted.permission_name).toBe(permission.name);
         expect(deleted.role_id).toBe(role.id);
 
-        const found = await repository.findById(permission.name, role.id, db);
+        const found = await repository.findById(permission.name, role.id);
         expect(found).toBeNull();
     });
 
     it("should throw error if permission role not found for delete", async () => {
-        expect(repository.delete("non-existent", 9999, db)).rejects.toThrow("Permission role not found");
+        expect(repository.delete("non-existent", 9999)).rejects.toThrow("Permission role not found");
     });
 
     it("should delete by permission name", async () => {
@@ -135,12 +135,12 @@ describe("PermissionRoleSqliteRepository", () => {
         const role1 = await createRole("role1");
         const role2 = await createRole("role2");
 
-        await repository.create({ permission_name: permission.name, role_id: role1.id }, db);
-        await repository.create({ permission_name: permission.name, role_id: role2.id }, db);
+        await repository.create({ permission_name: permission.name, role_id: role1.id });
+        await repository.create({ permission_name: permission.name, role_id: role2.id });
 
-        await repository.deleteByPermissionName(permission.name, db);
+        await repository.deleteByPermissionName(permission.name);
 
-        const found = await repository.findByPermissionName(permission.name, db);
+        const found = await repository.findByPermissionName(permission.name);
         expect(found.length).toBe(0);
     });
 
@@ -149,12 +149,12 @@ describe("PermissionRoleSqliteRepository", () => {
         const permission2 = await createPermission("p2");
         const role = await createRole();
 
-        await repository.create({ permission_name: permission1.name, role_id: role.id }, db);
-        await repository.create({ permission_name: permission2.name, role_id: role.id }, db);
+        await repository.create({ permission_name: permission1.name, role_id: role.id });
+        await repository.create({ permission_name: permission2.name, role_id: role.id });
 
-        await repository.deleteByRoleId(role.id, db);
+        await repository.deleteByRoleId(role.id);
 
-        const found = await repository.findByRoleId(role.id, db);
+        const found = await repository.findByRoleId(role.id);
         expect(found.length).toBe(0);
     });
 });

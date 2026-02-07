@@ -2,6 +2,8 @@ import z from "zod";
 import { IRoleRepository } from "../../../domains/repositories/role.repository";
 import { RoleUpdateDto, RoleResponseDto } from "../../dtos/role.dto";
 import { BusinessValidationError } from "../../../../../common/errors";
+import { IPermissionRoleRepository } from "../../../domains/repositories/permission_role.repository";
+import { RoleWithPermissionsEntityToResponseDto } from "../../dtos/role.aggs.dto";
 
 interface UpdateRoleDeps {
     roleRepository: IRoleRepository
@@ -31,4 +33,25 @@ export const UpdateRole = ({ roleRepository }: UpdateRoleDeps) => async ({ id, d
         const role = await roleRepository.update(id, validate, transaction)
         return RoleResponseDto.parse(role)
     })
+}
+
+interface UpdateRoleWithPermissionsDeps {
+    roleRepository: IRoleRepository
+    permissionRoleRepository: IPermissionRoleRepository
+}
+
+interface UpdateRoleWithPermissionsProps {
+    id: number
+    dto: RoleUpdateDto
+}
+
+export const UpdateRoleWithPermissions = ({ roleRepository, permissionRoleRepository }: UpdateRoleWithPermissionsDeps) => async ({ id, dto }: UpdateRoleWithPermissionsProps) => {
+    // return roleRepository.transaction(async (transaction) => {
+    //     const role = await UpdateRole({ roleRepository })({ id, dto })
+    //     const permissions = await permissionRoleRepository.findPermissionsByRoleId(id, transaction)
+    //     return RoleWithPermissionsEntityToResponseDto({
+    //         ...role,
+
+    //     }, permissions)
+    // })
 }
