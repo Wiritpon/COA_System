@@ -1,9 +1,9 @@
+import { eq } from "drizzle-orm";
 import { LibSQLDatabase } from "drizzle-orm/libsql";
-import { ISessionRepository } from "../../../domains/repositories/session.repository";
-import { AnySqliteTransaction, AnyTransaction } from "../../../../../common/persistents/types";
+import { AnySqliteTransaction } from "../../../../../common/persistents/types";
 import { SessionEntity } from "../../../domains/entities/sessions.entity";
+import { ISessionRepository } from "../../../domains/repositories/session.repository";
 import { sessionTables } from "../schema/session.sqlite.schema";
-import { eq, is } from "drizzle-orm";
 
 export class SessionSqliteRepository implements ISessionRepository {
     constructor(private dbClient: LibSQLDatabase) { }

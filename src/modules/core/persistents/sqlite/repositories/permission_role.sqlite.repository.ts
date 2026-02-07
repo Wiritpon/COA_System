@@ -1,9 +1,9 @@
 import { and, eq } from "drizzle-orm";
-import { AnySqliteTransaction, AnyTransaction } from "../../../../../common/persistents/types";
-import { PermissionRoleEntity } from "../../../domains/entities/permission_role.entity";
+import { LibSQLDatabase } from "drizzle-orm/libsql";
 import { IPermissionRoleRepository } from "../../../domains/repositories/permission_role.repository";
 import { permissionRoleTable } from "../schema/permission_role.sqlite.schema";
-import { LibSQLDatabase } from "drizzle-orm/libsql";
+import { PermissionRoleEntity } from "../../../domains/entities/permission_role.entity";
+import { AnySqliteTransaction } from "../../../../../common/persistents/types";
 import { PermissionEntity } from "../../../domains/entities/permission.entity";
 import { permissionsTable } from "../schema/permission.sqlite.schema";
 

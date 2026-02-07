@@ -1,6 +1,7 @@
 import { isNull } from "drizzle-orm";
 import { int, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { UserEntity } from "../../../domains/entities/user.entity";
+import { AuditorName } from "../../../../../common/persistents/types";
 
 
 export const usersTable = sqliteTable("users", {
@@ -16,5 +17,4 @@ export const usersTable = sqliteTable("users", {
 }, (table) => [
     uniqueIndex("users_username_idx").on(table.username).where(isNull(table.deletedAt)),
     uniqueIndex("users_email_idx").on(table.email).where(isNull(table.deletedAt)),
-]) satisfies Record<keyof Omit<UserEntity, 'creatorName' | 'updaterName'>, any>;
-
+]) satisfies Record<keyof Omit<UserEntity, AuditorName>, any>;

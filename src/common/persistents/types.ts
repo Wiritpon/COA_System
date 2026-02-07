@@ -11,3 +11,5 @@ export type AnyPgTransaction = PgTransaction<any, any, any>;
 export type AnySqliteTransaction = SQLiteTransaction<"async", ResultSet, any, ExtractTablesWithRelations<any>>;
 
 export type AnyTransaction = AnyPgTransaction | AnySqliteTransaction
+
+export type AuditorName = 'creatorName' | 'updaterName'

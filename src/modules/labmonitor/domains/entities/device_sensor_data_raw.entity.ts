@@ -1,0 +1,11 @@
+import { AuditEntity, BaseEntity, JustEntity, TimestampEntity } from "../../../../common/domains/baseEntity";
+import { PROCESS_STATUS } from "../datavalues";
+
+export type DeviceSensorDataRawEntity = JustEntity & {
+    id: number;
+    device_id: number;
+    device_name: string;
+    process_status: PROCESS_STATUS;
+    values: any;
+} & BaseEntity & TimestampEntity & AuditEntity
+

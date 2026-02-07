@@ -3,8 +3,8 @@ import { createClient } from "@libsql/client";
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { pushSQLiteSchema } from "drizzle-kit/api";
 import { drizzle } from "drizzle-orm/libsql";
-import { PermissionSqliteRepository } from "../../src/modules/core/persistents/sqlite/repositories/permission.sqlite.repository";
 import { permissionsTable } from "../../src/modules/core/persistents/sqlite/schema/permission.sqlite.schema";
+import { PermissionSqliteRepository } from "../../src/modules/core/persistents/sqlite/repositories/permission.sqlite.repository";
 
 describe("PermissionSqliteRepository", () => {
     let repository: PermissionSqliteRepository;
@@ -76,20 +76,6 @@ describe("PermissionSqliteRepository", () => {
     });
 
     it("should throw error if permission not found by name for update", async () => {
-        // Expecting the update to fail if not found, usually throws or returns null depending on impl. 
-        // Based on previous code, update returns result of returning(), if empty array mapToPermissionEntity might fail or previous throws?
-        // Actually the `GenericSqliteRepository` throws explicitly. 
-        // PermissionSqliteRepository `update` implementation:
-        // const row = await this.db.update(...).returning();
-        // return rowToTimestampEntity(row[0]);
-        // If row[0] is undefined, rowToTimestampEntity might crash or we should expect it to fail.
-        // Let's verify generic repo behavior or permission repo implementation again if needed.
-        // In permission.sqlite.repository.ts:
-        // const row = await this.db.update(...).where(eq(..., name)).returning();
-        // return rowToTimestampEntity(row[0]);
-        // If row is empty, row[0] is undefined. rowToTimestampEntity throws or returns something? 
-        // Actually, rowToTimestampEntity takes `row: any`. `row.createdAt` would throw if row is undefined. 
-        // So it will throw. We should probably fix the repo to throw a nice error, but for now test expected behavior (throw).
         expect(repository.update({ name: "unknown", entity: { description: "new desc" } })).rejects.toThrow();
     });
 

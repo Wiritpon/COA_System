@@ -1,7 +1,7 @@
 import { int, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { PermissionRoleEntity } from "../../../domains/entities/permission_role.entity";
-import { rolesTable } from "./role.sqlite.schema";
 import { permissionsTable } from "./permission.sqlite.schema";
+import { rolesTable } from "./role.sqlite.schema";
+import { PermissionRoleEntity } from "../../../domains/entities/permission_role.entity";
 
 export const permissionRoleTable = sqliteTable("permission_role", {
     permission_name: text("permission_name").notNull().references(() => permissionsTable.name),

@@ -1,6 +1,7 @@
 import { isNull } from "drizzle-orm";
 import { int, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { RoleEntity } from "../../../domains/entities/role.entity";
+import { AuditorName } from "../../../../../common/persistents/types";
 
 
 export const rolesTable = sqliteTable("roles", {
@@ -14,4 +15,4 @@ export const rolesTable = sqliteTable("roles", {
     updatedBy: int("updated_by"),
 }, (table) => [
     uniqueIndex("roles_name_idx1").on(table.name).where(isNull(table.deletedAt)),
-]) satisfies Record<keyof Omit<RoleEntity, 'creatorName' | 'updaterName'>, any>;
+]) satisfies Record<keyof Omit<RoleEntity, AuditorName>, any>;

@@ -3,9 +3,9 @@ import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import { migrate } from "drizzle-orm/libsql/migrator";
 import { sql } from "drizzle-orm";
-import { RoleSqliteRepository } from "../../src/modules/core/persistents/sqlite/repositories/role.sqlite.repository";
 import { rolesTable } from "../../src/modules/core/persistents/sqlite/schema/role.sqlite.schema";
 import { pushSQLiteSchema } from "drizzle-kit/api";
+import { RoleSqliteRepository } from "../../src/modules/core/persistents/sqlite/repositories/role.sqlite.repository";
 
 describe("RoleSqliteRepository", () => {
     let repository: RoleSqliteRepository;

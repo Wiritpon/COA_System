@@ -1,12 +1,11 @@
+import { and, eq, isNull } from "drizzle-orm";
 import { LibSQLDatabase } from "drizzle-orm/libsql";
+import { AnySqliteTransaction } from "../../../../../common/persistents/types";
+import { RoleEntity } from "../../../domains/entities/role.entity";
 import { RoleUserEntity } from "../../../domains/entities/role_user.entity";
 import { IRoleUserRepository } from "../../../domains/repositories/role_user.repository";
-import { SQLiteTable } from "drizzle-orm/sqlite-core";
-import { and, Column, eq, isNull } from "drizzle-orm";
-import { roleUserTable } from "../schema/role_user.sqlite.schema";
 import { rolesTable } from "../schema/role.sqlite.schema";
-import { RoleEntity } from "../../../domains/entities/role.entity";
-import { AnySqliteTransaction, AnyTransaction } from "../../../../../common/persistents/types";
+import { roleUserTable } from "../schema/role_user.sqlite.schema";
 
 export class RoleUserSqliteRepository implements IRoleUserRepository {
 

@@ -1,13 +1,13 @@
 import { eq } from "drizzle-orm";
 import { LibSQLDatabase } from "drizzle-orm/libsql";
-import { AuditEntity, TimestampEntity } from "../../../../../common/domains/baseEntity";
-import { rowToTimestampEntity, simpleEntityPaginateFunction } from "../../../../../common/repositories/generic.sqlite.repository";
-import { TPaginateQuery, TPaginateResult } from "../../../../../common/types";
 import { PermissionEntity } from "../../../domains/entities/permission.entity";
 import { IPermissionRepository } from "../../../domains/repositories/permission.repository";
 import { permissionsTable } from "../schema/permission.sqlite.schema";
 import { usersTable } from "../schema/user.sqlite.schema";
 import { AnySqliteTransaction } from "../../../../../common/persistents/types";
+import { AuditEntity, TimestampEntity } from "../../../../../common/domains/baseEntity";
+import { rowToTimestampEntity, simpleEntityPaginateFunction } from "../../../../../common/repositories/generic.sqlite.repository";
+import { TPaginateQuery, TPaginateResult } from "../../../../../common/types";
 
 export class PermissionSqliteRepository implements IPermissionRepository {
 

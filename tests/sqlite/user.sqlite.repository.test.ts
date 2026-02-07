@@ -2,8 +2,8 @@ import { createClient } from "@libsql/client";
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { pushSQLiteSchema } from "drizzle-kit/api";
 import { drizzle, LibSQLDatabase } from "drizzle-orm/libsql";
-import { UserSqliteRepository } from "../../src/modules/core/persistents/sqlite/repositories/user.sqlite.repository";
 import { usersTable } from "../../src/modules/core/persistents/sqlite/schema/user.sqlite.schema";
+import { UserSqliteRepository } from "../../src/modules/core/persistents/sqlite/repositories/user.sqlite.repository";
 
 describe("UserSqliteRepository", () => {
     let db: LibSQLDatabase;
