@@ -48,12 +48,11 @@ export const UserHttp = new Elysia({
     }
 })
     .use(UserUseCase)
-    .use(AuthMiddleware)
     .group("/users", (app) => app
+        .use(AuthMiddleware)
         .get("", () => "list users", { permission: ["users:read"] })
         .post("/filter", async ({ body, paginateUser }) => {
             const query = PaginateQueryDto.parse(body) as TPaginateQuery<UserEntity>
-            console.log('query', query);
             const result = await paginateUser(query)
             return result
         }, {

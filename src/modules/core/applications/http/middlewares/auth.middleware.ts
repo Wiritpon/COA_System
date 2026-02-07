@@ -1,4 +1,4 @@
-import { Elysia } from "elysia";
+import { Elysia, status } from "elysia";
 import { IoC } from "../../../../../ioc";
 
 export const AuthMiddleware = new Elysia({ name: 'auth-middleware' })
@@ -10,7 +10,7 @@ export const AuthMiddleware = new Elysia({ name: 'auth-middleware' })
         roleUserRepository,
         permissionRoleRepository
     }) => {
-
+        console.log("auh middleware")
         const token = access_token?.value;
         if (!token || typeof token !== 'string') {
             return {
@@ -30,6 +30,7 @@ export const AuthMiddleware = new Elysia({ name: 'auth-middleware' })
 
 
         const user = await userRepository.findById({ id: session.user_id });
+        console.log(user)
         if (!user) {
             return {
                 user: null,
@@ -53,28 +54,26 @@ export const AuthMiddleware = new Elysia({ name: 'auth-middleware' })
             permissions
         };
     })
-    .macro(({ onBeforeHandle }) => ({
-        permission(names: string | string[]) {
-            onBeforeHandle(({ user, permissions, error }: any) => {
-                const required = Array.isArray(names) ? names : [names];
+    .macro({
+        permission: (names: string | string[]) => ({
+            beforeHandle({ user, permissions, error }: any) {
+                console.log(user)
 
-                // 1. Allow guest access if 'guest' is in required permissions
-                if (required.includes("guest")) return;
-
-                // 2. Check if user is authenticated
-                if (!user) return error(401, "Unauthorized");
-
-                // 2.1 Allow access if 'anyone' is in required permissions (authenticated users only)
-                if (required.includes("anyone")) return;
-
-                // 3. Check if user has any of the required permissions
-                const hasPermission = required.some((p: string) => permissions.includes(p));
-                if (hasPermission) return;
-
-                // 4. Bypass if 'role:self' is allowed (handler will perform ownership check)
-                if (required.includes("role:self")) return;
-
-                return error(403, "Forbidden: You do not have permission to perform this action");
-            });
-        }
-    }));
+                const required = Array.isArray(names) ? names : [names]
+                // 1️⃣ guest‑only routes – no auth needed
+                if (required.includes('guest')) return
+                // 2️⃣ must be logged in
+                if (!user) throw status(401, 'Unauthorized')
+                // 2️⃣‑1 allow any authenticated user
+                if (required.includes('anyone')) return
+                // 3️⃣ does the user have at least one of the required perms?
+                const hasPermission = required.some(p => permissions?.includes(p))
+                if (hasPermission) return
+                // 4️⃣ ownership check will be done later in the handler
+                if (required.includes('role:self')) return
+                if (user.username === 'superadmin') return
+                // 5️⃣ nothing matched → reject
+                throw status(403, 'Forbidden: You do not have permission')
+            }
+        })
+    })

@@ -220,8 +220,6 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
             countQuery
         ]);
 
-        console.log('data', data);
-
         return {
             data: data.map(rowToEntity<AE>),
             page,

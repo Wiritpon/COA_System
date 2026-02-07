@@ -7,7 +7,8 @@ import {
     TableCell,
     Spinner,
     Pagination,
-    Button
+    Button,
+    addToast
 } from "@heroui/react"
 import { flexRender, Table as TanstackTable } from "@tanstack/react-table"
 import { FaSort, FaSortDown, FaSortUp } from "react-icons/fa"
@@ -16,6 +17,7 @@ import { BaseEntity, JustEntity } from "../../../common/domains/baseEntity"
 import { filterForMapping, FilterFormDefs } from "./filterForm"
 import { TPaginateQuery, TPaginateQueryForm, TPaginateResult } from "../../../common/types"
 import { useGenericDataTable } from "./useGenericDataTable"
+import { useEffect } from "react"
 
 export interface ZZBYDatatableProps<T extends object> {
     table: TanstackTable<T>,
@@ -55,7 +57,8 @@ export const GenericDataTable = <T extends JustEntity>({
         filterForm,
         isFetching,
         debouncedMutate,
-        handleSort
+        handleSort,
+        query
     } = useGenericDataTable<T>({
         colDefs,
         defaultFilter,
@@ -63,6 +66,15 @@ export const GenericDataTable = <T extends JustEntity>({
         queryKey
     })
 
+    useEffect(() => {
+        if (query.data?.status && query.data?.status != 200) {
+            addToast({
+                title: 'Error',
+                description: query.data?.error.value,
+                color: 'danger'
+            })
+        }
+    }, [])
     return (
         <div className="w-full">
             <div className="overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm">

@@ -6,6 +6,7 @@ import { BaseEntity, JustEntity } from "../../../common/domains/baseEntity"
 import { TFilterOperator, TPaginateQuery, TPaginateQueryForm, TPaginateResult } from "../../../common/types"
 import { debounce } from "../../../common/utils/debounce"
 import { EntityColumn } from "./zzbyDatatable"
+import { addToast } from "@heroui/react"
 
 export interface UseGenericDataTableProps<T extends object> {
     colDefs: EntityColumn<T>[]
@@ -74,7 +75,11 @@ export function useGenericDataTable<T extends JustEntity>({
                 filter: filterArray,
             }
 
-            return await queryFn(filterReq)
+            let response = await queryFn(filterReq)
+            if (response.status === 200) {
+                return response
+            }
+            return response
         },
     })
 

@@ -33,11 +33,12 @@ export const LoginUseCase = (deps: LoginDeps) => (props: LoginProps) => {
         const token = crypto.randomUUID()
         const refreshToken = crypto.randomUUID()
         const lastActive = new Date()
+        const expiresAt = new Date().setDate(new Date().getDate() + 7)
         const newSessionEntity: SessionEntity = {
             id: token,
             user_id: user.id,
             refresh_token: refreshToken,
-            expires_at: new Date(lastActive.getTime() + 60 * 60 * 1000),
+            expires_at: new Date(expiresAt),
             created_at: lastActive,
             is_revoked: false,
             last_active: lastActive,
