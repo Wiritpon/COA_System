@@ -1,7 +1,8 @@
 import { and, or, asc, between, count, desc, eq, gt, gte, ilike, inArray, like, lt, lte, ne, notInArray, SQL, SQL as SQLDrizzle, isNull } from "drizzle-orm";
 import { LibSQLDatabase } from "drizzle-orm/libsql";
-import { SQLiteTable } from "drizzle-orm/sqlite-core";
-import { BaseEntity, TimestampEntity } from "../domains/baseEntity";
+import { SQLiteTable, alias } from "drizzle-orm/sqlite-core";
+import { getTableColumns } from "drizzle-orm";
+import { BaseEntity, TimestampEntity, AuditEntity } from "../domains/baseEntity";
 import { AnySqliteTransaction, AnyTransaction } from "../persistents/types";
 import { TPaginateQuery, TPaginateResult } from "../types";
 import { IRepository, ITransactionalRepository } from "./repository.interface";
@@ -13,14 +14,22 @@ export const rowToEntity = <AnyEntity extends BaseEntity>(row: any): AnyEntity =
         createdAt: new Date(row.createdAt),
         updatedAt: new Date(row.updatedAt),
         deletedAt: row.deletedAt ? new Date(row.deletedAt) : null,
+        createdBy: row.createdBy,
+        updatedBy: row.updatedBy,
+        creatorName: row.creatorName,
+        updaterName: row.updaterName,
     };
 }
 
-export const rowToTimestampEntity = <AnyEntity extends TimestampEntity>(row: any): AnyEntity => {
+export const rowToTimestampEntity = <AnyEntity extends TimestampEntity & AuditEntity>(row: any): AnyEntity => {
     return {
         ...row,
         createdAt: new Date(row.createdAt),
         updatedAt: new Date(row.updatedAt),
+        createdBy: row.createdBy,
+        updatedBy: row.updatedBy,
+        creatorName: row.creatorName,
+        updaterName: row.updaterName,
     };
 }
 export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB extends SQLiteTable> implements ITransactionalRepository<AE> {
@@ -28,7 +37,8 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
         protected entityName: string,
         protected table: TB,
         protected idColumn: keyof TB,
-        protected deletedAtColumn: keyof TB
+        protected deletedAtColumn: keyof TB,
+        protected auditTable?: SQLiteTable
     ) { }
 
     async transaction<ANY>(callback: (transaction: AnyTransaction) => Promise<ANY>): Promise<ANY> {
@@ -37,24 +47,29 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
         }) as Promise<ANY>;
     }
 
-    async create(entity: Omit<AE, keyof BaseEntity>, transaction?: AnySqliteTransaction): Promise<AE> {
+    async create(props: { entity: Omit<AE, keyof BaseEntity>, transaction?: AnySqliteTransaction, userId?: number }): Promise<AE> {
+        const { entity, transaction, userId } = props;
         const now = new Date().toISOString();
         const payload = {
             ...entity,
             createdAt: now,
             updatedAt: now,
-            deletedAt: null
+            deletedAt: null,
+            createdBy: userId ?? null,
+            updatedBy: userId ?? null
         } as TB["$inferInsert"];
         const client = transaction || this.db;
         const [result] = await client.insert(this.table).values(payload).returning();
         return rowToEntity<AE>(result);
     }
 
-    async update(id: number, entity: Partial<Omit<AE, keyof TimestampEntity | "deletedAt" | "id">>, transaction?: AnySqliteTransaction): Promise<AE> {
+    async update(props: { id: number, entity: Partial<Omit<AE, keyof BaseEntity>>, transaction?: AnySqliteTransaction, userId?: number }): Promise<AE> {
+        const { id, entity, transaction, userId } = props;
         const client = transaction || this.db;
         const payload = {
             ...entity,
-            updatedAt: new Date().toISOString()
+            updatedAt: new Date().toISOString(),
+            updatedBy: userId ?? null
         } as TB["$inferSelect"];
         const [result] = await client.update(this.table).set(payload).where(
             eq(this.table[this.idColumn] as any, id)).returning();
@@ -65,7 +80,8 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
 
         return rowToEntity<AE>(result);
     }
-    async delete(id: number, transaction?: AnySqliteTransaction): Promise<AE> {
+    async delete(props: { id: number, transaction?: AnySqliteTransaction }): Promise<AE> {
+        const { id, transaction } = props;
         const client = transaction || this.db;
         const [result] = await client.update(this.table).set(
             { [this.deletedAtColumn]: new Date().toISOString() } as any
@@ -77,7 +93,8 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
 
         return rowToEntity<AE>(result);
     }
-    async findById(id: number, transaction?: AnySqliteTransaction): Promise<AE | null> {
+    async findById(props: { id: number, transaction?: AnySqliteTransaction }): Promise<AE | null> {
+        const { id, transaction } = props;
         const client = transaction || this.db;
         const [result] = await client.select().from(this.table).where(
             and(
@@ -90,16 +107,18 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
         }
         return rowToEntity<AE>(result);
     }
-    async findAll(transaction?: AnySqliteTransaction): Promise<AE[]> {
+    async findAll(props?: { transaction?: AnySqliteTransaction }): Promise<AE[]> {
+        const transaction = props?.transaction;
         const client = transaction || this.db;
         const result = await client.select().from(this.table).where(
             isNull(this.table[this.deletedAtColumn] as any)
         );
         return result.map(rowToEntity<AE>);
     }
-    async paginate(query: TPaginateQuery<AE>, transaction?: AnySqliteTransaction): Promise<TPaginateResult<AE>> {
+    async paginate(props: { query: TPaginateQuery<AE>, transaction?: AnySqliteTransaction }): Promise<TPaginateResult<AE>> {
+        const { query, transaction } = props;
         const client = transaction || this.db;
-        const { page = 1, limit = 10 } = query;
+        const { page = 1, limit = 10, withAudit = false } = query;
         const offset = (page - 1) * limit;
 
         let conditions: SQLDrizzle[] = []
@@ -167,8 +186,23 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
             })
         }
 
-        let baseQuery = this.db.select().from(this.table).$dynamic();
-        let countQuery = this.db.select({ count: count() }).from(this.table).$dynamic();
+        let baseQuery: any;
+        let countQuery = client.select({ count: count() }).from(this.table).$dynamic();
+
+        if (withAudit && this.auditTable) {
+            const creator = alias(this.auditTable, "creator");
+            const updater = alias(this.auditTable, "updater");
+            baseQuery = client.select({
+                ...getTableColumns(this.table as any),
+                creatorName: (creator as any).username,
+                updaterName: (updater as any).username,
+            }).from(this.table)
+                .leftJoin(creator, eq((this.table as any).createdBy, (creator as any).id))
+                .leftJoin(updater, eq((this.table as any).updatedBy, (updater as any).id))
+                .$dynamic();
+        } else {
+            baseQuery = client.select().from(this.table).$dynamic();
+        }
 
         if (query.filter) {
             baseQuery = baseQuery.where(and(...conditions));
@@ -186,6 +220,8 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
             countQuery
         ]);
 
+        console.log('data', data);
+
         return {
             data: data.map(rowToEntity<AE>),
             page,
@@ -197,10 +233,10 @@ export class GenericSqliteTransactionalRepository<AE extends BaseEntity, TB exte
 }
 
 
-export async function sqlitePaginateFunction<AE extends BaseEntity, TB extends SQLiteTable>(db: LibSQLDatabase<any>, table: TB, query: TPaginateQuery<AE>): Promise<TPaginateResult<AE>> {
+export async function sqlitePaginateFunction<AE extends BaseEntity, TB extends SQLiteTable>(db: LibSQLDatabase<any>, table: TB, query: TPaginateQuery<AE>, auditTable?: SQLiteTable): Promise<TPaginateResult<AE>> {
 
     const client = db;
-    const { page = 1, limit = 10 } = query;
+    const { page = 1, limit = 10, withAudit = false } = query;
     const offset = (page - 1) * limit;
 
     let conditions: SQLDrizzle[] = []
@@ -263,8 +299,23 @@ export async function sqlitePaginateFunction<AE extends BaseEntity, TB extends S
         })
     }
 
-    let baseQuery = client.select().from(table).$dynamic();
+    let baseQuery: any;
     let countQuery = client.select({ count: count() }).from(table).$dynamic();
+
+    if (withAudit && auditTable) {
+        const creator = alias(auditTable, "creator");
+        const updater = alias(auditTable, "updater");
+        baseQuery = client.select({
+            ...getTableColumns(table as any),
+            creatorName: (creator as any).username,
+            updaterName: (updater as any).username,
+        }).from(table)
+            .leftJoin(creator, eq((table as any).createdBy, (creator as any).id))
+            .leftJoin(updater, eq((table as any).updatedBy, (updater as any).id))
+            .$dynamic();
+    } else {
+        baseQuery = client.select().from(table).$dynamic();
+    }
 
     if (query.filter) {
         baseQuery = baseQuery.where(and(...conditions));
@@ -291,9 +342,9 @@ export async function sqlitePaginateFunction<AE extends BaseEntity, TB extends S
     };
 }
 
-export async function simpleEntityPaginateFunction<AE, TB extends SQLiteTable>(db: LibSQLDatabase<any>, table: TB, query: TPaginateQuery<AE>): Promise<TPaginateResult<AE>> {
+export async function simpleEntityPaginateFunction<AE, TB extends SQLiteTable>(db: LibSQLDatabase<any>, table: TB, query: TPaginateQuery<AE>, auditTable?: SQLiteTable): Promise<TPaginateResult<AE>> {
 
-    const { page = 1, limit = 10 } = query;
+    const { page = 1, limit = 10, withAudit = false } = query;
     const offset = (page - 1) * limit;
 
     let conditions: SQL[] = []
@@ -356,8 +407,23 @@ export async function simpleEntityPaginateFunction<AE, TB extends SQLiteTable>(d
         })
     }
 
-    let baseQuery = db.select().from(table).$dynamic();
+    let baseQuery: any;
     let countQuery = db.select({ count: count() }).from(table).$dynamic();
+
+    if (withAudit && auditTable) {
+        const creator = alias(auditTable, "creator");
+        const updater = alias(auditTable, "updater");
+        baseQuery = db.select({
+            ...getTableColumns(table as any),
+            creatorName: (creator as any).username,
+            updaterName: (updater as any).username,
+        }).from(table)
+            .leftJoin(creator, eq((table as any).createdBy, (creator as any).id))
+            .leftJoin(updater, eq((table as any).updatedBy, (updater as any).id))
+            .$dynamic();
+    } else {
+        baseQuery = db.select().from(table).$dynamic();
+    }
 
     if (query.filter) {
         baseQuery = baseQuery.where(and(...conditions));
@@ -376,43 +442,10 @@ export async function simpleEntityPaginateFunction<AE, TB extends SQLiteTable>(d
     ]);
 
     return {
-        data: data.map((row) => row as unknown as AE),
+        data: data.map((row: any) => row as unknown as AE),
         page,
         limit,
         total: totalCount,
         totalPages: Math.ceil(totalCount / limit)
     };
-}
-
-//AE = Any Entity
-//TB = Table
-export class GenericSqliteRepository<AE extends BaseEntity, TB extends SQLiteTable> extends GenericSqliteTransactionalRepository<AE, TB> implements IRepository<AE> {
-    constructor(db: LibSQLDatabase<any>,
-        entityName: string,
-        table: TB,
-        idColumn: keyof TB,
-        deletedAtColumn: keyof TB
-    ) {
-        super(db, entityName, table, idColumn, deletedAtColumn);
-    }
-
-    async create(entity: Omit<AE, keyof TimestampEntity | "deletedAt" | "id">): Promise<AE> {
-        return super.create(entity);
-    }
-
-    async update(id: number, entity: Partial<Omit<AE, keyof TimestampEntity | "deletedAt" | "id">>): Promise<AE> {
-        return super.update(id, entity);
-    }
-    async delete(id: number): Promise<AE> {
-        return super.delete(id);
-    }
-    async findById(id: number): Promise<AE | null> {
-        return super.findById(id);
-    }
-    async findAll(): Promise<AE[]> {
-        return super.findAll();
-    }
-    async paginate(query: TPaginateQuery<AE>): Promise<TPaginateResult<AE>> {
-        return super.paginate(query);
-    }
 }

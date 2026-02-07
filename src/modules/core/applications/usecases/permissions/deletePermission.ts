@@ -11,7 +11,7 @@ interface DeletePermissionProps {
 }
 export const DeletePermission = ({ permissionRepository }: DeletePermissionDeps) => async ({ name }: DeletePermissionProps) => {
     return await permissionRepository.transaction(async (transaction) => {
-        const permission = await permissionRepository.findById(name, transaction)
+        const permission = await permissionRepository.findById({ name, transaction })
         if (!permission) {
             throw new BusinessValidationError([
                 {
@@ -22,7 +22,7 @@ export const DeletePermission = ({ permissionRepository }: DeletePermissionDeps)
             ] as z.core.$ZodSuperRefineIssue[])
         }
 
-        const deletedPermission = await permissionRepository.delete(name, transaction)
+        const deletedPermission = await permissionRepository.delete({ name, transaction })
         return PermissionEntityToResponseDto(deletedPermission)
     })
 }

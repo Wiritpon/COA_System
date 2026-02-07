@@ -9,6 +9,7 @@ import { Button, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, Tooltip 
 import { useSidebar } from "../../providers/SidebarProvider";
 import { useNavigate } from "react-router";
 import { moduleMenus } from "../../config/moduleMenus";
+import { useAppModuleStore } from "../../stores/useAppModuleStore";
 
 const sidebarVariants: Variants = {
     open: {
@@ -55,9 +56,9 @@ const itemVariants: Variants = {
 
 export default function Sidebar() {
     const { isOpen, toggle } = useSidebar();
-    const [selectedModule, setSelectedModule] = useState(moduleMenus[0].key);
+    const { currentModuleKey, setModuleKey } = useAppModuleStore();
     const navigate = useNavigate();
-    const currentItems = moduleMenus.find(m => m.key === selectedModule)?.children || moduleMenus[0].children;
+    const currentItems = moduleMenus.find(m => m.key === currentModuleKey)?.children || moduleMenus[0].children;
 
     return (
         <motion.aside
@@ -74,7 +75,7 @@ export default function Sidebar() {
                             <div className="text-blue-600 flex-shrink-0">
                                 {
                                     (() => {
-                                        const Icon = moduleMenus.find(m => m.key === selectedModule)?.icon;
+                                        const Icon = moduleMenus.find(m => m.key === currentModuleKey)?.icon;
                                         return Icon ? <Icon size={20} /> : null;
                                     })()
                                 }
@@ -88,7 +89,7 @@ export default function Sidebar() {
                                         className="flex items-center flex-1 ml-3 overflow-hidden"
                                     >
                                         <span className="font-bold text-lg whitespace-nowrap flex-1 text-left">
-                                            {moduleMenus.find(m => m.key === selectedModule)?.name}
+                                            {moduleMenus.find(m => m.key === currentModuleKey)?.name}
                                         </span>
                                         <div className="text-gray-400">
                                             <FiChevronDown size={16} />
@@ -100,8 +101,8 @@ export default function Sidebar() {
                     </DropdownTrigger>
                     <DropdownMenu
                         aria-label="Module Actions"
-                        onAction={(key) => setSelectedModule(key as string)}
-                        selectedKeys={new Set([selectedModule])}
+                        onAction={(key) => setModuleKey(key as string)}
+                        selectedKeys={new Set([currentModuleKey])}
                         selectionMode="single"
                         items={moduleMenus}
                     >
@@ -117,7 +118,7 @@ export default function Sidebar() {
             <div className="flex flex-col flex-1 py-3 px-2">
                 <nav className="w-full">
                     <ul className="flex flex-col gap-1 p-0 list-none">
-                        {currentItems.map((item) => (
+                        {currentItems && currentItems.map((item) => (
                             <Tooltip
                                 key={item.key}
                                 content={item.name}
@@ -125,7 +126,7 @@ export default function Sidebar() {
                                 isDisabled={isOpen}
                                 closeDelay={0}
                             >
-                                <li onClick={() => navigate(item.route)}
+                                <li onClick={() => navigate(item.route || '')}
                                     className={`
                                         flex items-center cursor-pointer rounded-lg mx-2 transition-colors duration-200 hover:bg-gray-100 text-gray-700
                                         ${isOpen ? "px-3 py-2 justify-start" : "p-2 justify-center"}

@@ -11,7 +11,7 @@ interface DeleteRoleProps {
 }
 export const DeleteRole = ({ roleRepository }: DeleteRoleDeps) => async ({ id }: DeleteRoleProps) => {
     return await roleRepository.transaction(async (transaction) => {
-        const role = await roleRepository.findById(id, transaction)
+        const role = await roleRepository.findById({ id, transaction })
         if (!role) {
             throw new BusinessValidationError([
                 {
@@ -32,7 +32,7 @@ export const DeleteRole = ({ roleRepository }: DeleteRoleDeps) => async ({ id }:
             ] as z.core.$ZodSuperRefineIssue[])
         }
 
-        const deletedRole = await roleRepository.delete(id, transaction)
+        const deletedRole = await roleRepository.delete({ id, transaction })
         return RoleResponseDto.parse(deletedRole)
     })
 }

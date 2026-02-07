@@ -31,9 +31,11 @@ describe("UserSqliteRepository", () => {
 
     it("should create a user", async () => {
         const user = await repository.create({
-            username: "testuser",
-            email: "test@example.com",
-            password: "password123"
+            entity: {
+                username: "testuser",
+                email: "test@example.com",
+                password: "password123"
+            }
         });
 
         expect(user.id).toBeDefined();
@@ -45,12 +47,14 @@ describe("UserSqliteRepository", () => {
 
     it("should find a user by id", async () => {
         const created = await repository.create({
-            username: "testuser",
-            email: "test@example.com",
-            password: "password123"
+            entity: {
+                username: "testuser",
+                email: "test@example.com",
+                password: "password123"
+            }
         });
 
-        const found = await repository.findById(created.id);
+        const found = await repository.findById({ id: created.id });
         expect(found).toEqual(created);
     });
 
@@ -80,7 +84,7 @@ describe("UserSqliteRepository", () => {
         // The prompt asked to "implement this file", implying I should match the logic/coverage of memory test.
 
         try {
-            await repository.findById(999);
+            await repository.findById({ id: 999 });
         } catch (e) {
             expect(e).toBeDefined();
         }
@@ -88,12 +92,14 @@ describe("UserSqliteRepository", () => {
 
     it("should update a user", async () => {
         const created = await repository.create({
-            username: "testuser",
-            email: "test@example.com",
-            password: "password123"
+            entity: {
+                username: "testuser",
+                email: "test@example.com",
+                password: "password123"
+            }
         });
 
-        const updated = await repository.update(created.id, { username: "updateduser" });
+        const updated = await repository.update({ id: created.id, entity: { username: "updateduser" } });
         expect(updated.username).toBe("updateduser");
         expect(updated.email).toBe("test@example.com");
         // Dates in SQLite are strings, need to check format or existence
@@ -102,19 +108,21 @@ describe("UserSqliteRepository", () => {
 
     it("should delete a user (soft delete)", async () => {
         const created = await repository.create({
-            username: "testuser",
-            email: "test@example.com",
-            password: "password123"
+            entity: {
+                username: "testuser",
+                email: "test@example.com",
+                password: "password123"
+            }
         });
 
-        const deleted = await repository.delete(created.id);
+        const deleted = await repository.delete({ id: created.id });
         expect(deleted.deletedAt).toBeDefined();
         expect(deleted.deletedAt).not.toBeNull();
     });
 
     it("should find all users", async () => {
-        await repository.create({ username: "user1", email: "1@e.com", password: "p1" });
-        await repository.create({ username: "user2", email: "2@e.com", password: "p2" });
+        await repository.create({ entity: { username: "user1", email: "1@e.com", password: "p1" } });
+        await repository.create({ entity: { username: "user2", email: "2@e.com", password: "p2" } });
 
         const all = await repository.findAll();
         expect(all.length).toBe(2);
@@ -122,13 +130,16 @@ describe("UserSqliteRepository", () => {
 
     it("should paginate users", async () => {
         for (let i = 1; i <= 15; i++) {
-            await repository.create({ username: `user${i}`, email: `${i}@e.com`, password: "p" });
+            await repository.create({ entity: { username: `user${i}`, email: `${i}@e.com`, password: "p" } });
         }
 
         const result = await repository.paginate({
-            page: 1, limit: 10,
-            filter: [],
-            sort: []
+            query: {
+                page: 1, limit: 10,
+                filter: [],
+                sort: [],
+                withAudit: false,
+            }
         });
         expect(result.data.length).toBe(10);
         expect(result.total).toBe(15);
@@ -136,22 +147,28 @@ describe("UserSqliteRepository", () => {
         expect(result.page).toBe(1);
 
         const page2 = await repository.paginate({
-            page: 2, limit: 10,
-            filter: [],
-            sort: []
+            query: {
+                page: 2, limit: 10,
+                filter: [],
+                sort: [],
+                withAudit: false,
+            }
         });
         expect(page2.data.length).toBe(5);
     });
 
     it("should filter users in pagination", async () => {
-        await repository.create({ username: "alice", email: "alice@e.com", password: "p" });
-        await repository.create({ username: "bob", email: "bob@e.com", password: "p" });
+        await repository.create({ entity: { username: "alice", email: "alice@e.com", password: "p" } });
+        await repository.create({ entity: { username: "bob", email: "bob@e.com", password: "p" } });
 
         const result = await repository.paginate({
-            page: 1,
-            limit: 10,
-            filter: [{ key: "username", operator: "=", value: "alice" }],
-            sort: []
+            query: {
+                page: 1,
+                limit: 10,
+                filter: [{ key: "username", operator: "=", value: "alice" }],
+                sort: [],
+                withAudit: false,
+            }
         });
 
         expect(result.data.length).toBe(1);

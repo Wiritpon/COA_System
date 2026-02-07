@@ -30,8 +30,8 @@ interface checkProps {
 export const CheckUseCase = (deps: checkDeps) => async (props: checkProps) => {
     const { userRepository, sessionRepository } = deps
     const { user_id, username, email, access_token, refresh_token, expires_at } = checkDto.parse(props)
-    const user = await userRepository.findByEmail(email)
-    const session = await sessionRepository.findById(access_token)
+    const user = await userRepository.findByEmail({ email })
+    const session = await sessionRepository.findById({ id: access_token })
 
     if (!user || !session) {
         throw status(401, "Invalid Login Credentials")
@@ -42,7 +42,7 @@ export const CheckUseCase = (deps: checkDeps) => async (props: checkProps) => {
     }
 
     //update last active
-    let updatedSession = await sessionRepository.updateLastActive(access_token)
+    let updatedSession = await sessionRepository.updateLastActive({ id: access_token })
 
     return loginResponseDto.parse({
         user: user, session: {

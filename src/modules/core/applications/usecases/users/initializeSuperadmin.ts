@@ -15,20 +15,22 @@ export const InitializeSuperadmin = ({ userRepository, roleRepository, roleUserR
         password: await hashPassword(process.env.SUPERADMIN_PASSWORD! || 'superadmin'),
         email: process.env.SUPERADMIN_EMAIL! || "superadmin@superadmin.com",
     }
-    const existingSuperadmin = await userRepository.findByUsername(superadmin.username)
-    const superadminRole = await roleRepository.findByName("superadmin")
+    const existingSuperadmin = await userRepository.findByUsername({ username: superadmin.username })
+    const superadminRole = await roleRepository.findByName({ name: "superadmin" })
 
     if (existingSuperadmin) {
         console.log("✅ Superadmin already exists")
 
-        let hasUpserAdmin = await roleUserRepository.findById(existingSuperadmin.id, superadminRole!.id)
+        let hasUpserAdmin = await roleUserRepository.findById({ user_id: existingSuperadmin.id, role_id: superadminRole!.id })
         if (hasUpserAdmin) {
             console.log("✅ Superadmin already has role")
             return
         }
         await roleUserRepository.create({
-            user_id: existingSuperadmin.id,
-            role_id: superadminRole!.id
+            entity: {
+                user_id: existingSuperadmin.id,
+                role_id: superadminRole!.id
+            }
         })
         console.log("✅ Assign Superadmin Role to Superadmin")
         return
@@ -36,10 +38,12 @@ export const InitializeSuperadmin = ({ userRepository, roleRepository, roleUserR
     if (!superadminRole) {
         throw new Error("❌ Superadmin role not found")
     }
-    const createdUser = await userRepository.create(superadmin)
+    const createdUser = await userRepository.create({ entity: superadmin })
     const createdSuperadmin = await roleUserRepository.create({
-        user_id: createdUser.id,
-        role_id: superadminRole.id
+        entity: {
+            user_id: createdUser.id,
+            role_id: superadminRole.id
+        }
     })
 
     console.log("✅ Superadmin Newly created")

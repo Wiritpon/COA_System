@@ -98,7 +98,8 @@ export default function PermissionEdit() {
             apiSubmit: (value: any) => fetcher("/api/permissions/:name", {
                 method: "PUT",
                 body: value as any,
-                params: { name: name! }
+                params: { name: name! },
+                headers: {}
             }),
             entityName: entityName,
             queryKey: queryKey,
@@ -120,6 +121,7 @@ export default function PermissionEdit() {
             apiSubmit: (value: any) => fetcher("/api/permissions", {
                 method: "POST",
                 body: value as any,
+                headers: {}
             }),
             entityName: entityName,
             queryKey: queryKey,

@@ -1,6 +1,9 @@
 import { FiUsers, FiLock, FiBox, FiMenu, FiShield, FiKey, FiSettings, FiBarChart2 } from "react-icons/fi";
+import { ModuleMenu } from "../../../common/menu";
 
-export default function SystemMenu() {
+
+
+export default function SystemMenu(): ModuleMenu {
     return {
         "key": "system",
         "name": "System",

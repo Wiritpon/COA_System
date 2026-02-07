@@ -29,11 +29,13 @@ export type TPaginateQuery<T> = {
     limit: number;
     filter: TFilterQuery<T>;
     sort: TSortQuery<T>;
+    withAudit: boolean;
 }
 
 export type TPaginateQueryForm<T> = {
     page: number;
     limit: number;
+    withAudit: boolean;
     filter: {
         [key: string]: {
             key: keyof T;
@@ -57,5 +59,6 @@ export const PaginateQueryDto = z.object({
     sort: z.array(z.object({
         key: z.string(),
         order: z.enum(['asc', 'desc'])
-    })).optional().default([])
+    })).optional().default([]),
+    withAudit: z.boolean().default(false)
 });

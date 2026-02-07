@@ -121,7 +121,8 @@ export default function UserEdit() {
             apiSubmit: (value: any) => fetcher("/api/users/:id", {
                 method: "PUT",
                 body: value as any,
-                params: { id: id! }
+                params: { id: id! },
+                headers: {}
             }),
             entityName: entityName,
             queryKey: queryKey,
@@ -145,6 +146,7 @@ export default function UserEdit() {
             apiSubmit: (value: any) => fetcher("/api/users", {
                 method: "POST",
                 body: value as any,
+                headers: {}
             }),
             entityName: entityName,
             queryKey: queryKey,
@@ -187,7 +189,9 @@ export default function UserEdit() {
                                             backRoute: backRoute,
                                             deleteFn: () => fetcher("/api/users/:id", {
                                                 method: "DELETE",
-                                                params: { id: id! }
+                                                params: { id: id! },
+                                                headers: {},
+                                                body: {}
                                             })
                                         }) : null}
 

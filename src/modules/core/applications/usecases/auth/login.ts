@@ -22,7 +22,7 @@ export const LoginUseCase = (deps: LoginDeps) => (props: LoginProps) => {
     return userRepository.transaction(async (trx) => {
         const { email, password } = loginDto.parse(props)
         const isEmail = email.includes("@")
-        const user = isEmail ? await userRepository.findByEmail(email, trx) : await userRepository.findByUsername(email, trx)
+        const user = isEmail ? await userRepository.findByEmail({ email, transaction: trx }) : await userRepository.findByUsername({ username: email, transaction: trx })
         if (!user) {
             throw status(401, { message: "Invalid Login Credentials" })
         }
@@ -42,7 +42,7 @@ export const LoginUseCase = (deps: LoginDeps) => (props: LoginProps) => {
             is_revoked: false,
             last_active: lastActive,
         }
-        const session = await sessionRepository.create(newSessionEntity, trx)
+        const session = await sessionRepository.create({ session: newSessionEntity, transaction: trx })
         return loginResponseDto.parse({
             user: user, session: {
                 access_token: session.id,

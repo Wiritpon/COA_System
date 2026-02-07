@@ -28,9 +28,19 @@ export default function PermissionIndex() {
             cell: (info) => <span className="text-gray-500">{new Date(info.getValue() as string).toLocaleDateString()}</span>,
         },
         {
+            key: "creatorName",
+            header: "Created By",
+            cell: (info) => <span className="text-gray-500 font-mono text-tiny">{info.getValue() || "System"}</span>,
+        },
+        {
             key: "updatedAt",
             header: "Updated At",
             cell: (info) => <span className="text-gray-500">{new Date(info.getValue() as string).toLocaleDateString()}</span>,
+        },
+        {
+            key: "updatedBy",
+            header: "Updated By",
+            cell: (info) => <span className="text-gray-500 font-mono text-tiny">{info.getValue() || "System"}</span>,
         },
     ]
 
@@ -44,6 +54,7 @@ export default function PermissionIndex() {
                 value: ''
             },
         },
+        withAudit: true,
         sort: [{ key: 'name', order: 'asc' as TSortOrder }]
     }
 

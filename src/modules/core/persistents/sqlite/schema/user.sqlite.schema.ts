@@ -11,8 +11,10 @@ export const usersTable = sqliteTable("users", {
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
     deletedAt: text("deleted_at"),
+    createdBy: int("created_by"),
+    updatedBy: int("updated_by"),
 }, (table) => [
     uniqueIndex("users_username_idx").on(table.username).where(isNull(table.deletedAt)),
     uniqueIndex("users_email_idx").on(table.email).where(isNull(table.deletedAt)),
-]) satisfies Record<keyof UserEntity, any>;
+]) satisfies Record<keyof Omit<UserEntity, 'creatorName' | 'updaterName'>, any>;
 

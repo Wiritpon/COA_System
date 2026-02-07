@@ -24,29 +24,31 @@ interface UpdateUserProps {
     id: UserEntity["id"],
     userUpdateDto: UserUpdateDto
     transaction?: AnyTransaction
+    userId?: number
 }
 
 interface UpdateUserWithRolesProps {
     id: UserEntity["id"],
     userUpdateDtoWithRoles: UserUpdateDtoWithRoles
     transaction?: AnyTransaction
+    userId?: number
 }
 
 
-export const UpdateUserWithRoles = ({ userRepository, roleRepository, roleUserRepository }: UpdateUserDepsWithRoles) => async ({ id, userUpdateDtoWithRoles }: UpdateUserWithRolesProps) => {
+export const UpdateUserWithRoles = ({ userRepository, roleRepository, roleUserRepository }: UpdateUserDepsWithRoles) => async ({ id, userUpdateDtoWithRoles, userId }: UpdateUserWithRolesProps) => {
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
     return await userRepository.transaction(async (transaction) => {
         //check user not found here
-        const checkuser = await userRepository.findById(id, transaction)
+        const checkuser = await userRepository.findById({ id, transaction })
         if (!checkuser) {
             throw new Error("User not found")
         }
 
         const [existingUser, existingEmail, superAdminRole] = await Promise.all([
-            userRepository.findByUsername(userUpdateDtoWithRoles.username, transaction),
-            userRepository.findByEmail(userUpdateDtoWithRoles.email, transaction),
-            roleRepository.findByName("superadmin", transaction)
+            userRepository.findByUsername({ username: userUpdateDtoWithRoles.username, transaction }),
+            userRepository.findByEmail({ email: userUpdateDtoWithRoles.email, transaction }),
+            roleRepository.findByName({ name: "superadmin", transaction })
 
         ]);
 
@@ -70,7 +72,7 @@ export const UpdateUserWithRoles = ({ userRepository, roleRepository, roleUserRe
         } else {
             userUpdateDtoWithRoles.password = await hashPassword(userUpdateDtoWithRoles.password)
         }
-        const user = await userRepository.update(id, userUpdateDtoWithRoles, transaction)
+        const user = await userRepository.update({ id, entity: userUpdateDtoWithRoles, transaction, userId })
 
 
         const userSelectedRoles = userUpdateDtoWithRoles.roles ?? []
@@ -81,29 +83,29 @@ export const UpdateUserWithRoles = ({ userRepository, roleRepository, roleUserRe
             }
         }
 
-        const roleUsers = await roleUserRepository.syncRoles(
-            user.id,
+        const roleUsers = await roleUserRepository.syncRoles({
+            user_id: user.id,
             userSelectedRoles,
             transaction
-        )
+        })
 
         return UserResponseDto.parse(user)
     })
 }
 
-export const UpdateUser = ({ userRepository }: UpdateUserDeps) => async ({ id, userUpdateDto }: UpdateUserProps) => {
+export const UpdateUser = ({ userRepository }: UpdateUserDeps) => async ({ id, userUpdateDto, userId }: UpdateUserProps) => {
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
     return await userRepository.transaction(async (transaction) => {
         //check user not found here
-        const checkuser = await userRepository.findById(id, transaction)
+        const checkuser = await userRepository.findById({ id, transaction })
         if (!checkuser) {
             throw new Error("User not found")
         }
 
         const [existingUser, existingEmail] = await Promise.all([
-            userRepository.findByUsername(userUpdateDto.username, transaction),
-            userRepository.findByEmail(userUpdateDto.email, transaction),
+            userRepository.findByUsername({ username: userUpdateDto.username, transaction }),
+            userRepository.findByEmail({ email: userUpdateDto.email, transaction }),
 
         ]);
 
@@ -124,7 +126,7 @@ export const UpdateUser = ({ userRepository }: UpdateUserDeps) => async ({ id, u
         } else {
             userUpdateDto.password = await hashPassword(userUpdateDto.password)
         }
-        const user = await userRepository.update(id, userUpdateDto, transaction)
+        const user = await userRepository.update({ id, entity: userUpdateDto, transaction, userId })
 
         return UserResponseDto.parse(user)
     })

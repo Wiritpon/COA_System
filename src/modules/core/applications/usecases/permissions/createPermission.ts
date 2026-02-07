@@ -9,15 +9,16 @@ interface CreatePermissionDeps {
 
 interface CreatePermissionProps {
     dto: PermissionCreateDto
+    userId?: number
 }
 
-export const CreatePermission = ({ permissionRepository }: CreatePermissionDeps) => async ({ dto }: CreatePermissionProps) => {
+export const CreatePermission = ({ permissionRepository }: CreatePermissionDeps) => async ({ dto, userId }: CreatePermissionProps) => {
 
     const validate = dto
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
     return await permissionRepository.transaction(async (transaction) => {
-        const existingPermission = await permissionRepository.findById(validate.name, transaction)
+        const existingPermission = await permissionRepository.findById({ name: validate.name, transaction })
 
         if (existingPermission) {
             issues.push({ path: ["name"], message: "Permission name already exists", code: "custom" });
@@ -27,7 +28,7 @@ export const CreatePermission = ({ permissionRepository }: CreatePermissionDeps)
             throw new BusinessValidationError(issues);
         }
 
-        const permission = await permissionRepository.create(validate, transaction)
+        const permission = await permissionRepository.create({ entity: validate, transaction, userId })
         return PermissionEntityToResponseDto(permission)
     })
 }

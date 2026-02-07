@@ -12,6 +12,7 @@ export default function SystemIndex() {
                 limit: 1,
                 filter: [],
                 sort: [],
+                withAudit: false,
             });
             if (res.error) throw res.error;
             return res.data?.total || 0;
@@ -26,6 +27,7 @@ export default function SystemIndex() {
                 limit: 1,
                 filter: [],
                 sort: [],
+                withAudit: false,
             });
             if (res.error) throw res.error;
             return res.data?.total || 0;
@@ -40,6 +42,7 @@ export default function SystemIndex() {
                 limit: 1,
                 filter: [],
                 sort: [],
+                withAudit: false,
             });
             if (res.error) throw res.error;
             return res.data?.total || 0;

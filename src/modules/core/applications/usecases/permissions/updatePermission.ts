@@ -10,15 +10,16 @@ interface UpdatePermissionDeps {
 interface UpdatePermissionProps {
     name: string
     dto: PermissionUpdateDto
+    userId?: number
 }
 
-export const UpdatePermission = ({ permissionRepository }: UpdatePermissionDeps) => async ({ name, dto }: UpdatePermissionProps) => {
+export const UpdatePermission = ({ permissionRepository }: UpdatePermissionDeps) => async ({ name, dto, userId }: UpdatePermissionProps) => {
 
     const validate = await PermissionUpdateDto.parseAsync(dto)
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
     return await permissionRepository.transaction(async (transaction) => {
-        const existingPermission = await permissionRepository.findById(name, transaction)
+        const existingPermission = await permissionRepository.findById({ name, transaction })
 
         if (!existingPermission) {
             throw new Error("Permission not found")
@@ -28,7 +29,7 @@ export const UpdatePermission = ({ permissionRepository }: UpdatePermissionDeps)
             throw new BusinessValidationError(issues);
         }
 
-        const permission = await permissionRepository.update(name, validate, transaction)
+        const permission = await permissionRepository.update({ name, entity: validate, transaction, userId })
         return PermissionEntityToResponseDto(permission)
     })
 }

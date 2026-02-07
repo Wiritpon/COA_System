@@ -3,6 +3,5 @@ import { ITransactionalRepository } from "../../../../common/repositories/reposi
 import { RoleEntity } from "../entities/role.entity";
 
 export interface IRoleRepository extends ITransactionalRepository<RoleEntity> {
-    findByName(name: string, transaction?: AnyTransaction): Promise<RoleEntity | null>;
-
+    findByName(props: { name: string, transaction?: AnyTransaction }): Promise<RoleEntity | null>;
 }

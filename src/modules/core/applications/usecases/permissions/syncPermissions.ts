@@ -14,9 +14,9 @@ export const SyncPermissions = ({ permissionRepository }: syncPermissionsDeps) =
         //just insert if exists ignore
         const createdPermissions = [] as PermissionEntity[]
         for (const permission of permissions) {
-            const existingPermission = await permissionRepository.findById(permission, transaction)
+            const existingPermission = await permissionRepository.findById({ name: permission, transaction })
             if (!existingPermission) {
-                const permissionEntity = await permissionRepository.create({ name: permission }, transaction)
+                const permissionEntity = await permissionRepository.create({ entity: { name: permission }, transaction })
                 createdPermissions.push(permissionEntity)
             }
         }

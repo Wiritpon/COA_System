@@ -33,8 +33,10 @@ describe("PermissionSqliteRepository", () => {
 
     it("should create a permission", async () => {
         const permission = await repository.create({
-            name: "create:user",
-            description: "Can create user"
+            entity: {
+                name: "create:user",
+                description: "Can create user"
+            }
         });
 
         expect(permission.name).toBe("create:user");
@@ -45,25 +47,29 @@ describe("PermissionSqliteRepository", () => {
 
     it("should find a permission by name", async () => {
         const created = await repository.create({
-            name: "read:user",
-            description: "Can read user"
+            entity: {
+                name: "read:user",
+                description: "Can read user"
+            }
         });
 
-        const found = await repository.findById(created.name);
+        const found = await repository.findById({ name: created.name });
         expect(found).toEqual(created);
     });
 
     it("should return null if permission not found by name", async () => {
-        expect(await repository.findById("unknown")).toBeNull();
+        expect(await repository.findById({ name: "unknown" })).toBeNull();
     });
 
     it("should update a permission", async () => {
         const created = await repository.create({
-            name: "update:user",
-            description: "Can update user"
+            entity: {
+                name: "update:user",
+                description: "Can update user"
+            }
         });
 
-        const updated = await repository.update(created.name, { description: "Can update user (edited)" });
+        const updated = await repository.update({ name: created.name, entity: { description: "Can update user (edited)" } });
         expect(updated.description).toBe("Can update user (edited)");
         expect(updated.name).toBe("update:user");
         expect(updated.updatedAt.getTime()).toBeGreaterThanOrEqual(created.updatedAt.getTime());
@@ -84,16 +90,18 @@ describe("PermissionSqliteRepository", () => {
         // If row is empty, row[0] is undefined. rowToTimestampEntity throws or returns something? 
         // Actually, rowToTimestampEntity takes `row: any`. `row.createdAt` would throw if row is undefined. 
         // So it will throw. We should probably fix the repo to throw a nice error, but for now test expected behavior (throw).
-        expect(repository.update("unknown", { description: "new desc" })).rejects.toThrow();
+        expect(repository.update({ name: "unknown", entity: { description: "new desc" } })).rejects.toThrow();
     });
 
     it("should delete a permission", async () => {
         const created = await repository.create({
-            name: "delete:user",
-            description: "Can delete user"
+            entity: {
+                name: "delete:user",
+                description: "Can delete user"
+            }
         });
 
-        const deleted = await repository.delete(created.name);
+        const deleted = await repository.delete({ name: created.name });
         // Permission delete is a HARD delete or SOFT delete?
         // The repository calls `db.delete(...)`. It's a HARD delete based on code: `this.db.delete(permissionTable)`
         // Wait, `PermissionSqliteRepository` `delete` implementation:
@@ -103,16 +111,16 @@ describe("PermissionSqliteRepository", () => {
         expect(deleted.name).toBe("delete:user");
 
         // Verify it's gone
-        expect(await repository.findById(created.name)).toBeNull();
+        expect(await repository.findById({ name: created.name })).toBeNull();
     });
 
     it("should throw error if permission not found by name for delete", async () => {
-        expect(repository.delete("unknown")).rejects.toThrow("Permission not found");
+        expect(repository.delete({ name: "unknown" })).rejects.toThrow("Permission not found");
     });
 
     it("should find all permissions", async () => {
-        await repository.create({ name: "p1", description: "d1" });
-        await repository.create({ name: "p2", description: "d2" });
+        await repository.create({ entity: { name: "p1", description: "d1" } });
+        await repository.create({ entity: { name: "p2", description: "d2" } });
 
         const all = await repository.findAll();
         expect(all.length).toBe(2);
@@ -120,13 +128,16 @@ describe("PermissionSqliteRepository", () => {
 
     it("should paginate permissions", async () => {
         for (let i = 1; i <= 15; i++) {
-            await repository.create({ name: `perm${i}`, description: `desc${i}` });
+            await repository.create({ entity: { name: `perm${i}`, description: `desc${i}` } });
         }
 
         const result = await repository.paginate({
-            page: 1, limit: 10,
-            filter: [],
-            sort: []
+            query: {
+                page: 1, limit: 10,
+                filter: [],
+                sort: [],
+                withAudit: false,
+            }
         });
         expect(result.data.length).toBe(10);
         expect(result.total).toBe(15);
@@ -134,22 +145,28 @@ describe("PermissionSqliteRepository", () => {
         expect(result.page).toBe(1);
 
         const page2 = await repository.paginate({
-            page: 2, limit: 10,
-            filter: [],
-            sort: []
+            query: {
+                page: 2, limit: 10,
+                filter: [],
+                sort: [],
+                withAudit: false,
+            }
         });
         expect(page2.data.length).toBe(5);
     });
 
     it("should filter permissions in pagination", async () => {
-        await repository.create({ name: "admin", description: "admin" });
-        await repository.create({ name: "user", description: "user" });
+        await repository.create({ entity: { name: "admin", description: "admin" } });
+        await repository.create({ entity: { name: "user", description: "user" } });
 
         const result = await repository.paginate({
-            page: 1,
-            limit: 10,
-            filter: [{ key: "name", operator: "=", value: "admin" }],
-            sort: []
+            query: {
+                page: 1,
+                limit: 10,
+                filter: [{ key: "name", operator: "=", value: "admin" }],
+                sort: [],
+                withAudit: false,
+            }
         });
 
         expect(result.data.length).toBe(1);

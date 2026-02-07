@@ -8,13 +8,14 @@ interface PaginateUserDeps {
 interface PaginateUserProps extends TPaginateQuery<UserEntity> {
 }
 
-export const PaginateUser = ({ userRepository }: PaginateUserDeps) => async ({ page, limit, filter, sort }: PaginateUserProps) => {
+export const PaginateUser = ({ userRepository }: PaginateUserDeps) => async ({ page, limit, filter, sort, withAudit }: PaginateUserProps) => {
 
     page = page || 1
     limit = limit || 20
     filter = filter || []
     sort = sort || []
+    withAudit = withAudit || false
 
-    const result = await userRepository.paginate({ page, limit, filter, sort })
+    const result = await userRepository.paginate({ query: { page, limit, filter, sort, withAudit } })
     return result
 }

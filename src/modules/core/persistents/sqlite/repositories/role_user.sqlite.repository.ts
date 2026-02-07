@@ -17,7 +17,8 @@ export class RoleUserSqliteRepository implements IRoleUserRepository {
 
 
     constructor(private readonly db: LibSQLDatabase<any>) { }
-    async syncRoles(user_id: number, userSelectedRoles: number[], transaction?: AnySqliteTransaction): Promise<RoleUserEntity[]> {
+    async syncRoles(props: { user_id: number, userSelectedRoles: number[], transaction?: AnySqliteTransaction }): Promise<RoleUserEntity[]> {
+        const { user_id, userSelectedRoles, transaction } = props;
         const client = transaction ?? this.db;
         //delete rolesusers by id
         await client.delete(this.table).where(eq(this.userId, user_id));
@@ -37,7 +38,8 @@ export class RoleUserSqliteRepository implements IRoleUserRepository {
     }
 
 
-    async findRolesByUserId(user_id: RoleUserEntity["user_id"], transaction?: AnySqliteTransaction): Promise<RoleEntity[]> {
+    async findRolesByUserId(props: { id: number, transaction?: AnySqliteTransaction }): Promise<RoleEntity[]> {
+        const { id: user_id, transaction } = props;
         const client = transaction ?? this.db;
         const result = await client.select().from(this.table)
             .innerJoin(rolesTable, eq(this.roleId, rolesTable.id))
@@ -50,14 +52,16 @@ export class RoleUserSqliteRepository implements IRoleUserRepository {
         })) as RoleEntity[];
     }
 
-    async create(entity: RoleUserEntity, transaction?: AnySqliteTransaction): Promise<RoleUserEntity> {
+    async create(props: { entity: RoleUserEntity, transaction?: AnySqliteTransaction }): Promise<RoleUserEntity> {
+        const { entity, transaction } = props;
         const client = transaction ?? this.db;
         const result = await client.insert(this.table).values(entity).returning();
         return {
             ...result[0],
         } as RoleUserEntity
     }
-    async delete(user_id: RoleUserEntity["user_id"], role_id: RoleUserEntity["role_id"], transaction?: AnySqliteTransaction): Promise<RoleUserEntity> {
+    async delete(props: { user_id: RoleUserEntity["user_id"], role_id: RoleUserEntity["role_id"], transaction?: AnySqliteTransaction }): Promise<RoleUserEntity> {
+        const { user_id, role_id, transaction } = props;
         const client = transaction ?? this.db;
         const [result] = await client.delete(this.table).where(and(eq(this.userId, user_id), eq(this.roleId, role_id))).returning();
 
@@ -69,7 +73,8 @@ export class RoleUserSqliteRepository implements IRoleUserRepository {
             ...result,
         } as RoleUserEntity
     }
-    async findById(user_id: RoleUserEntity["user_id"], role_id: RoleUserEntity["role_id"], transaction?: AnySqliteTransaction): Promise<RoleUserEntity | null> {
+    async findById(props: { user_id: RoleUserEntity["user_id"], role_id: RoleUserEntity["role_id"], transaction?: AnySqliteTransaction }): Promise<RoleUserEntity | null> {
+        const { user_id, role_id, transaction } = props;
         const client = transaction ?? this.db;
         const result = await client.select().from(this.table).where(and(eq(this.userId, user_id), eq(this.roleId, role_id)));
         if (!result[0]) {
@@ -79,32 +84,37 @@ export class RoleUserSqliteRepository implements IRoleUserRepository {
             ...result[0],
         } as RoleUserEntity
     }
-    async findAll(transaction?: AnySqliteTransaction): Promise<RoleUserEntity[]> {
+    async findAll(props?: { transaction?: AnySqliteTransaction }): Promise<RoleUserEntity[]> {
+        const transaction = props?.transaction;
         const client = transaction ?? this.db;
         const result = await client.select().from(this.table);
         return result.map(row => ({
             ...row,
         })) as RoleUserEntity[];
     }
-    async findByUserId(user_id: RoleUserEntity["user_id"], transaction?: AnySqliteTransaction): Promise<RoleUserEntity[]> {
+    async findByUserId(props: { user_id: RoleUserEntity["user_id"], transaction?: AnySqliteTransaction }): Promise<RoleUserEntity[]> {
+        const { user_id, transaction } = props;
         const client = transaction ?? this.db;
         const result = await client.select().from(this.table).where(eq(this.userId, user_id));
         return result.map(row => ({
             ...row,
         })) as RoleUserEntity[];
     }
-    async findByRoleId(role_id: RoleUserEntity["role_id"], transaction?: AnySqliteTransaction): Promise<RoleUserEntity[]> {
+    async findByRoleId(props: { role_id: RoleUserEntity["role_id"], transaction?: AnySqliteTransaction }): Promise<RoleUserEntity[]> {
+        const { role_id, transaction } = props;
         const client = transaction ?? this.db;
         const result = await client.select().from(this.table).where(eq(this.roleId, role_id));
         return result.map(row => ({
             ...row,
         })) as RoleUserEntity[];
     }
-    async deleteByUserId(user_id: RoleUserEntity["user_id"], transaction?: AnySqliteTransaction): Promise<void> {
+    async deleteByUserId(props: { user_id: RoleUserEntity["user_id"], transaction?: AnySqliteTransaction }): Promise<void> {
+        const { user_id, transaction } = props;
         const client = transaction ?? this.db;
         await client.delete(this.table).where(eq(this.userId, user_id));
     }
-    async deleteByRoleId(role_id: RoleUserEntity["role_id"], transaction?: AnySqliteTransaction): Promise<void> {
+    async deleteByRoleId(props: { role_id: RoleUserEntity["role_id"], transaction?: AnySqliteTransaction }): Promise<void> {
+        const { role_id, transaction } = props;
         const client = transaction ?? this.db;
         await client.delete(this.table).where(eq(this.roleId, role_id));
     }

@@ -20,10 +20,10 @@ const api = new Elysia({ prefix: "/api" })
             }
         }
     })
-    .use(RoleHttp())
-    .use(UserHttp())
-    .use(AuthHttp())
-    .use(PermissionHttp())
+    .use(RoleHttp)
+    .use(UserHttp)
+    .use(AuthHttp)
+    .use(PermissionHttp)
     .get("", () => "hello world")
 
 export default api

@@ -10,7 +10,7 @@ interface GetRoleProps {
     id: number
 }
 export const GetRole = ({ roleRepository }: GetRoleDeps) => async ({ id }: GetRoleProps) => {
-    const role = await roleRepository.findById(id)
+    const role = await roleRepository.findById({ id })
     if (!role) {
         throw new Error("Role not found")
     }
@@ -29,12 +29,10 @@ interface GetRoleWithPermissionsProps {
 
 
 export const GetRoleWithPermissions = ({ roleRepository, permissionRoleRepository }: GetRoleWithPermissionsDeps) => async ({ id }: GetRoleWithPermissionsProps) => {
-    return roleRepository.transaction(async (tx) => {
-        const role = await roleRepository.findById(id)
-        if (!role) {
-            throw new Error("Role not found")
-        }
-        const permissions = await permissionRoleRepository.findPermissionsByRoleId(id, tx)
-        return RoleWithPermissionsEntityToResponseDto(role, permissions)
-    })
+    const role = await roleRepository.findById({ id })
+    if (!role) {
+        throw new Error("Role not found")
+    }
+    const permissions = await permissionRoleRepository.findPermissionsByRoleId({ role_id: id })
+    return RoleWithPermissionsEntityToResponseDto(role, permissions)
 }

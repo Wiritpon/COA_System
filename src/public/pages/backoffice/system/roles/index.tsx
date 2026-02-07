@@ -33,9 +33,19 @@ export default function RoleIndex() {
             cell: (info) => <span className="text-gray-500">{(info.getValue() as Date).toLocaleDateString()}</span>,
         },
         {
+            key: "creatorName",
+            header: "Created By",
+            cell: (info) => <span className="text-gray-500 font-mono text-tiny">{info.getValue() || "System"}</span>,
+        },
+        {
             key: "updatedAt",
             header: "Updated At",
             cell: (info) => <span className="text-gray-500">{(info.getValue() as Date).toLocaleDateString()}</span>,
+        },
+        {
+            key: "updaterName",
+            header: "Updated By",
+            cell: (info) => <span className="text-gray-500 font-mono text-tiny">{info.getValue() || "System"}</span>,
         },
     ]
 
@@ -49,6 +59,7 @@ export default function RoleIndex() {
                 value: ''
             },
         },
+        withAudit: true,
         sort: [{ key: 'id', order: 'asc' as TSortOrder }]
     }
 

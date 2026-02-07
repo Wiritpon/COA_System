@@ -8,7 +8,7 @@ interface GetPermissionProps {
     name: string
 }
 export const GetPermission = ({ permissionRepository }: GetPermissionDeps) => async ({ name }: GetPermissionProps) => {
-    const permission = await permissionRepository.findById(name)
+    const permission = await permissionRepository.findById({ name })
     if (!permission) {
         throw new Error("Permission not found")
     }

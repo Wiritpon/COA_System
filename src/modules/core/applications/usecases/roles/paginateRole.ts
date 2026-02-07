@@ -9,13 +9,14 @@ interface PaginateRoleDeps {
 interface PaginateRoleProps extends TPaginateQuery<RoleEntity> {
 }
 
-export const PaginateRole = ({ roleRepository }: PaginateRoleDeps) => async ({ page, limit, filter, sort }: PaginateRoleProps) => {
+export const PaginateRole = ({ roleRepository }: PaginateRoleDeps) => async ({ page, limit, filter, sort, withAudit }: PaginateRoleProps) => {
 
     page = page || 1
     limit = limit || 20
     filter = filter || []
     sort = sort || []
+    withAudit = withAudit || false
 
-    const result = await roleRepository.paginate({ page, limit, filter, sort })
+    const result = await roleRepository.paginate({ query: { page, limit, filter, sort, withAudit } })
     return result
 }

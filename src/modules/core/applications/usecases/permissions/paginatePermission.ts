@@ -10,14 +10,15 @@ interface PaginatePermissionDeps {
 interface PaginatePermissionProps extends TPaginateQuery<PermissionEntity> {
 }
 
-export const PaginatePermission = ({ permissionRepository }: PaginatePermissionDeps) => async ({ page, limit, filter, sort }: PaginatePermissionProps) => {
+export const PaginatePermission = ({ permissionRepository }: PaginatePermissionDeps) => async ({ page, limit, filter, sort, withAudit }: PaginatePermissionProps) => {
 
     page = page || 1
     limit = limit || 20
     filter = filter || []
     sort = sort || []
+    withAudit = withAudit || false
 
-    const result = await permissionRepository.paginate({ page, limit, filter, sort })
+    const result = await permissionRepository.paginate({ query: { page, limit, filter, sort, withAudit } })
     const pginateResult: TPaginateResult<PermissionResponseDto> = {
         ...result,
         data: result.data.map(permission => PermissionEntityToResponseDto(permission))

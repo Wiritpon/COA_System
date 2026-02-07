@@ -5,6 +5,7 @@ import { IUserRepository } from "../../../domains/repositories/user.repository";
 import { UserCreateDto, UserCreateDtoWithRoles, UserResponseDto as UserResponseDto } from "../../dtos/user.dto";
 import { BusinessValidationError } from "../../../../../common/errors";
 import { IRoleUserRepository } from "../../../domains/repositories/role_user.repository";
+import { hashPassword } from "../../../../../common/utils/password";
 
 
 
@@ -16,9 +17,10 @@ interface CreateUserDeps {
 interface CreateUserProps {
     userCreateDto: UserCreateDto
     transaction?: AnyTransaction
+    userId?: number
 }
 
-export const CreateUser = ({ userRepository }: CreateUserDeps) => async ({ userCreateDto }: CreateUserProps) => {
+export const CreateUser = ({ userRepository }: CreateUserDeps) => async ({ userCreateDto, userId }: CreateUserProps) => {
 
     const validate = await UserCreateDto.parseAsync(userCreateDto)
     const issues = [] as z.core.$ZodSuperRefineIssue[]
@@ -26,8 +28,8 @@ export const CreateUser = ({ userRepository }: CreateUserDeps) => async ({ userC
     return await userRepository.transaction(async (transaction) => {
         // Manual DB checks
         const [existingUser, existingEmail] = await Promise.all([
-            userRepository.findByUsername(validate.username, transaction),
-            userRepository.findByEmail(validate.email, transaction)
+            userRepository.findByUsername({ username: validate.username, transaction }),
+            userRepository.findByEmail({ email: validate.email, transaction })
         ]);
 
         if (existingUser) {
@@ -44,7 +46,7 @@ export const CreateUser = ({ userRepository }: CreateUserDeps) => async ({ userC
 
 
         const { password_confirmation, ...userCreateEntity } = validate
-        const user = await userRepository.create(userCreateEntity, transaction)
+        const user = await userRepository.create({ entity: userCreateEntity, transaction, userId })
         console.log("user", user)
         return UserResponseDto.parse(user)
     })
@@ -57,8 +59,9 @@ interface CreateUserWithSyncRolesDeps {
 }
 interface CreateUserWithSyncRolesProps {
     dto: UserCreateDtoWithRoles
+    userId?: number
 }
-export const CreateUserWithSyncRoles = ({ userRepository, roleUserRepository }: CreateUserWithSyncRolesDeps) => async ({ dto }: CreateUserWithSyncRolesProps) => {
+export const CreateUserWithSyncRoles = ({ userRepository, roleUserRepository }: CreateUserWithSyncRolesDeps) => async ({ dto, userId }: CreateUserWithSyncRolesProps) => {
 
     const validate = await UserCreateDtoWithRoles.parseAsync(dto)
     const issues = [] as z.core.$ZodSuperRefineIssue[]
@@ -66,8 +69,8 @@ export const CreateUserWithSyncRoles = ({ userRepository, roleUserRepository }: 
     return await userRepository.transaction(async (transaction) => {
         // Manual DB checks
         const [existingUser, existingEmail] = await Promise.all([
-            userRepository.findByUsername(validate.username, transaction),
-            userRepository.findByEmail(validate.email, transaction)
+            userRepository.findByUsername({ username: validate.username, transaction }),
+            userRepository.findByEmail({ email: validate.email, transaction })
         ]);
 
         if (existingUser) {
@@ -84,9 +87,12 @@ export const CreateUserWithSyncRoles = ({ userRepository, roleUserRepository }: 
 
 
         const { password_confirmation, ...userCreateEntity } = validate
-        const user = await userRepository.create(userCreateEntity, transaction)
+        if (userCreateEntity.password) {
+            userCreateEntity.password = await hashPassword(userCreateEntity.password)
+        }
+        const user = await userRepository.create({ entity: userCreateEntity, transaction, userId })
 
-        await roleUserRepository.syncRoles(user.id, dto.roles, transaction)
+        await roleUserRepository.syncRoles({ user_id: user.id, userSelectedRoles: dto.roles, transaction })
 
         return UserResponseDto.parse(user)
     })

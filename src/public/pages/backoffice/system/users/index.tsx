@@ -41,15 +41,26 @@ export default function UserIndex() {
             cell: (info) => <span className="text-gray-500">{(info.getValue() as Date).toLocaleDateString()}</span>,
         },
         {
+            key: "creatorName",
+            header: "Created By",
+            cell: (info) => <span className="text-gray-500 font-mono text-tiny">{info.getValue() || "System"}</span>,
+        },
+        {
             key: "updatedAt",
             header: "Updated At",
             cell: (info) => <span className="text-gray-500">{(info.getValue() as Date).toLocaleDateString()}</span>,
+        },
+        {
+            key: "updaterName",
+            header: "Updated By",
+            cell: (info) => <span className="text-gray-500 font-mono text-tiny">{info.getValue() || "-"}</span>,
         },
     ]
 
     const userDefaultFilter: TPaginateQueryForm<UserEntity> = {
         page: 1,
         limit: 20,
+        withAudit: true,
         filter: {
             keyword: {
                 key: 'username|email' as keyof UserEntity,

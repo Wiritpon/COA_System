@@ -161,7 +161,8 @@ export default function RoleEdit() {
             apiSubmit: (value: any) => fetcher("/api/roles/:id", {
                 method: "PUT",
                 body: value as any,
-                params: { id: id! }
+                params: { id: id! },
+                headers: {}
             }),
             entityName: entityName,
             queryKey: queryKey,
@@ -183,6 +184,7 @@ export default function RoleEdit() {
             apiSubmit: (value: any) => fetcher("/api/roles", {
                 method: "POST",
                 body: value as any,
+                headers: {}
             }),
             entityName: entityName,
             queryKey: queryKey,
@@ -226,7 +228,9 @@ export default function RoleEdit() {
                                                 backRoute: backRoute,
                                                 deleteFn: () => fetcher("/api/roles/:id", {
                                                     method: "DELETE",
-                                                    params: { id: id! }
+                                                    params: { id: id! },
+                                                    headers: {},
+                                                    body: {}
                                                 })
                                             })
                                         ) : null}

@@ -6,15 +6,15 @@ import { AnySqliteTransaction, AnyTransaction } from "../../../../common/persist
 
 //no soft delete
 export interface IRoleUserRepository {
-    syncRoles(user_id: number, userSelectedRoles: number[], transaction?: AnyTransaction): Promise<RoleUserEntity[]>;
-    findRolesByUserId(id: number, transaction?: AnyTransaction): Promise<RoleEntity[]>;
+    syncRoles(props: { user_id: number, userSelectedRoles: number[], transaction?: AnyTransaction }): Promise<RoleUserEntity[]>;
+    findRolesByUserId(props: { id: number, transaction?: AnyTransaction }): Promise<RoleEntity[]>;
 
-    create(entity: RoleUserEntity, transaction?: AnyTransaction): Promise<RoleUserEntity>;
-    delete(user_id: RoleUserEntity['user_id'], role_id: RoleUserEntity['role_id'], transaction?: AnySqliteTransaction): Promise<RoleUserEntity>;
-    findById(user_id: RoleUserEntity['user_id'], role_id: RoleUserEntity['role_id'], transaction?: AnySqliteTransaction): Promise<RoleUserEntity | null>;
-    findAll(transaction?: AnyTransaction): Promise<RoleUserEntity[]>;
-    findByUserId(user_id: RoleUserEntity['user_id'], transaction?: AnyTransaction): Promise<RoleUserEntity[]>;
-    findByRoleId(role_id: RoleUserEntity['role_id'], transaction?: AnyTransaction): Promise<RoleUserEntity[]>;
-    deleteByUserId(user_id: RoleUserEntity['user_id'], transaction?: AnyTransaction): Promise<void>;
-    deleteByRoleId(role_id: RoleUserEntity['role_id'], transaction?: AnyTransaction): Promise<void>;
+    create(props: { entity: RoleUserEntity, transaction?: AnyTransaction }): Promise<RoleUserEntity>;
+    delete(props: { user_id: RoleUserEntity['user_id'], role_id: RoleUserEntity['role_id'], transaction?: AnySqliteTransaction }): Promise<RoleUserEntity>;
+    findById(props: { user_id: RoleUserEntity['user_id'], role_id: RoleUserEntity['role_id'], transaction?: AnySqliteTransaction }): Promise<RoleUserEntity | null>;
+    findAll(props?: { transaction?: AnyTransaction }): Promise<RoleUserEntity[]>;
+    findByUserId(props: { user_id: RoleUserEntity['user_id'], transaction?: AnyTransaction }): Promise<RoleUserEntity[]>;
+    findByRoleId(props: { role_id: RoleUserEntity['role_id'], transaction?: AnyTransaction }): Promise<RoleUserEntity[]>;
+    deleteByUserId(props: { user_id: RoleUserEntity['user_id'], transaction?: AnyTransaction }): Promise<void>;
+    deleteByRoleId(props: { role_id: RoleUserEntity['role_id'], transaction?: AnyTransaction }): Promise<void>;
 }

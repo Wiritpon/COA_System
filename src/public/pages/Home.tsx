@@ -1,17 +1,21 @@
 import { useEffect } from "react"
 import { client } from "../../client"
 import { useNavigate } from "react-router"
+import { useAppModuleStore } from "../stores/useAppModuleStore"
+import { moduleMenus } from "../config/moduleMenus"
 
 export default function Home() {
 
     const navigate = useNavigate()
+    const { currentModuleKey } = useAppModuleStore()
 
     useEffect(() => {
         const res = client.api.me.post()
         res.then(r => {
-            console.log(r)
             if (r.status === 200) {
-                navigate('/backoffice')
+                const module = moduleMenus.find(m => m.key === currentModuleKey) || moduleMenus[0]
+                const route = module.children?.[0]?.route || '/backoffice'
+                navigate(route)
             } else {
                 navigate('/login')
             }

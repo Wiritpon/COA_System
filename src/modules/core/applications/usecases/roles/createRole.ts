@@ -12,14 +12,15 @@ interface CreateRoleDeps {
 
 interface CreateRoleProps {
     dto: RoleCreateDto
+    userId?: number
 }
 
-export const CreateRole = ({ roleRepository }: CreateRoleDeps) => async ({ dto }: CreateRoleProps) => {
+export const CreateRole = ({ roleRepository }: CreateRoleDeps) => async ({ dto, userId }: CreateRoleProps) => {
 
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
     return await roleRepository.transaction(async (transaction) => {
-        const existingRole = await roleRepository.findByName(dto.name, transaction)
+        const existingRole = await roleRepository.findByName({ name: dto.name, transaction })
 
         if (existingRole) {
             issues.push({ path: ["name"], message: "Role name already exists", code: "custom" });
@@ -29,7 +30,7 @@ export const CreateRole = ({ roleRepository }: CreateRoleDeps) => async ({ dto }
             throw new BusinessValidationError(issues);
         }
 
-        const role = await roleRepository.create(dto, transaction)
+        const role = await roleRepository.create({ entity: dto, transaction, userId })
         return RoleResponseDto.parse(role)
     })
 }
@@ -42,14 +43,15 @@ interface CreateRoleWithPermissionsDeps {
 
 interface CreateRoleWithPermissionsProps {
     dto: RoleWithPermissionsCreateDto
+    userId?: number
 }
 
-export const CreateRoleWithPermissions = ({ roleRepository, permissionRoleRepository }: CreateRoleWithPermissionsDeps) => async ({ dto }: CreateRoleWithPermissionsProps) => {
+export const CreateRoleWithPermissions = ({ roleRepository, permissionRoleRepository }: CreateRoleWithPermissionsDeps) => async ({ dto, userId }: CreateRoleWithPermissionsProps) => {
 
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
     return await roleRepository.transaction(async (transaction) => {
-        const existingRole = await roleRepository.findByName(dto.name, transaction)
+        const existingRole = await roleRepository.findByName({ name: dto.name, transaction })
 
         if (existingRole) {
             issues.push({ path: ["name"], message: "Role name already exists", code: "custom" });
@@ -58,10 +60,10 @@ export const CreateRoleWithPermissions = ({ roleRepository, permissionRoleReposi
         if (issues.length > 0) {
             throw new BusinessValidationError(issues);
         }
-        const role = await roleRepository.create(dto, transaction)
+        const role = await roleRepository.create({ entity: dto, transaction, userId })
         let permission = [] as PermissionEntity[]
         if (dto.permissions.length > 0) {
-            permission = await permissionRoleRepository.syncPermissions(role.id, dto.permissions, transaction)
+            permission = await permissionRoleRepository.syncPermissions({ id: role.id, permissions: dto.permissions, transaction })
         }
 
         return RoleWithPermissionsEntityToResponseDto(

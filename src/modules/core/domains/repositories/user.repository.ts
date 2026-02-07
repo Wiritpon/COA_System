@@ -2,7 +2,6 @@ import { ITransactionalRepository } from "../../../../common/repositories/reposi
 import { UserEntity } from "../entities/user.entity";
 
 export interface IUserRepository extends ITransactionalRepository<UserEntity> {
-
-    findByUsername(username: string, transaction?: any): Promise<UserEntity | null>;
-    findByEmail(email: string, transaction?: any): Promise<UserEntity | null>;
+    findByUsername(props: { username: string, transaction?: any }): Promise<UserEntity | null>;
+    findByEmail(props: { email: string, transaction?: any }): Promise<UserEntity | null>;
 }

@@ -7,6 +7,8 @@ export const RoleResponseDto = z.object({
     description: z.string(),
     createdAt: z.date(),
     updatedAt: z.date(),
+    createdBy: z.number().nullable(),
+    updatedBy: z.number().nullable(),
 })
 
 export type RoleResponseDto = z.infer<typeof RoleResponseDto>

@@ -3,6 +3,7 @@ import { BaseEntity } from "../domains/baseEntity";
 import { TPaginateQuery, TPaginateResult } from "../types";
 import { IRepository, ITransactionalRepository } from "./repository.interface";
 import { SQLiteTransaction } from "drizzle-orm/sqlite-core";
+import { AnyTransaction } from "../persistents/types";
 
 export class GenericTransactionalMemoryRepository<AE extends BaseEntity> implements ITransactionalRepository<AE> {
     protected data: AE[] = [];
@@ -11,22 +12,26 @@ export class GenericTransactionalMemoryRepository<AE extends BaseEntity> impleme
     constructor(protected readonly entityName: string) {
 
     }
-    transaction<T>(callback: (transaction: SQLiteTransaction<any, any, any, any>) => Promise<T>): Promise<T> {
+    transaction<T>(callback: (transaction: AnyTransaction) => Promise<T>): Promise<T> {
         throw new Error("Method not implemented.");
     }
 
-    async create(entity: Omit<AE, keyof BaseEntity>, _transaction?: any): Promise<AE> {
+    async create(props: { entity: Omit<AE, keyof BaseEntity>, transaction?: AnyTransaction, userId?: number }): Promise<AE> {
+        const { entity, userId } = props;
         const row: AE = {
             ...entity,
             id: this.nextId++,
             createdAt: new Date(),
             updatedAt: new Date(),
-            deletedAt: null
+            deletedAt: null,
+            createdBy: userId ?? null,
+            updatedBy: userId ?? null
         } as AE
         this.data.push(row);
         return row;
     }
-    async update(id: number, entity: Partial<Omit<AE, keyof BaseEntity>>, _transaction?: any): Promise<AE> {
+    async update(props: { id: AE['id'], entity: Partial<Omit<AE, keyof BaseEntity>>, transaction?: AnyTransaction, userId?: number }): Promise<AE> {
+        const { id, entity, userId } = props;
         const user = this.data.find(user => user.id === id);
         if (!user) {
             throw new Error(`${this.entityName} not found`);
@@ -34,10 +39,12 @@ export class GenericTransactionalMemoryRepository<AE extends BaseEntity> impleme
         let updatedUser: AE = { ...user };
         updatedUser = { ...updatedUser, ...entity };
         updatedUser.updatedAt = new Date();
+        updatedUser.updatedBy = userId ?? user.updatedBy;
         this.data = this.data.map(user => user.id === id ? updatedUser : user);
         return updatedUser;
     }
-    async delete(id: number, _transaction?: any): Promise<AE> {
+    async delete(props: { id: AE['id'], transaction?: AnyTransaction }): Promise<AE> {
+        const { id } = props;
         const user = this.data.find(user => user.id === id);
         if (!user) {
             throw new Error(`${this.entityName} not found`);
@@ -46,17 +53,19 @@ export class GenericTransactionalMemoryRepository<AE extends BaseEntity> impleme
         this.data = this.data.map(user => user.id === id ? user : user);
         return user;
     }
-    async findById(id: number, _transaction?: any): Promise<AE | null> {
+    async findById(props: { id: AE['id'], transaction?: AnyTransaction }): Promise<AE | null> {
+        const { id } = props;
         const user = this.data.find(user => user.id === id);
         if (!user) {
             return null;
         }
         return user;
     }
-    async findAll(_transaction?: any): Promise<AE[]> {
+    async findAll(props?: { transaction?: AnyTransaction }): Promise<AE[]> {
         return this.data;
     }
-    async paginate(query: TPaginateQuery<AE>, _transaction?: any): Promise<TPaginateResult<AE>> {
+    async paginate(props: { query: TPaginateQuery<AE>, transaction?: AnyTransaction }): Promise<TPaginateResult<AE>> {
+        const { query } = props;
         return paginateFunction(this.data, query);
     }
 }
@@ -67,23 +76,23 @@ export class GenericMemoryRepository<AE extends BaseEntity> extends GenericTrans
         super(entityName);
     }
 
-    async create(entity: Omit<AE, keyof BaseEntity>): Promise<AE> {
-        return super.create(entity);
+    async create(props: { entity: Omit<AE, keyof BaseEntity>, userId?: number }): Promise<AE> {
+        return super.create(props);
     }
-    async update(id: number, entity: Partial<Omit<AE, keyof BaseEntity>>): Promise<AE> {
-        return super.update(id, entity);
+    async update(props: { id: AE['id'], entity: Partial<Omit<AE, keyof BaseEntity>>, userId?: number }): Promise<AE> {
+        return super.update(props);
     }
-    async delete(id: number): Promise<AE> {
-        return super.delete(id);
+    async delete(props: { id: AE['id'] }): Promise<AE> {
+        return super.delete(props);
     }
-    async findById(id: number): Promise<AE | null> {
-        return super.findById(id);
+    async findById(props: { id: AE['id'] }): Promise<AE | null> {
+        return super.findById(props);
     }
     async findAll(): Promise<AE[]> {
         return super.findAll();
     }
-    async paginate(query: TPaginateQuery<AE>): Promise<TPaginateResult<AE>> {
-        return super.paginate(query);
+    async paginate(props: { query: TPaginateQuery<AE> }): Promise<TPaginateResult<AE>> {
+        return super.paginate(props);
     }
 }
 

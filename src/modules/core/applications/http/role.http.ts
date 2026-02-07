@@ -12,6 +12,8 @@ import { GetRole, GetRoleWithPermissions } from "../usecases/roles/getRole";
 import { RoleCreateDto, RoleUpdateDto } from "../dtos/role.dto";
 import { RoleWithPermissionsCreateDto, RoleWithPermissionsUpdateDto } from "../dtos/role.aggs.dto";
 
+import { AuthMiddleware } from "./middlewares/auth.middleware";
+
 export const RoleUseCase = new Elysia()
     .use(IoC)
     .decorate("initializeRoles", InitializeRoles({ roleRepository: IoC.decorator.roleRepository }))
@@ -22,44 +24,51 @@ export const RoleUseCase = new Elysia()
     .decorate("deleteRole", DeleteRole({ roleRepository: IoC.decorator.roleRepository }))
     .decorate("getRole", GetRoleWithPermissions({ roleRepository: IoC.decorator.roleRepository, permissionRoleRepository: IoC.decorator.permissionRoleRepository }))
 
-export const RoleHttp = () => {
+RoleUseCase.decorator.initializeRoles()
 
-    RoleUseCase.decorator.initializeRoles()
+export const RoleHttp = new Elysia({
+    detail: {
+        tags: ['api.roles']
+    }
+})
+    .use(RoleUseCase)
+    .use(AuthMiddleware)
+    .group("/roles", (app) => app
+        .get("", ({ getRoles }) => getRoles({}), {
+            permission: ["roles:read"]
+        })
+        .post("/filter", async ({ body, paginateRole }) => {
+            const query = PaginateQueryDto.parse(body) as TPaginateQuery<RoleEntity>
+            const result = await paginateRole(query)
+            return result
 
-    return new Elysia({
-        detail: {
-            tags: ['api.roles']
-        }
-    })
-        .use(RoleUseCase)
-        .group("/roles", (app) => app
-            .get("", ({ getRoles }) => getRoles({}))
-            .post("/filter", async ({ body, paginateRole }) => {
-                const query = PaginateQueryDto.parse(body) as TPaginateQuery<RoleEntity>
-                const result = await paginateRole(query)
-                return result
-
-            }, {
-                body: PaginateQueryDto
-            })
-            .get(":id", async ({ params, getRole }) => {
-                const id = Number(params.id)
-                return await getRole({ id })
-            })
-            .post("", async ({ body, createRole }) => {
-                return await createRole({ dto: body })
-            }, {
-                body: RoleWithPermissionsCreateDto
-            })
-            .put(":id", async ({ params, body, updateRole }) => {
-                const id = Number(params.id)
-                return await updateRole({ id, dto: body })
-            }, {
-                body: RoleWithPermissionsUpdateDto
-            })
-            .delete(":id", async ({ params, deleteRole }) => {
-                const id = Number(params.id)
-                return await deleteRole({ id })
-            })
-        )
-}
+        }, {
+            body: PaginateQueryDto,
+            permission: ["roles:read"]
+        })
+        .get(":id", async ({ params, getRole }) => {
+            const id = Number(params.id)
+            return await getRole({ id })
+        }, {
+            permission: ["roles:read"]
+        })
+        .post("", async ({ body, createRole, user }) => {
+            return await createRole({ dto: body, userId: user?.id })
+        }, {
+            body: RoleWithPermissionsCreateDto,
+            permission: ["roles:create"]
+        })
+        .put(":id", async ({ params, body, updateRole, user }) => {
+            const id = Number(params.id)
+            return await updateRole({ id, dto: body, userId: user?.id })
+        }, {
+            body: RoleWithPermissionsUpdateDto,
+            permission: ["roles:update"]
+        })
+        .delete(":id", async ({ params, deleteRole }) => {
+            const id = Number(params.id)
+            return await deleteRole({ id })
+        }, {
+            permission: ["roles:delete"]
+        })
+    )

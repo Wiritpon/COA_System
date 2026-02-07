@@ -6,7 +6,10 @@ export const PermissionResponseDto = z.object({
     description: z.string().nullish(),
     createdAt: z.date(),
     updatedAt: z.date(),
-
+    createdBy: z.number().nullable(),
+    updatedBy: z.number().nullable(),
+    creatorName: z.string().nullish(),
+    updaterName: z.string().nullish(),
 } satisfies Partial<Record<keyof PermissionEntity, unknown>>)
 
 export type PermissionResponseDto = z.infer<typeof PermissionResponseDto>
@@ -30,5 +33,7 @@ export function PermissionEntityToResponseDto(permission: PermissionEntity): Per
         ...permission,
         createdAt: permission.createdAt,
         updatedAt: permission.updatedAt,
+        creatorName: (permission as any).creatorName,
+        updaterName: (permission as any).updaterName,
     })
 }

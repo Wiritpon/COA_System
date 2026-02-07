@@ -70,10 +70,8 @@ export function useGenericDataTable<T extends JustEntity>({
                 .filter((v): v is { key: keyof T, operator: TFilterOperator, value: any } => v !== null)
 
             const filterReq: TPaginateQuery<T> = {
-                page: filterForm.state.values.page,
-                limit: filterForm.state.values.limit,
+                ...filterForm.state.values,
                 filter: filterArray,
-                sort: filterForm.state.values.sort
             }
 
             return await queryFn(filterReq)

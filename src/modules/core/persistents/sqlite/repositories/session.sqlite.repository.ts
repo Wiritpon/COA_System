@@ -8,7 +8,8 @@ import { eq, is } from "drizzle-orm";
 export class SessionSqliteRepository implements ISessionRepository {
     constructor(private dbClient: LibSQLDatabase) { }
 
-    async updateLastActive(id: string, transaction?: AnySqliteTransaction): Promise<SessionEntity> {
+    async updateLastActive(props: { id: string, transaction?: AnySqliteTransaction }): Promise<SessionEntity> {
+        const { id, transaction } = props;
         const client = transaction || this.dbClient
         const [result] = await client.update(sessionTables).set({ last_active: new Date().toISOString() }).where(eq(sessionTables.id, id)).returning()
 
@@ -21,7 +22,8 @@ export class SessionSqliteRepository implements ISessionRepository {
         }
     }
 
-    async findById(id: string, transaction?: AnySqliteTransaction): Promise<SessionEntity | null> {
+    async findById(props: { id: string, transaction?: AnySqliteTransaction }): Promise<SessionEntity | null> {
+        const { id, transaction } = props;
         const client = transaction || this.dbClient
         const [result] = await client.select().from(sessionTables).where(eq(sessionTables.id, id)).limit(1)
         return result ? {
@@ -33,7 +35,8 @@ export class SessionSqliteRepository implements ISessionRepository {
         } : null
     }
 
-    async create(session: SessionEntity, transaction?: AnySqliteTransaction): Promise<SessionEntity> {
+    async create(props: { session: SessionEntity, transaction?: AnySqliteTransaction }): Promise<SessionEntity> {
+        const { session, transaction } = props;
         const client = transaction || this.dbClient
         const insertSession = {
             ...session,
@@ -52,7 +55,8 @@ export class SessionSqliteRepository implements ISessionRepository {
             last_active: result.last_active ? new Date(result.last_active) : new Date(),
         }
     }
-    async delete(id: string, transaction?: AnySqliteTransaction): Promise<SessionEntity> {
+    async delete(props: { id: string, transaction?: AnySqliteTransaction }): Promise<SessionEntity> {
+        const { id, transaction } = props;
         const client = transaction || this.dbClient
         const [result] = await client.delete(sessionTables).where(eq(sessionTables.id, id)).returning()
         return {
@@ -63,7 +67,8 @@ export class SessionSqliteRepository implements ISessionRepository {
             last_active: result.last_active ? new Date(result.last_active) : new Date(),
         }
     }
-    async findByRefreshToken(refreshToken: string, transaction?: AnySqliteTransaction): Promise<SessionEntity | null> {
+    async findByRefreshToken(props: { refreshToken: string, transaction?: AnySqliteTransaction }): Promise<SessionEntity | null> {
+        const { refreshToken, transaction } = props;
         const client = transaction || this.dbClient
         const [result] = await client.select().from(sessionTables).where(eq(sessionTables.refresh_token, refreshToken)).limit(1)
         return result ? {
@@ -74,7 +79,8 @@ export class SessionSqliteRepository implements ISessionRepository {
             last_active: result.last_active ? new Date(result.last_active) : new Date(),
         } : null
     }
-    async findByUserId(userId: number, transaction?: AnySqliteTransaction): Promise<SessionEntity[]> {
+    async findByUserId(props: { userId: number, transaction?: AnySqliteTransaction }): Promise<SessionEntity[]> {
+        const { userId, transaction } = props;
         const client = transaction || this.dbClient
         const result = await client.select().from(sessionTables).where(eq(sessionTables.user_id, userId))
         return result.map((item) => {

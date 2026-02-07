@@ -14,7 +14,7 @@ interface DeleteUserProps {
 
 export const DeleteUser = ({ userRepository }: DeleteUserDeps) => async ({ id }: DeleteUserProps) => {
     return await userRepository.transaction(async (transaction) => {
-        const user = await userRepository.findById(id, transaction)
+        const user = await userRepository.findById({ id, transaction })
         if (!user) {
             throw new BusinessValidationError([
                 {
@@ -36,7 +36,7 @@ export const DeleteUser = ({ userRepository }: DeleteUserDeps) => async ({ id }:
             ] as z.core.$ZodSuperRefineIssue[])
         }
 
-        let deletedUser = await userRepository.delete(id, transaction)
+        let deletedUser = await userRepository.delete({ id, transaction })
         return UserResponseDto.parse(deletedUser)
     })
 }

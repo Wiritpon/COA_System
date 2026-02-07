@@ -1,5 +1,5 @@
 import { LibSQLDatabase } from "drizzle-orm/libsql";
-import { GenericSqliteTransactionalRepository } from "../../../../../common/repositories/generic.sqlite.repository";
+import { GenericSqliteTransactionalRepository, rowToEntity } from "../../../../../common/repositories/generic.sqlite.repository";
 import { UserEntity } from "../../../domains/entities/user.entity";
 import { IUserRepository } from "../../../domains/repositories/user.repository";
 import { usersTable } from "../schema/user.sqlite.schema";
@@ -9,10 +9,11 @@ import { and, eq, isNull } from "drizzle-orm";
 export class UserSqliteRepository extends GenericSqliteTransactionalRepository<UserEntity, typeof usersTable> implements IUserRepository {
 
     constructor(db: LibSQLDatabase<any>) {
-        super(db, "User", usersTable, "id", "deletedAt");
+        super(db, "User", usersTable, "id", "deletedAt", usersTable);
     }
 
-    async findByUsername(username: string, transaction?: any): Promise<UserEntity | null> {
+    async findByUsername(props: { username: string, transaction?: any }): Promise<UserEntity | null> {
+        const { username, transaction } = props;
         const client = transaction || this.db;
         const result = await client.select().from(this.table).where(
             and(
@@ -20,16 +21,17 @@ export class UserSqliteRepository extends GenericSqliteTransactionalRepository<U
                 isNull(this.table.deletedAt)
             )
         ).limit(1);
-        return result[0] || null;
+        return result[0] ? rowToEntity<UserEntity>(result[0]) : null;
     }
 
-    async findByEmail(email: string, transaction?: any): Promise<UserEntity | null> {
+    async findByEmail(props: { email: string, transaction?: any }): Promise<UserEntity | null> {
+        const { email, transaction } = props;
         const client = transaction || this.db;
         const result = await client.select().from(this.table)
             .where(and(
                 eq(this.table.email, email),
                 isNull(this.table.deletedAt)
             )).limit(1);
-        return result[0] || null;
+        return result[0] ? rowToEntity<UserEntity>(result[0]) : null;
     }
 }

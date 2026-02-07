@@ -24,11 +24,11 @@ export const InitializeRoles = ({ roleRepository }: InitializeRoleDeps) => async
     return await roleRepository.transaction(async (transaction) => {
         const promises = [] as Promise<RoleEntity>[]
         for (const role of roles) {
-            const existingRole = await roleRepository.findByName(role.name, transaction)
+            const existingRole = await roleRepository.findByName({ name: role.name, transaction })
             if (existingRole) {
                 continue
             }
-            promises.push(roleRepository.create(role, transaction))
+            promises.push(roleRepository.create({ entity: role, transaction }))
         }
         let createdRoles = await Promise.all(promises)
         console.log("Roles created: ", createdRoles)

@@ -10,7 +10,8 @@ export const rolesTable = sqliteTable("roles", {
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
     deletedAt: text("deleted_at"),
+    createdBy: int("created_by"),
+    updatedBy: int("updated_by"),
 }, (table) => [
     uniqueIndex("roles_name_idx1").on(table.name).where(isNull(table.deletedAt)),
-]) satisfies Record<keyof RoleEntity, any>;
-
+]) satisfies Record<keyof Omit<RoleEntity, 'creatorName' | 'updaterName'>, any>;

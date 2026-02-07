@@ -12,7 +12,7 @@ interface GetUserDeps {
 }
 
 export const GetUser = (deps: GetUserDeps) => async ({ id }: GetUserProps) => {
-    let user = await deps.userRepository.findById(id)
+    let user = await deps.userRepository.findById({ id })
     if (!user) {
         throw status(404, "User not found")
     }
@@ -25,8 +25,8 @@ interface GetUserWithRolesDeps {
 }
 
 export const GetUserWithRoles = (deps: GetUserWithRolesDeps) => async ({ id }: GetUserProps) => {
-    let user = await deps.userRepository.findById(id)
-    let roles = await deps.roleUserRepository.findRolesByUserId(id)
+    let user = await deps.userRepository.findById({ id })
+    let roles = await deps.roleUserRepository.findRolesByUserId({ id })
     return UserWithRolesResponseDto.parse({
         ...user,
         roles: roles
