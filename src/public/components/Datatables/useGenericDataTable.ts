@@ -2,19 +2,19 @@ import { useForm } from "@tanstack/react-form"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createColumnHelper, getCoreRowModel, useReactTable } from "@tanstack/react-table"
 import { useMemo, useCallback } from "react"
-import { BaseEntity } from "../../../common/domains/baseEntity"
+import { BaseEntity, JustEntity } from "../../../common/domains/baseEntity"
 import { TFilterOperator, TPaginateQuery, TPaginateQueryForm, TPaginateResult } from "../../../common/types"
 import { debounce } from "../../../common/utils/debounce"
 import { EntityColumn } from "./zzbyDatatable"
 
-export interface UseGenericDataTableProps<T extends BaseEntity> {
+export interface UseGenericDataTableProps<T extends object> {
     colDefs: EntityColumn<T>[]
     defaultFilter: TPaginateQueryForm<T>
     queryFn: (body: TPaginateQuery<T>) => Promise<{ data: TPaginateResult<T> | null } & any>
     queryKey: string[]
 }
 
-export function useGenericDataTable<T extends BaseEntity>({
+export function useGenericDataTable<T extends JustEntity>({
     colDefs,
     defaultFilter,
     queryFn,

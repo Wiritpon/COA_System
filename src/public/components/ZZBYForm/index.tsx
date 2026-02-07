@@ -146,6 +146,7 @@ export type FormGeneratorProps<T> = {
     queryKey: any,
     queryClient: ReturnType<typeof useQueryClient>;
     redirectEdit?: (id: string) => void;
+    primaryKey?: string;
 }
 
 export type ZZBYFormGeneratorWrapperProps<T> = {
@@ -156,6 +157,7 @@ export type ZZBYFormGeneratorWrapperProps<T> = {
     entityName: string,
     queryKey: any,
     redirectEdit?: (id: string) => void;
+    primaryKey?: string;
 }
 
 
@@ -168,6 +170,7 @@ export const formGenerator = <T,>({
     queryKey,
     queryClient,
     redirectEdit,
+    primaryKey = 'id',
 }: FormGeneratorProps<T>) => {
 
     let form = useForm({
@@ -182,7 +185,7 @@ export const formGenerator = <T,>({
                 })
 
                 if (mode === "CREATE" && redirectEdit) {
-                    redirectEdit(response.data.id)
+                    redirectEdit(response.data[primaryKey])
                 }
                 await queryClient.invalidateQueries(queryKey)
 

@@ -15,4 +15,5 @@ export type PublicIdentityEntity = {
     publicId: string;
 }
 
-export type BaseEntity = TimestampEntity & SoftDeleteEntity & IdentityEntity;
+export type JustEntity = {}
+export type BaseEntity = JustEntity & TimestampEntity & SoftDeleteEntity & IdentityEntity;

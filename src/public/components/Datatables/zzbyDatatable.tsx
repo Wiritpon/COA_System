@@ -12,12 +12,12 @@ import {
 import { flexRender, Table as TanstackTable } from "@tanstack/react-table"
 import { FaSort, FaSortDown, FaSortUp } from "react-icons/fa"
 import { generatePath, useNavigate } from "react-router"
-import { BaseEntity } from "../../../common/domains/baseEntity"
+import { BaseEntity, JustEntity } from "../../../common/domains/baseEntity"
 import { filterForMapping, FilterFormDefs } from "./filterForm"
 import { TPaginateQuery, TPaginateQueryForm, TPaginateResult } from "../../../common/types"
 import { useGenericDataTable } from "./useGenericDataTable"
 
-export interface ZZBYDatatableProps<T extends BaseEntity> {
+export interface ZZBYDatatableProps<T extends object> {
     table: TanstackTable<T>,
     isFetching: boolean,
     handleSort: (columnId: string) => void,
@@ -33,7 +33,7 @@ export type EntityColumn<T> = {
     }
 }
 
-export interface IGenericDataTableProps<T extends BaseEntity> {
+export interface IGenericDataTableProps<T extends object> {
     colDefs: EntityColumn<T>[]
     defaultFilter: TPaginateQueryForm<T>
     queryFn: (body: TPaginateQuery<T>) => Promise<{ data: TPaginateResult<T> | null } & any>,
@@ -42,7 +42,7 @@ export interface IGenericDataTableProps<T extends BaseEntity> {
     viewRoute?: string
 }
 
-export const GenericDataTable = <T extends BaseEntity>({
+export const GenericDataTable = <T extends JustEntity>({
     colDefs,
     defaultFilter,
     queryFn,
@@ -68,7 +68,10 @@ export const GenericDataTable = <T extends BaseEntity>({
             <div className="overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm">
                 {/* Filter Form Section */}
                 <div className="p-3 border-b border-gray-100">
-                    <form className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3'>
+                    <form
+                        className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3'
+                        onSubmit={(e) => e.preventDefault()}
+                    >
                         {filterFormDefs && filterFormDefs.map((def, index) => {
                             const Widget = filterForMapping[def.widget]
                             return (
@@ -123,7 +126,7 @@ export const GenericDataTable = <T extends BaseEntity>({
     )
 }
 
-export function ZZBYDatatable<T extends BaseEntity>({
+export function ZZBYDatatable<T extends object>({
     table,
     isFetching,
     handleSort,

@@ -2,6 +2,7 @@ import { Elysia } from "elysia";
 import { RoleHttp } from "./modules/core/applications/http/role.http";
 import { UserHttp } from "./modules/core/applications/http/user.http";
 import { AuthHttp } from "./modules/core/applications/http/auth.http";
+import { PermissionHttp } from "./modules/core/applications/http/permission.http";
 import { BusinessValidationError } from "./common/errors";
 
 const api = new Elysia({ prefix: "/api" })
@@ -22,6 +23,7 @@ const api = new Elysia({ prefix: "/api" })
     .use(RoleHttp())
     .use(UserHttp())
     .use(AuthHttp())
+    .use(PermissionHttp())
     .get("", () => "hello world")
 
 export default api

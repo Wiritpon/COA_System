@@ -1,6 +1,6 @@
-import { BaseEntity, TimestampEntity } from "../../../../common/domains/baseEntity";
+import { JustEntity, TimestampEntity } from "../../../../common/domains/baseEntity";
 
-export type PermissionEntity = {
+export type PermissionEntity = JustEntity & {
     name: string;
     description?: string;
 } & TimestampEntity
