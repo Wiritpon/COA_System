@@ -5,13 +5,14 @@ import RoleIndex from "./roles";
 import RoleEdit from "./roles/edit";
 import PermissionIndex from "./permissions";
 import PermissionEdit from "./permissions/edit";
+import SystemIndex from "./SystemIndex";
 
 export default function SystemRoutes() {
 
 
     return (
         <Route path="system">
-            <Route index element={<h1>System</h1>} />
+            <Route index element={<SystemIndex />} />
             <Route path="users" element={<UserIndex />} />
             <Route path="users/:id" element={<UserEdit />} />
             <Route path="users/create" element={<UserEdit />} />
