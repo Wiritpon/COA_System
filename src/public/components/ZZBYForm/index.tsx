@@ -15,6 +15,7 @@ export interface ZZBYFormInputProps {
     queryFn?: () => Promise<any>
     mapFn?: (data: any) => { label: string, value: string }
     valueMapFn?: (data: any) => string
+    sortFn?: (a: any, b: any) => number
 }
 
 
@@ -57,7 +58,7 @@ export function ZZBYFormFieldInput({ form, name, label, placeholder, type = 'tex
     )
 }
 
-export function ZZBYFieldCheckBoxGroup({ form, name, label, isReadOnly = false, queryFn, mapFn }: ZZBYFormInputProps) {
+export function ZZBYFieldCheckBoxGroup({ form, name, label, isReadOnly = false, queryFn, mapFn, sortFn }: ZZBYFormInputProps) {
     if (!queryFn || !mapFn) {
         return null
     }
@@ -75,6 +76,9 @@ export function ZZBYFieldCheckBoxGroup({ form, name, label, isReadOnly = false, 
 
     const data = (query.data as any)?.data || []
     const options = Array.isArray(data) ? data.map(mapFn) : []
+    if (sortFn) {
+        options.sort(sortFn)
+    }
 
     return (
         <form.Field name={name}>
@@ -124,6 +128,7 @@ export function ZZBYRoleCheckboxInput({ form, name }: ZZBYRoleCheckboxInputProps
             name={name}
             label="Select Roles"
             queryFn={() => client.api.roles.get()}
+            sortFn={(a: any, b: any) => a.value - b.value} //sort by id
             mapFn={
                 (item: any) => {
                     const label = item?.name ?? item?.label ?? (item != null ? String(item) : '');
