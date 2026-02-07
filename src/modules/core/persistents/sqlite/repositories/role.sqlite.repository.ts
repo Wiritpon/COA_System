@@ -1,11 +1,12 @@
 import { eq } from "drizzle-orm";
 import { LibSQLDatabase } from "drizzle-orm/libsql";
 import { AnySqliteTransaction } from "../../../../../common/persistents/types";
-import { GenericSqliteTransactionalRepository, rowToEntity } from "../../../../../common/repositories/generic.sqlite.repository";
+import { GenericSqliteTransactionalRepository } from "../../../../../common/repositories/generic.sqlite.repository";
 import { RoleEntity } from "../../../domains/entities/role.entity";
 import { IRoleRepository } from "../../../domains/repositories/role.repository";
 import { rolesTable } from "../schema/role.sqlite.schema";
 import { usersTable } from "../schema/user.sqlite.schema";
+import { rowToEntity } from "../../../../../common/repositories/generic.pg.repository";
 
 export class RoleSqliteRepository extends GenericSqliteTransactionalRepository<RoleEntity, typeof rolesTable> implements IRoleRepository {
 

@@ -10,8 +10,8 @@ export interface IRoleUserRepository {
     findRolesByUserId(props: { id: number, transaction?: AnyTransaction }): Promise<RoleEntity[]>;
 
     create(props: { entity: RoleUserEntity, transaction?: AnyTransaction }): Promise<RoleUserEntity>;
-    delete(props: { user_id: RoleUserEntity['user_id'], role_id: RoleUserEntity['role_id'], transaction?: AnySqliteTransaction }): Promise<RoleUserEntity>;
-    findById(props: { user_id: RoleUserEntity['user_id'], role_id: RoleUserEntity['role_id'], transaction?: AnySqliteTransaction }): Promise<RoleUserEntity | null>;
+    delete(props: { user_id: RoleUserEntity['user_id'], role_id: RoleUserEntity['role_id'], transaction?: AnyTransaction }): Promise<RoleUserEntity>;
+    findById(props: { user_id: RoleUserEntity['user_id'], role_id: RoleUserEntity['role_id'], transaction?: AnyTransaction }): Promise<RoleUserEntity | null>;
     findAll(props?: { transaction?: AnyTransaction }): Promise<RoleUserEntity[]>;
     findByUserId(props: { user_id: RoleUserEntity['user_id'], transaction?: AnyTransaction }): Promise<RoleUserEntity[]>;
     findByRoleId(props: { role_id: RoleUserEntity['role_id'], transaction?: AnyTransaction }): Promise<RoleUserEntity[]>;

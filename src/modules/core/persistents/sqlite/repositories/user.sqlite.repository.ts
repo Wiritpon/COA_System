@@ -1,9 +1,10 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { LibSQLDatabase } from "drizzle-orm/libsql";
-import { GenericSqliteTransactionalRepository, rowToEntity } from "../../../../../common/repositories/generic.sqlite.repository";
+import { GenericSqliteTransactionalRepository } from "../../../../../common/repositories/generic.sqlite.repository";
 import { UserEntity } from "../../../domains/entities/user.entity";
 import { IUserRepository } from "../../../domains/repositories/user.repository";
 import { usersTable } from "../schema/user.sqlite.schema";
+import { rowToEntity } from "../../../../../common/repositories/generic.pg.repository";
 
 
 export class UserSqliteRepository extends GenericSqliteTransactionalRepository<UserEntity, typeof usersTable> implements IUserRepository {

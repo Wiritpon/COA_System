@@ -6,8 +6,9 @@ import { permissionsTable } from "../schema/permission.sqlite.schema";
 import { usersTable } from "../schema/user.sqlite.schema";
 import { AnySqliteTransaction } from "../../../../../common/persistents/types";
 import { AuditEntity, TimestampEntity } from "../../../../../common/domains/baseEntity";
-import { rowToTimestampEntity, simpleEntityPaginateFunction } from "../../../../../common/repositories/generic.sqlite.repository";
+import { simpleEntityPaginateFunction } from "../../../../../common/repositories/generic.sqlite.repository";
 import { TPaginateQuery, TPaginateResult } from "../../../../../common/types";
+import { rowToTimestampEntity } from "../../../../../common/repositories/generic.pg.repository";
 
 export class PermissionSqliteRepository implements IPermissionRepository {
 
