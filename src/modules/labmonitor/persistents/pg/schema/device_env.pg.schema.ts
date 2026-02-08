@@ -13,8 +13,8 @@ export const devices_envs = pgTable('devices_envs', {
     value: text(),
     valueNumber: doublePrecision(),
 
-    createdAt: timestamp("created_at").notNull(),
-    updatedAt: timestamp("updated_at").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
     deletedAt: timestamp("deleted_at"),
     createdBy: integer("created_by"),
     updatedBy: integer("updated_by"),

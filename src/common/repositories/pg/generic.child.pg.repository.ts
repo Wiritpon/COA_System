@@ -11,7 +11,7 @@ export class GenericChildPgTransactionalRepository<AE extends BaseEntity, TB ext
         protected table: TB,
         protected idColumn: keyof TB,
         protected parentIdColumn: keyof TB,
-        protected deletedAtColumn: keyof TB,
+        protected deletedAtColumn?: keyof TB,
         protected auditTable?: PgTable
     ) { }
 
@@ -54,18 +54,31 @@ export class GenericChildPgTransactionalRepository<AE extends BaseEntity, TB ext
     async delete(props: { id: AE['id'], parentId: AE[keyof AE], transaction?: AnyPgTransaction }): Promise<AE> {
         const { id, parentId, transaction } = props;
         const client = transaction || this.db;
-        const [result] = await client.update(this.table).set(
-            { [this.deletedAtColumn]: new Date() } as any
-        ).where(and(
-            eq(this.table[this.idColumn] as any, id),
-            eq(this.table[this.parentIdColumn] as any, parentId)
-        )).returning();
+        if (this.deletedAtColumn) {
+            const [result] = await client.update(this.table).set(
+                { [this.deletedAtColumn]: new Date() } as any
+            ).where(and(
+                eq(this.table[this.idColumn] as any, id),
+                eq(this.table[this.parentIdColumn] as any, parentId)
+            )).returning();
 
-        if (!result) {
-            throw new Error(`${this.entityName} not found`);
+            if (!result) {
+                throw new Error(`${this.entityName} not found`);
+            }
+
+            return rowToEntity<AE>(result);
+        } else {
+            const [result] = await client.delete(this.table).where(and(
+                eq(this.table[this.idColumn] as any, id),
+                eq(this.table[this.parentIdColumn] as any, parentId)
+            )).returning();
+
+            if (!result) {
+                throw new Error(`${this.entityName} not found`);
+            }
+
+            return rowToEntity<AE>(result);
         }
-
-        return rowToEntity<AE>(result);
     }
     async findById(props: { id: AE['id'], parentId: AE[keyof AE], transaction?: AnyPgTransaction }): Promise<AE | null> {
         const { id, parentId, transaction } = props;
@@ -74,7 +87,7 @@ export class GenericChildPgTransactionalRepository<AE extends BaseEntity, TB ext
             and(
                 eq(this.table[this.idColumn] as any, id),
                 eq(this.table[this.parentIdColumn] as any, parentId),
-                isNull(this.table[this.deletedAtColumn] as any)
+                this.deletedAtColumn ? isNull(this.table[this.deletedAtColumn] as any) : undefined
             )
         ).limit(1);
         if (!result) {
@@ -89,7 +102,7 @@ export class GenericChildPgTransactionalRepository<AE extends BaseEntity, TB ext
         const result = await client.select().from(this.table as any).where(
             and(
                 eq(this.table[this.parentIdColumn] as any, parentId),
-                isNull(this.table[this.deletedAtColumn] as any)
+                this.deletedAtColumn ? isNull(this.table[this.deletedAtColumn] as any) : undefined
             )
         );
         return result.map(rowToEntity<AE>);

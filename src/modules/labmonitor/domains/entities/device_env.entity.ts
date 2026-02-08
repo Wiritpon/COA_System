@@ -7,5 +7,4 @@ export type DeviceEnvEntity = JustEntity & {
     key: string;
     type: DEVICE_METADATA_TYPE;
     value: string;
-    valueNumber: number;
 } & BaseEntity & TimestampEntity & AuditEntity

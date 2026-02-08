@@ -9,13 +9,21 @@ import { DeleteDevice } from "../usecases/devices/deleteDevice";
 import { PaginateQueryDto } from "../../../../common/types";
 import { DeviceCreateDTO, DeviceUpdateDTO } from "../dtos/device.dto";
 import { t } from "elysia";
+import { DeviceAggsUpdateDTO } from "../dtos/device.dto.aggs";
 
 const DeviceUseCase = new Elysia()
     .use(LabMonitorIoC)
     .decorate("paginateDevice", PaginateDevice({ deviceRepository: LabMonitorIoC.decorator.deviceRepository }))
     .decorate("createDevice", CreateDevice({ deviceRepository: LabMonitorIoC.decorator.deviceRepository }))
-    .decorate("getDevice", GetDevice({ deviceRepository: LabMonitorIoC.decorator.deviceRepository }))
-    .decorate("updateDevice", UpdateDevice({ deviceRepository: LabMonitorIoC.decorator.deviceRepository }))
+    .decorate("getDevice", GetDevice(
+        {
+            deviceRepository: LabMonitorIoC.decorator.deviceRepository,
+            deviceEnvRepository: LabMonitorIoC.decorator.deviceEnvRepository
+        }))
+    .decorate("updateDevice", UpdateDevice({
+        deviceRepository: LabMonitorIoC.decorator.deviceRepository,
+        deviceEnvRepository: LabMonitorIoC.decorator.deviceEnvRepository
+    }))
     .decorate("deleteDevice", DeleteDevice({ deviceRepository: LabMonitorIoC.decorator.deviceRepository }))
 
 
@@ -71,7 +79,7 @@ export const DeviceHttp = new Elysia({
             params: t.Object({
                 id: t.String()
             }),
-            body: DeviceUpdateDTO,
+            body: DeviceAggsUpdateDTO,
             permission: ["labmonitor:write"]
         })
         .delete("/:id", ({ deleteDevice, params }) => deleteDevice({

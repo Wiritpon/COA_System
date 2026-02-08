@@ -1,4 +1,4 @@
-import { addToast, Checkbox, CheckboxGroup, Input, Spinner } from "@heroui/react";
+import { addToast, Checkbox, CheckboxGroup, Input, Select, SelectItem, Spinner } from "@heroui/react";
 import { useForm } from "@tanstack/react-form";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { client } from "../../../client";
@@ -48,10 +48,44 @@ export function ZZBYFormFieldInput({ form, name, label, placeholder, type = 'tex
                         placeholder={placeholder}
                         value={safeValue}
                         onBlur={field.handleBlur}
-                        onChange={(e) => field.handleChange(e.target.value)}
+                        onChange={(e) => {
+                            const val = e.target.value;
+                            if (type === 'number') {
+                                field.handleChange(val === '' ? null : Number(val));
+                            } else {
+                                field.handleChange(val);
+                            }
+                        }}
                         type={type}
                         isInvalid={getIsInvalid(field)}
                         errorMessage={getMessage(field)} />
+                );
+            }}
+        />
+    )
+}
+
+export function ZZBYFieldSelect({ form, name, label, placeholder, options, isReadOnly = false }: ZZBYFormInputProps & { options: { label: string, value: string }[] }) {
+    return (
+        <form.Field
+            name={name}
+            children={(field: any) => {
+                return (
+                    <Select
+                        isDisabled={isReadOnly}
+                        label={label}
+                        placeholder={placeholder}
+                        selectedKeys={[String(field.state.value)]}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        isInvalid={getIsInvalid(field)}
+                        errorMessage={getMessage(field)}
+                    >
+                        {options.map((option) => (
+                            <SelectItem key={option.value}>
+                                {option.label}
+                            </SelectItem>
+                        ))}
+                    </Select>
                 );
             }}
         />
@@ -235,7 +269,6 @@ export function ZZBYFormWrapper<T>({ children, formProps }: ZZBYFormWrapperProps
 
     const queryClient = useQueryClient()
     const form = formGenerator({ ...formProps, queryClient: queryClient })
-
     return (
         <>
             {children(form)}

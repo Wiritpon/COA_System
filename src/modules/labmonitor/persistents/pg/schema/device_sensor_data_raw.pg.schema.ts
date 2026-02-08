@@ -10,8 +10,8 @@ export const devices_sensors_data_raw = pgTable('devices_sensors_data_raw', {
     process_status: process_status_enum().default(PROCESS_STATUS.PENDING),
     values: json('values').default({}),
 
-    createdAt: timestamp("created_at").notNull(),
-    updatedAt: timestamp("updated_at").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
     deletedAt: timestamp("deleted_at"),
     createdBy: integer("created_by"),
     updatedBy: integer("updated_by"),

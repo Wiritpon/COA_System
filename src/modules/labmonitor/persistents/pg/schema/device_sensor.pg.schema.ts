@@ -13,8 +13,8 @@ export const devices_sensors = pgTable('devices_sensors', {
     sensor_data_type: sensor_data_type_enum(),
     danger_status: danger_status_enum().default(DEVICE_DANGER_STATUS.NORMAL).notNull(),
 
-    createdAt: timestamp("created_at").notNull(),
-    updatedAt: timestamp("updated_at").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
     deletedAt: timestamp("deleted_at"),
     createdBy: integer("created_by"),
     updatedBy: integer("updated_by"),

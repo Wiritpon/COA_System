@@ -14,8 +14,8 @@ export const devices_sensors_data = pgTable('devices_sensors_data', {
     process_value_text: varchar('process_value_text'),
     raw_id: integer('raw_id').references(() => devices_sensors_data_raw.id),
 
-    createdAt: timestamp("created_at").notNull(),
-    updatedAt: timestamp("updated_at").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
     deletedAt: timestamp("deleted_at"),
     createdBy: integer("created_by"),
     updatedBy: integer("updated_by"),
