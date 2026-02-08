@@ -5,6 +5,7 @@ import { AuthHttp } from "./modules/core/applications/http/auth.http";
 import { PermissionHttp } from "./modules/core/applications/http/permission.http";
 import { BusinessValidationError } from "./common/errors";
 import { DeviceHttp } from "./modules/labmonitor/applications/http/device.http";
+import { DeviceSensorDataRawHttp } from "./modules/labmonitor/applications/http/device_sensor_data_raw.http";
 
 const api = new Elysia({ prefix: "/api" })
     .error({
@@ -26,6 +27,7 @@ const api = new Elysia({ prefix: "/api" })
     .use(AuthHttp)
     .use(PermissionHttp)
     .use(DeviceHttp)
+    .use(DeviceSensorDataRawHttp)
     .get("", () => "hello world")
 
 export default api

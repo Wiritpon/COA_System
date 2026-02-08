@@ -1,0 +1,26 @@
+import { BusinessValidationError } from "../../../../../common/errors";
+import { TUsecase } from "../../../../../common/types";
+import { IDeviceSensorDataRawRepository } from "../../../domains/repositories/device_sensor_data_raw.repository";
+import { DeviceSensorDataRawResponseDTO } from "../../dtos/device_sensor_data_raw.dto";
+
+interface GetDeviceSensorDataRawDeps {
+    deviceSensorDataRawRepository: IDeviceSensorDataRawRepository
+}
+
+interface GetDeviceSensorDataRawProps {
+    id: number
+}
+
+export const GetDeviceSensorDataRaw: TUsecase<GetDeviceSensorDataRawDeps, GetDeviceSensorDataRawProps, DeviceSensorDataRawResponseDTO> = (deps: GetDeviceSensorDataRawDeps) => async (props: GetDeviceSensorDataRawProps) => {
+    const result = await deps.deviceSensorDataRawRepository.findById({ id: props.id });
+
+    if (!result) {
+        throw new BusinessValidationError([{
+            path: ['id'],
+            message: 'Device sensor data raw not found',
+            code: 'custom'
+        }]);
+    }
+
+    return DeviceSensorDataRawResponseDTO.parse(result);
+}

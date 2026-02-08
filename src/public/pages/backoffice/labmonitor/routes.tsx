@@ -1,6 +1,8 @@
 import { Route } from "react-router";
 import DeviceIndex from "./devices/index";
 import DeviceEdit from "./devices/edit";
+import DeviceSensorDataRawIndex from "./sensor-data-raw/index";
+import DeviceSensorDataRawEdit from "./sensor-data-raw/edit";
 
 export default function LabMonitorRoutes() {
     return (
@@ -9,6 +11,11 @@ export default function LabMonitorRoutes() {
                 <Route index element={<DeviceIndex />} />
                 <Route path="create" element={<DeviceEdit />} />
                 <Route path=":id" element={<DeviceEdit />} />
+            </Route>
+            <Route path="sensor-data-raw">
+                <Route index element={<DeviceSensorDataRawIndex />} />
+                <Route path="create" element={<DeviceSensorDataRawEdit />} />
+                <Route path=":id" element={<DeviceSensorDataRawEdit />} />
             </Route>
         </Route>
     )

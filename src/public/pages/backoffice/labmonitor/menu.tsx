@@ -1,4 +1,4 @@
-import { FiActivity, FiBox } from "react-icons/fi";
+import { FiActivity, FiBox, FiDatabase } from "react-icons/fi";
 import { ModuleMenu } from "../../../common/menu";
 
 export default function LabMonitorMenu(): ModuleMenu {
@@ -12,6 +12,12 @@ export default function LabMonitorMenu(): ModuleMenu {
                 name: 'Devices',
                 icon: FiBox,
                 route: '/backoffice/labmonitor/devices'
+            },
+            {
+                key: 'sensor-data-raw',
+                name: 'Raw Sensor Data',
+                icon: FiDatabase,
+                route: '/backoffice/labmonitor/sensor-data-raw'
             }
         ]
     }
