@@ -1,37 +1,42 @@
-import { BrowserRouter, Route, Routes } from "react-router";
+import { useNavigate, BrowserRouter, Route, Routes } from "react-router";
 import AuthLayout from "./layouts/AuthLayout";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import DashboardLayout from "./layouts/DashboardLayout";
-import UserIndex from "./pages/backoffice/system/users";
 import Dashboard from "./pages/backoffice/dashboard/dashboard";
 import SystemRoutes from "./pages/backoffice/system/routes";
 import LabMonitorRoutes from "./pages/backoffice/labmonitor/routes";
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
 
-export function App() {
-
+function AppContent() {
+    const navigate = useNavigate();
     const queryClient = new QueryClient()
 
     return (
-        <HeroUIProvider>
+        <HeroUIProvider navigate={navigate}>
             <ToastProvider />
             <QueryClientProvider client={queryClient}>
-                <BrowserRouter>
-                    <Routes>
-                        <Route path="/" element={<Home />} />
-                        <Route element={<AuthLayout />}>
-                            <Route path="/login" element={<Login />} />
-                        </Route>
-                        <Route path="backoffice" element={<DashboardLayout />}>
-                            <Route index element={<Dashboard />} />
-                            {SystemRoutes()}
-                            {LabMonitorRoutes()}
-                        </Route>
-                    </Routes>
-                </BrowserRouter>
+                <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route element={<AuthLayout />}>
+                        <Route path="/login" element={<Login />} />
+                    </Route>
+                    <Route path="backoffice" element={<DashboardLayout />}>
+                        <Route index element={<Dashboard />} />
+                        {SystemRoutes()}
+                        {LabMonitorRoutes()}
+                    </Route>
+                </Routes>
             </QueryClientProvider>
         </HeroUIProvider>
+    );
+}
+
+export function App() {
+    return (
+        <BrowserRouter>
+            <AppContent />
+        </BrowserRouter>
     )
 }
