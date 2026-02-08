@@ -3,6 +3,8 @@ import DeviceIndex from "./devices/index";
 import DeviceEdit from "./devices/edit";
 import DeviceSensorDataRawIndex from "./sensor-data-raw/index";
 import DeviceSensorDataRawEdit from "./sensor-data-raw/edit";
+import DeviceSensorDataIndex from "./sensor-data/index";
+import DeviceSensorDataEdit from "./sensor-data/edit";
 
 export default function LabMonitorRoutes() {
     return (
@@ -16,6 +18,11 @@ export default function LabMonitorRoutes() {
                 <Route index element={<DeviceSensorDataRawIndex />} />
                 <Route path="create" element={<DeviceSensorDataRawEdit />} />
                 <Route path=":id" element={<DeviceSensorDataRawEdit />} />
+            </Route>
+            <Route path="sensor-data">
+                <Route index element={<DeviceSensorDataIndex />} />
+                <Route path="create" element={<DeviceSensorDataEdit />} />
+                <Route path=":id" element={<DeviceSensorDataEdit />} />
             </Route>
         </Route>
     )

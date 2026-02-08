@@ -70,7 +70,7 @@ export default function DeviceIndex() {
         filter: {
             keyword: {
                 key: 'name' as keyof DeviceEntity,
-                operator: 'like' as TFilterOperator,
+                operator: 'ilike' as TFilterOperator,
                 value: ''
             },
         },

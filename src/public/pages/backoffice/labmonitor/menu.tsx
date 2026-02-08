@@ -18,6 +18,12 @@ export default function LabMonitorMenu(): ModuleMenu {
                 name: 'Raw Sensor Data',
                 icon: FiDatabase,
                 route: '/backoffice/labmonitor/sensor-data-raw'
+            },
+            {
+                key: 'sensor-data',
+                name: 'Sensor Data',
+                icon: FiActivity,
+                route: '/backoffice/labmonitor/sensor-data'
             }
         ]
     }

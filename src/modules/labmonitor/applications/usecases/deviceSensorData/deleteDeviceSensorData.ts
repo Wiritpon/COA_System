@@ -1,0 +1,27 @@
+import { BusinessValidationError } from "../../../../../common/errors";
+import { TUsecase } from "../../../../../common/types";
+import { IDeviceSensorDataRepository } from "../../../domains/repositories/device_sensor_data.repository";
+import { DeviceSensorDataResponseDTO } from "../../dtos/device_sensor_data.dto";
+
+interface DeleteDeviceSensorDataDeps {
+    deviceSensorDataRepository: IDeviceSensorDataRepository
+}
+
+interface DeleteDeviceSensorDataProps {
+    id: number
+}
+
+export const DeleteDeviceSensorData: TUsecase<DeleteDeviceSensorDataDeps, DeleteDeviceSensorDataProps, DeviceSensorDataResponseDTO> = (deps: DeleteDeviceSensorDataDeps) => async (props: DeleteDeviceSensorDataProps) => {
+    const existing = await deps.deviceSensorDataRepository.findById({ id: props.id });
+    if (!existing) {
+        throw new BusinessValidationError([{
+            path: ['id'],
+            message: 'Device sensor data not found',
+            code: 'custom'
+        }]);
+    }
+
+    const result = await deps.deviceSensorDataRepository.delete({ id: props.id });
+
+    return DeviceSensorDataResponseDTO.parse(result);
+}

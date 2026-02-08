@@ -1,7 +1,9 @@
-import { addToast, Checkbox, CheckboxGroup, Input, Select, SelectItem, Spinner } from "@heroui/react";
+import { addToast, Autocomplete, AutocompleteItem, Checkbox, CheckboxGroup, Input, Select, SelectItem, Spinner, Textarea } from "@heroui/react";
+import { useAsyncList } from "@react-stately/data";
 import { useForm } from "@tanstack/react-form";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { client } from "../../../client";
+import { useState, useEffect, useMemo } from "react";
 
 
 export interface ZZBYFormInputProps {
@@ -12,7 +14,7 @@ export interface ZZBYFormInputProps {
     type?: string
     isReadOnly?: boolean
 
-    queryFn?: () => Promise<any>
+    queryFn?: (search?: string) => Promise<any>
     mapFn?: (data: any) => { label: string, value: string }
     valueMapFn?: (data: any) => string
     sortFn?: (a: any, b: any) => number
@@ -65,6 +67,28 @@ export function ZZBYFormFieldInput({ form, name, label, placeholder, type = 'tex
     )
 }
 
+export function ZZBYFormFieldTextarea({ form, name, label, placeholder, isReadOnly = false }: ZZBYFormInputProps) {
+    return (
+        <form.Field
+            name={name}
+            children={(field: any) => {
+                return (
+                    <Textarea
+                        isReadOnly={isReadOnly}
+                        label={label}
+                        placeholder={placeholder}
+                        value={field.state.value}
+                        onBlur={field.handleBlur}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        isInvalid={getIsInvalid(field)}
+                        errorMessage={getMessage(field)}
+                    />
+                );
+            }}
+        />
+    )
+}
+
 export function ZZBYFieldSelect({ form, name, label, placeholder, options, isReadOnly = false }: ZZBYFormInputProps & { options: { label: string, value: string }[] }) {
     return (
         <form.Field
@@ -75,7 +99,11 @@ export function ZZBYFieldSelect({ form, name, label, placeholder, options, isRea
                         isDisabled={isReadOnly}
                         label={label}
                         placeholder={placeholder}
-                        selectedKeys={[String(field.state.value)]}
+                        selectedKeys={
+                            field.state.value !== undefined && field.state.value !== null
+                                ? [String(field.state.value)]
+                                : []
+                        }
                         onChange={(e) => field.handleChange(e.target.value)}
                         isInvalid={getIsInvalid(field)}
                         errorMessage={getMessage(field)}
@@ -86,6 +114,67 @@ export function ZZBYFieldSelect({ form, name, label, placeholder, options, isRea
                             </SelectItem>
                         ))}
                     </Select>
+                );
+            }}
+        />
+    )
+}
+
+export function ZZBYFieldAutocomplete({ form, name, label, placeholder, options, isReadOnly = false, queryFn, mapFn }: ZZBYFormInputProps & { options?: { label: string, value: string }[] }) {
+
+    const list = useAsyncList<any>({
+        async load({ filterText }) {
+            if (options) {
+                return { items: options };
+            }
+            if (!queryFn || !mapFn) return { items: [] };
+
+            const response = await queryFn(filterText);
+            const responseData = (response as any)?.data;
+            const dataArr = Array.isArray(responseData) ? responseData : (Array.isArray(responseData?.data) ? responseData.data : []);
+
+            return {
+                items: dataArr.map(mapFn)
+            };
+        },
+    });
+
+    return (
+        <form.Field
+            name={name}
+            children={(field: any) => {
+
+                return (
+                    <Autocomplete
+                        isDisabled={isReadOnly}
+                        label={label}
+                        placeholder={placeholder}
+                        isLoading={list.isLoading}
+                        items={list.items}
+                        inputValue={list.filterText}
+                        onInputChange={(val) => {
+                            list.setFilterText(val);
+                            field.handleChange(val);
+                        }}
+
+                        selectedKey={field.state.value ? String(field.state.value) : ""}
+                        onSelectionChange={(key) => {
+                            if (key) {
+                                field.handleChange(key);
+                                list.setFilterText(String(key));
+                            }
+                        }}
+
+                        isInvalid={field.state.meta.isTouched && !!field.state.meta.errors.length}
+                        errorMessage={field.state.meta.errors.join(', ')}
+                        allowsCustomValue={true}
+                    >
+                        {(item: any) => (
+                            <AutocompleteItem key={item.value}>
+                                {item.label}
+                            </AutocompleteItem>
+                        )}
+                    </Autocomplete>
                 );
             }}
         />
@@ -275,4 +364,3 @@ export function ZZBYFormWrapper<T>({ children, formProps }: ZZBYFormWrapperProps
         </>
     )
 }
-

@@ -68,7 +68,7 @@ export default function DeviceSensorDataRawIndex() {
         filter: {
             device_name: {
                 key: 'device_name' as keyof DeviceSensorDataRawEntity,
-                operator: 'like' as TFilterOperator,
+                operator: 'ilike' as TFilterOperator,
                 value: ''
             },
         },

@@ -4,7 +4,7 @@ import { useNavigate, useParams } from 'react-router'
 import { client, fetcher } from "../../../../../client"
 import { DeviceSensorDataRawCreateDTO, DeviceSensorDataRawUpdateDTO } from "../../../../../modules/labmonitor/applications/dtos/device_sensor_data_raw.dto"
 import { PROCESS_STATUS } from '../../../../../modules/labmonitor/domains/valueObject'
-import { ZZBYFieldSelect, ZZBYFormFieldInput, ZZBYFormWrapper, ZZBYFormGeneratorWrapperProps } from '../../../../components/ZZBYForm'
+import { ZZBYFieldAutocomplete, ZZBYFieldSelect, ZZBYFormFieldInput, ZZBYFormWrapper, ZZBYFormGeneratorWrapperProps } from '../../../../components/ZZBYForm'
 import { DeleteDropdownItem } from '../../../../components/Datatables/deleteDropdownItem'
 
 import { ReactNode, useEffect, useState } from "react";
@@ -24,11 +24,13 @@ export function DeviceSensorDataRawForm({ form, isEdit }: { form: any, isEdit: b
                         type="number"
                         isReadOnly={true}
                     />
-                    <ZZBYFormFieldInput
+                    <ZZBYFieldAutocomplete
                         name="device_name"
                         form={form}
                         label="Device Name"
                         isReadOnly={isEdit}
+                        queryFn={(s) => client.api.devices.filter.post({ page: 1, limit: 100, filter: s ? [{ key: 'name', operator: 'ilike', value: s }] : [], sort: [], withAudit: false })}
+                        mapFn={(item: any) => ({ label: item.name, value: item.name })}
                     />
                 </CardBody>
             </Card>

@@ -8,8 +8,8 @@ export type DeviceSensorDataEntity = JustEntity & {
     sensor_type: DEVICE_SENSOR_TYPE;
     sensor_data_type: DEVICE_SENSOR_DATA_TYPE;
     sensor_timestamp: Date;
-    raw_value: any;
-    process_value_number: number;
-    process_value_text: string;
+    raw_value: string;
+    process_value_number: number | null;
+    process_value_text: string | null;
     raw_id: number;
 } & BaseEntity & TimestampEntity & AuditEntity
