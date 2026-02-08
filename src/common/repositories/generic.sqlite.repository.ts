@@ -1,12 +1,11 @@
-import { and, or, asc, between, count, desc, eq, gt, gte, ilike, inArray, like, lt, lte, ne, notInArray, SQL, SQL as SQLDrizzle, isNull } from "drizzle-orm";
+import { SQL, SQL as SQLDrizzle, and, asc, between, count, desc, eq, getTableColumns, gt, gte, ilike, inArray, isNull, like, lt, lte, ne, notInArray, or } from "drizzle-orm";
 import { LibSQLDatabase } from "drizzle-orm/libsql";
 import { SQLiteTable, alias } from "drizzle-orm/sqlite-core";
-import { getTableColumns } from "drizzle-orm";
-import { BaseEntity, TimestampEntity, AuditEntity } from "../domains/baseEntity";
+import { BaseEntity } from "../domains/baseEntity";
 import { AnySqliteTransaction, AnyTransaction } from "../persistents/types";
 import { TPaginateQuery, TPaginateResult } from "../types";
-import { IRepository, ITransactionalRepository } from "./repository.interface";
-import { rowToEntity } from "./generic.pg.repository";
+import { rowToEntity } from "./mapper";
+import { ITransactionalRepository } from "./repository.interface";
 
 
 

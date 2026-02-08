@@ -1,9 +1,10 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { PgDatabase } from "drizzle-orm/pg-core";
-import { GenericPgTransactionalRepository, rowToEntity } from "../../../../../common/repositories/generic.pg.repository";
+import { GenericPgTransactionalRepository } from "../../../../../common/repositories/generic.pg.repository";
 import { UserEntity } from "../../../domains/entities/user.entity";
 import { IUserRepository } from "../../../domains/repositories/user.repository";
 import { usersTable } from "../schema/user.pg.schema";
+import { rowToEntity } from "../../../../../common/repositories/mapper";
 
 
 export class UserPgRepository extends GenericPgTransactionalRepository<UserEntity, typeof usersTable> implements IUserRepository {

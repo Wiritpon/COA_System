@@ -23,3 +23,14 @@ export interface ITransactionalRepository<AnyEntity extends BaseEntity> {
 
     transaction<ANY>(callback: (transaction: AnyTransaction) => Promise<ANY>): Promise<ANY>;
 }
+
+
+export interface ITransactionalChildTableRepository<AnyEntity extends BaseEntity> {
+    create(props: { parentId: AnyEntity[any], entity: Omit<AnyEntity, keyof BaseEntity | 'id'>, transaction?: AnyTransaction, userId?: number }): Promise<AnyEntity>;
+    update(props: { id: AnyEntity['id'], parentId: AnyEntity[any], entity: Partial<Omit<AnyEntity, keyof BaseEntity | 'id'>>, transaction?: AnyTransaction, userId?: number }): Promise<AnyEntity>;
+    delete(props: { id: AnyEntity['id'], parentId: AnyEntity[any], transaction?: AnyTransaction }): Promise<AnyEntity>;
+    findById(props: { id: AnyEntity['id'], parentId: AnyEntity[any], transaction?: AnyTransaction }): Promise<AnyEntity | null>;
+    findAll(props?: { parentId: AnyEntity[any], transaction?: AnyTransaction }): Promise<AnyEntity[]>;
+    // paginate(props: { query: TPaginateQuery<AnyEntity>, parentId: AnyEntity[any], transaction?: AnyTransaction }): Promise<TPaginateResult<AnyEntity>>;
+    transaction<ANY>(callback: (transaction: AnyTransaction) => Promise<ANY>): Promise<ANY>;
+}

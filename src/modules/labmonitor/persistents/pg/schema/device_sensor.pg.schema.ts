@@ -1,0 +1,23 @@
+import { isNull } from "drizzle-orm";
+import { integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core";
+import { DEVICE_DANGER_STATUS } from "../../../domains/valueObject";
+import { devices } from "./device.pg.schema";
+import { danger_status_enum, sensor_data_type_enum, sensor_type_enum } from "./enums.pg.schema";
+import { lower } from "./sql.pg.schema";
+
+export const devices_sensors = pgTable('devices_sensors', {
+    id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
+    sensor_id: varchar('sensor_id'),
+    device_id: integer('device_id').references(() => devices.id),
+    sensor_type: sensor_type_enum(),
+    sensor_data_type: sensor_data_type_enum(),
+    danger_status: danger_status_enum().default(DEVICE_DANGER_STATUS.NORMAL).notNull(),
+
+    createdAt: timestamp("created_at").notNull(),
+    updatedAt: timestamp("updated_at").notNull(),
+    deletedAt: timestamp("deleted_at"),
+    createdBy: integer("created_by"),
+    updatedBy: integer("updated_by"),
+}, (table) => [
+    uniqueIndex('device_sensor_unique').on(lower(table.sensor_id), table.device_id).where(isNull(table.deletedAt))
+])

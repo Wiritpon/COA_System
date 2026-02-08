@@ -1,43 +1,42 @@
 import { Elysia } from "elysia";
 import { PaginateQueryDto, TPaginateQuery } from "../../../../common/types";
-import { IoC } from "../../../../ioc";
 import { UserEntity } from "../../domains/entities/user.entity";
+import { CoreIoC } from "../../ioc";
+import { UserCreateDtoWithRoles, UserUpdateDtoWithRoles } from "../dtos/user.dto";
+import { CreateUserWithSyncRoles } from "../usecases/users/createUser";
+import { DeleteUser } from "../usecases/users/deleteUser";
 import { GetUserWithRoles } from "../usecases/users/getUser";
 import { InitializeSuperadmin } from "../usecases/users/initializeSuperadmin";
 import { PaginateUser } from "../usecases/users/paginateUser";
 import { UpdateUserWithRoles } from "../usecases/users/updateUser";
-import { UserCreateDtoWithRoles, UserUpdateDtoWithRoles } from "../dtos/user.dto";
-import z from "zod";
-import { CreateUser, CreateUserWithSyncRoles } from "../usecases/users/createUser";
-import { DeleteUser } from "../usecases/users/deleteUser";
 
 import { AuthMiddleware } from "./middlewares/auth.middleware";
 
 export const UserUseCase = new Elysia()
-    .use(IoC)
+    .use(CoreIoC)
     .decorate("initializeSuperadmin", InitializeSuperadmin({
-        userRepository: IoC.decorator.userRepository,
-        roleRepository: IoC.decorator.roleRepository,
-        roleUserRepository: IoC.decorator.roleUserRepository
+        userRepository: CoreIoC.decorator.userRepository,
+        roleRepository: CoreIoC.decorator.roleRepository,
+        roleUserRepository: CoreIoC.decorator.roleUserRepository
     }))
     .decorate("paginateUser", PaginateUser({
-        userRepository: IoC.decorator.userRepository
+        userRepository: CoreIoC.decorator.userRepository
     }))
     .decorate("getUser", GetUserWithRoles({
-        userRepository: IoC.decorator.userRepository,
-        roleUserRepository: IoC.decorator.roleUserRepository
+        userRepository: CoreIoC.decorator.userRepository,
+        roleUserRepository: CoreIoC.decorator.roleUserRepository
     }))
     .decorate("updateUser", UpdateUserWithRoles({
-        userRepository: IoC.decorator.userRepository,
-        roleRepository: IoC.decorator.roleRepository,
-        roleUserRepository: IoC.decorator.roleUserRepository
+        userRepository: CoreIoC.decorator.userRepository,
+        roleRepository: CoreIoC.decorator.roleRepository,
+        roleUserRepository: CoreIoC.decorator.roleUserRepository
     }))
     .decorate("createUser", CreateUserWithSyncRoles({
-        userRepository: IoC.decorator.userRepository,
-        roleUserRepository: IoC.decorator.roleUserRepository
+        userRepository: CoreIoC.decorator.userRepository,
+        roleUserRepository: CoreIoC.decorator.roleUserRepository
     }))
     .decorate("deleteUser", DeleteUser({
-        userRepository: IoC.decorator.userRepository,
+        userRepository: CoreIoC.decorator.userRepository,
     }))
 
 UserUseCase.decorator.initializeSuperadmin()

@@ -1,5 +1,5 @@
-import { JustEntity, BaseEntity, TimestampEntity, AuditEntity } from "../../../../common/domains/baseEntity";
-import { DEVICE_CONNECTION_STATUS, DEVICE_DANGER_STATUS, DEVICE_STATUS } from "../datavalues";
+import { JustEntity, BaseEntity, TimestampEntity, AuditEntity, SoftDeleteEntity } from "../../../../common/domains/baseEntity";
+import { DEVICE_CONNECTION_STATUS, DEVICE_DANGER_STATUS, DEVICE_STATUS } from "../valueObject";
 
 export type DeviceEntity = JustEntity & {
     id: number;
@@ -10,6 +10,6 @@ export type DeviceEntity = JustEntity & {
     status: DEVICE_STATUS;
     last_seen: string | null;
     raw_id: number | null;
-} & BaseEntity & TimestampEntity & AuditEntity
+} & BaseEntity & TimestampEntity & AuditEntity & SoftDeleteEntity
 
 

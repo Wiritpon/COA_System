@@ -1,0 +1,17 @@
+import Elysia from "elysia";
+import pgClient from "../../common/persistents/pgClient";
+import { PermissionPgRepository } from "./persistents/pg/repositories/permission.pg.repository";
+import { PermissionRolePgRepository } from "./persistents/pg/repositories/permission_role.pg.repository";
+import { RolePgRepository } from "./persistents/pg/repositories/role.pg.repository";
+import { RoleUserPgRepository } from "./persistents/pg/repositories/role_user.pg.repository";
+import { SessionPgRepository } from "./persistents/pg/repositories/session.pg.repository";
+import { UserPgRepository } from "./persistents/pg/repositories/user.pg.repository";
+
+export const CoreIoC = new Elysia()
+    .decorate("dbClient", pgClient)
+    .decorate("userRepository", new UserPgRepository(pgClient))
+    .decorate("roleRepository", new RolePgRepository(pgClient))
+    .decorate("roleUserRepository", new RoleUserPgRepository(pgClient))
+    .decorate("permissionRepository", new PermissionPgRepository(pgClient))
+    .decorate("permissionRoleRepository", new PermissionRolePgRepository(pgClient))
+    .decorate("sessionRepository", new SessionPgRepository(pgClient));

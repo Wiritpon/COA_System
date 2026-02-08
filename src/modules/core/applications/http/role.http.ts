@@ -1,28 +1,27 @@
 import { Elysia } from "elysia";
-import { InitializeRoles } from "../usecases/roles/initializeRoles";
-import { IoC } from "../../../../ioc";
-import { GetRoles } from "../usecases/roles/getRoles";
-import { PaginateRole } from "../usecases/roles/paginateRole";
 import { PaginateQueryDto, TPaginateQuery } from "../../../../common/types";
 import { RoleEntity } from "../../domains/entities/role.entity";
-import { CreateRole, CreateRoleWithPermissions } from "../usecases/roles/createRole";
-import { UpdateRole, UpdateRoleWithPermissions } from "../usecases/roles/updateRole";
-import { DeleteRole } from "../usecases/roles/deleteRole";
-import { GetRole, GetRoleWithPermissions } from "../usecases/roles/getRole";
-import { RoleCreateDto, RoleUpdateDto } from "../dtos/role.dto";
+import { CoreIoC } from "../../ioc";
 import { RoleWithPermissionsCreateDto, RoleWithPermissionsUpdateDto } from "../dtos/role.aggs.dto";
+import { CreateRoleWithPermissions } from "../usecases/roles/createRole";
+import { DeleteRole } from "../usecases/roles/deleteRole";
+import { GetRoleWithPermissions } from "../usecases/roles/getRole";
+import { GetRoles } from "../usecases/roles/getRoles";
+import { InitializeRoles } from "../usecases/roles/initializeRoles";
+import { PaginateRole } from "../usecases/roles/paginateRole";
+import { UpdateRoleWithPermissions } from "../usecases/roles/updateRole";
 
 import { AuthMiddleware } from "./middlewares/auth.middleware";
 
 export const RoleUseCase = new Elysia()
-    .use(IoC)
-    .decorate("initializeRoles", InitializeRoles({ roleRepository: IoC.decorator.roleRepository }))
-    .decorate("getRoles", GetRoles({ roleRepository: IoC.decorator.roleRepository }))
-    .decorate("paginateRole", PaginateRole({ roleRepository: IoC.decorator.roleRepository }))
-    .decorate("createRole", CreateRoleWithPermissions({ roleRepository: IoC.decorator.roleRepository, permissionRoleRepository: IoC.decorator.permissionRoleRepository }))
-    .decorate("updateRole", UpdateRoleWithPermissions({ roleRepository: IoC.decorator.roleRepository, permissionRoleRepository: IoC.decorator.permissionRoleRepository }))
-    .decorate("deleteRole", DeleteRole({ roleRepository: IoC.decorator.roleRepository }))
-    .decorate("getRole", GetRoleWithPermissions({ roleRepository: IoC.decorator.roleRepository, permissionRoleRepository: IoC.decorator.permissionRoleRepository }))
+    .use(CoreIoC)
+    .decorate("initializeRoles", InitializeRoles({ roleRepository: CoreIoC.decorator.roleRepository }))
+    .decorate("getRoles", GetRoles({ roleRepository: CoreIoC.decorator.roleRepository }))
+    .decorate("paginateRole", PaginateRole({ roleRepository: CoreIoC.decorator.roleRepository }))
+    .decorate("createRole", CreateRoleWithPermissions({ roleRepository: CoreIoC.decorator.roleRepository, permissionRoleRepository: CoreIoC.decorator.permissionRoleRepository }))
+    .decorate("updateRole", UpdateRoleWithPermissions({ roleRepository: CoreIoC.decorator.roleRepository, permissionRoleRepository: CoreIoC.decorator.permissionRoleRepository }))
+    .decorate("deleteRole", DeleteRole({ roleRepository: CoreIoC.decorator.roleRepository }))
+    .decorate("getRole", GetRoleWithPermissions({ roleRepository: CoreIoC.decorator.roleRepository, permissionRoleRepository: CoreIoC.decorator.permissionRoleRepository }))
 
 RoleUseCase.decorator.initializeRoles()
 

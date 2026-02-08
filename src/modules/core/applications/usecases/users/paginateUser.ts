@@ -1,4 +1,4 @@
-import { TPaginateQuery } from "../../../../../common/types"
+import { TPaginateQuery, TPaginateResult, TUsecase } from "../../../../../common/types"
 import { UserEntity } from "../../../domains/entities/user.entity"
 import { IUserRepository } from "../../../domains/repositories/user.repository"
 
@@ -8,7 +8,7 @@ interface PaginateUserDeps {
 interface PaginateUserProps extends TPaginateQuery<UserEntity> {
 }
 
-export const PaginateUser = ({ userRepository }: PaginateUserDeps) => async ({ page, limit, filter, sort, withAudit }: PaginateUserProps) => {
+export const PaginateUser: TUsecase<PaginateUserDeps, PaginateUserProps, TPaginateResult<UserEntity>> = ({ userRepository }: PaginateUserDeps) => async ({ page, limit, filter, sort, withAudit }: PaginateUserProps) => {
 
     page = page || 1
     limit = limit || 20

@@ -1,8 +1,8 @@
 import { Elysia, status } from "elysia";
-import { IoC } from "../../../../../ioc";
+import { CoreIoC } from "../../../ioc";
 
 export const AuthMiddleware = new Elysia({ name: 'auth-middleware' })
-    .use(IoC)
+    .use(CoreIoC)
     .resolve({ as: 'global' }, async ({
         cookie: { access_token },
         sessionRepository,
@@ -10,7 +10,6 @@ export const AuthMiddleware = new Elysia({ name: 'auth-middleware' })
         roleUserRepository,
         permissionRoleRepository
     }) => {
-        console.log("auh middleware")
         const token = access_token?.value;
         if (!token || typeof token !== 'string') {
             return {
@@ -30,7 +29,7 @@ export const AuthMiddleware = new Elysia({ name: 'auth-middleware' })
 
 
         const user = await userRepository.findById({ id: session.user_id });
-        console.log(user)
+
         if (!user) {
             return {
                 user: null,
@@ -57,7 +56,6 @@ export const AuthMiddleware = new Elysia({ name: 'auth-middleware' })
     .macro({
         permission: (names: string | string[]) => ({
             beforeHandle({ user, permissions, error }: any) {
-                console.log(user)
 
                 const required = Array.isArray(names) ? names : [names]
                 // 1️⃣ guest‑only routes – no auth needed

@@ -1,36 +1,11 @@
-import { and, or, asc, between, count, desc, eq, gt, gte, ilike, inArray, like, lt, lte, ne, notInArray, SQL, SQL as SQLDrizzle, isNull } from "drizzle-orm";
+import { SQL, SQL as SQLDrizzle, and, asc, between, count, desc, eq, getTableColumns, gt, gte, ilike, inArray, isNull, like, lt, lte, ne, notInArray, or } from "drizzle-orm";
 import { PgDatabase, PgTable, alias } from "drizzle-orm/pg-core";
-import { getTableColumns } from "drizzle-orm";
-import { BaseEntity, TimestampEntity, AuditEntity } from "../domains/baseEntity";
+import { BaseEntity } from "../domains/baseEntity";
 import { AnyPgTransaction, AnyTransaction } from "../persistents/types";
 import { TPaginateQuery, TPaginateResult } from "../types";
+import { rowToEntity } from "./mapper";
 import { ITransactionalRepository } from "./repository.interface";
 
-
-export const rowToEntity = <AnyEntity extends BaseEntity>(row: any): AnyEntity => {
-    return {
-        ...row,
-        createdAt: new Date(row.createdAt),
-        updatedAt: new Date(row.updatedAt),
-        deletedAt: row.deletedAt ? new Date(row.deletedAt) : null,
-        createdBy: row.createdBy,
-        updatedBy: row.updatedBy,
-        creatorName: row.creatorName,
-        updaterName: row.updaterName,
-    };
-}
-
-export const rowToTimestampEntity = <AnyEntity extends TimestampEntity & AuditEntity>(row: any): AnyEntity => {
-    return {
-        ...row,
-        createdAt: new Date(row.createdAt),
-        updatedAt: new Date(row.updatedAt),
-        createdBy: row.createdBy,
-        updatedBy: row.updatedBy,
-        creatorName: row.creatorName,
-        updaterName: row.updaterName,
-    };
-}
 export class GenericPgTransactionalRepository<AE extends BaseEntity, TB extends PgTable<any>> implements ITransactionalRepository<AE> {
     constructor(protected db: PgDatabase<any, any, any>,
         protected entityName: string,

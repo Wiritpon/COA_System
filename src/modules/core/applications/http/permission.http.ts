@@ -1,5 +1,5 @@
 import { Elysia } from "elysia";
-import { IoC } from "../../../../ioc";
+import { CoreIoC } from "../../ioc";
 import { GetPermissions } from "../usecases/permissions/getPermissions";
 import { PaginatePermission } from "../usecases/permissions/paginatePermission";
 import { PaginateQueryDto, TPaginateQuery } from "../../../../common/types";
@@ -13,13 +13,13 @@ import { AuthMiddleware } from "./middlewares/auth.middleware";
 
 
 export const PermissionUseCase = new Elysia()
-    .use(IoC)
-    .decorate("getPermissions", GetPermissions({ permissionRepository: IoC.decorator.permissionRepository }))
-    .decorate("paginatePermission", PaginatePermission({ permissionRepository: IoC.decorator.permissionRepository }))
-    .decorate("createPermission", CreatePermission({ permissionRepository: IoC.decorator.permissionRepository }))
-    .decorate("updatePermission", UpdatePermission({ permissionRepository: IoC.decorator.permissionRepository }))
-    .decorate("deletePermission", DeletePermission({ permissionRepository: IoC.decorator.permissionRepository }))
-    .decorate("getPermission", GetPermission({ permissionRepository: IoC.decorator.permissionRepository }))
+    .use(CoreIoC)
+    .decorate("getPermissions", GetPermissions({ permissionRepository: CoreIoC.decorator.permissionRepository }))
+    .decorate("paginatePermission", PaginatePermission({ permissionRepository: CoreIoC.decorator.permissionRepository }))
+    .decorate("createPermission", CreatePermission({ permissionRepository: CoreIoC.decorator.permissionRepository }))
+    .decorate("updatePermission", UpdatePermission({ permissionRepository: CoreIoC.decorator.permissionRepository }))
+    .decorate("deletePermission", DeletePermission({ permissionRepository: CoreIoC.decorator.permissionRepository }))
+    .decorate("getPermission", GetPermission({ permissionRepository: CoreIoC.decorator.permissionRepository }))
 
 export const PermissionHttp = new Elysia({
     detail: {

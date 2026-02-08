@@ -1,15 +1,15 @@
 import { Elysia } from "elysia";
-import { IoC } from "../../../../ioc";
+import { CoreIoC } from "../../ioc";
 import { LoginUseCase } from "../usecases/auth/login";
 import { loginDto, loginResponseDto } from "../dtos/auth.dto";
 import z from "zod";
 import { AuthMiddleware } from "./middlewares/auth.middleware";
 
 export const AuthUseCase = new Elysia()
-    .use(IoC)
+    .use(CoreIoC)
     .decorate("Login", LoginUseCase({
-        userRepository: IoC.decorator.userRepository,
-        sessionRepository: IoC.decorator.sessionRepository
+        userRepository: CoreIoC.decorator.userRepository,
+        sessionRepository: CoreIoC.decorator.sessionRepository
     }))
 
 export const AuthHttp = new Elysia({

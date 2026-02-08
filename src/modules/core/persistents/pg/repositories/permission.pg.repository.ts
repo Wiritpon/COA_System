@@ -6,8 +6,9 @@ import { permissionsTable } from "../schema/permission.pg.schema";
 import { usersTable } from "../schema/user.pg.schema";
 import { AnyPgTransaction } from "../../../../../common/persistents/types";
 import { AuditEntity, TimestampEntity } from "../../../../../common/domains/baseEntity";
-import { rowToTimestampEntity, simplePgEntityPaginateFunction } from "../../../../../common/repositories/generic.pg.repository";
+import { simplePgEntityPaginateFunction } from "../../../../../common/repositories/generic.pg.repository";
 import { TPaginateQuery, TPaginateResult } from "../../../../../common/types";
+import { rowToTimestampEntity } from "../../../../../common/repositories/mapper";
 
 export class PermissionPgRepository implements IPermissionRepository {
 

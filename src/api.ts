@@ -4,6 +4,7 @@ import { UserHttp } from "./modules/core/applications/http/user.http";
 import { AuthHttp } from "./modules/core/applications/http/auth.http";
 import { PermissionHttp } from "./modules/core/applications/http/permission.http";
 import { BusinessValidationError } from "./common/errors";
+import { DeviceHttp } from "./modules/labmonitor/applications/http/device.http";
 
 const api = new Elysia({ prefix: "/api" })
     .error({
@@ -24,6 +25,7 @@ const api = new Elysia({ prefix: "/api" })
     .use(UserHttp)
     .use(AuthHttp)
     .use(PermissionHttp)
+    .use(DeviceHttp)
     .get("", () => "hello world")
 
 export default api

@@ -1,5 +1,5 @@
 import { AuditEntity, BaseEntity, JustEntity, TimestampEntity } from "../../../../common/domains/baseEntity";
-import { PROCESS_STATUS } from "../datavalues";
+import { PROCESS_STATUS } from "../valueObject";
 
 export type DeviceSensorDataRawEntity = JustEntity & {
     id: number;

@@ -6,7 +6,7 @@ import { RoleEntity } from "../../../domains/entities/role.entity";
 import { IRoleRepository } from "../../../domains/repositories/role.repository";
 import { rolesTable } from "../schema/role.sqlite.schema";
 import { usersTable } from "../schema/user.sqlite.schema";
-import { rowToEntity } from "../../../../../common/repositories/generic.pg.repository";
+import { rowToEntity } from "../../../../../common/repositories/mapper";
 
 export class RoleSqliteRepository extends GenericSqliteTransactionalRepository<RoleEntity, typeof rolesTable> implements IRoleRepository {
 

@@ -62,3 +62,5 @@ export const PaginateQueryDto = z.object({
     })).optional().default([]),
     withAudit: z.boolean().default(false)
 });
+
+export type TUsecase<D, P, R> = (deps: D) => (props: P) => Promise<R>

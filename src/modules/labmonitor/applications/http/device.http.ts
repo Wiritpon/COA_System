@@ -1,0 +1,85 @@
+import { Elysia } from "elysia";
+import { LabMonitorIoC } from "../../ioc";
+import { AuthMiddleware } from "../../../core/applications/http/middlewares/auth.middleware";
+import { PaginateDevice } from "../usecases/devices/paginateDevice";
+import { CreateDevice } from "../usecases/devices/createDevice";
+import { GetDevice } from "../usecases/devices/getDevice";
+import { UpdateDevice } from "../usecases/devices/updateDevice";
+import { DeleteDevice } from "../usecases/devices/deleteDevice";
+import { PaginateQueryDto } from "../../../../common/types";
+import { DeviceCreateDTO, DeviceUpdateDTO } from "../dtos/device.dto";
+import { t } from "elysia";
+
+const DeviceUseCase = new Elysia()
+    .use(LabMonitorIoC)
+    .decorate("paginateDevice", PaginateDevice({ deviceRepository: LabMonitorIoC.decorator.deviceRepository }))
+    .decorate("createDevice", CreateDevice({ deviceRepository: LabMonitorIoC.decorator.deviceRepository }))
+    .decorate("getDevice", GetDevice({ deviceRepository: LabMonitorIoC.decorator.deviceRepository }))
+    .decorate("updateDevice", UpdateDevice({ deviceRepository: LabMonitorIoC.decorator.deviceRepository }))
+    .decorate("deleteDevice", DeleteDevice({ deviceRepository: LabMonitorIoC.decorator.deviceRepository }))
+
+
+export const DeviceHttp = new Elysia({
+    detail: {
+        tags: ['api.devices']
+    }
+})
+    .use(AuthMiddleware)
+    .use(LabMonitorIoC)
+    .use(DeviceUseCase)
+    .group("/devices", (app) => app
+        .get("", ({ paginateDevice, query }) => paginateDevice({
+            page: query.page,
+            limit: query.limit,
+            filter: query.filter as any,
+            sort: query.sort as any,
+            withAudit: query.withAudit
+        }), {
+            query: PaginateQueryDto,
+            permission: ["labmonitor:read"]
+        })
+        .post("/filter", ({ paginateDevice, body }) => paginateDevice({
+            page: body.page,
+            limit: body.limit,
+            filter: body.filter as any,
+            sort: body.sort as any,
+            withAudit: body.withAudit
+        }), {
+            body: PaginateQueryDto,
+            permission: ["labmonitor:read"]
+        })
+        .post("", ({ createDevice, body, user }) => createDevice({
+            dto: body,
+            userId: user?.id
+        }), {
+            body: DeviceCreateDTO,
+            permission: ["labmonitor:write"]
+        })
+        .get("/:id", ({ getDevice, params }) => getDevice({
+            id: Number(params.id)
+        }), {
+            params: t.Object({
+                id: t.String()
+            }),
+            permission: ["labmonitor:read"]
+        })
+        .put("/:id", ({ updateDevice, params, body, user }) => updateDevice({
+            id: Number(params.id),
+            dto: body,
+            userId: user?.id
+        }), {
+            params: t.Object({
+                id: t.String()
+            }),
+            body: DeviceUpdateDTO,
+            permission: ["labmonitor:write"]
+        })
+        .delete("/:id", ({ deleteDevice, params }) => deleteDevice({
+            id: Number(params.id)
+        }), {
+            params: t.Object({
+                id: t.String()
+            }),
+            permission: ["labmonitor:delete"]
+        })
+    )
