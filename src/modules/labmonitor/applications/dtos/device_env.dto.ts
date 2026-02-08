@@ -38,4 +38,6 @@ export const DeviceEnvUpdateDTO = DeviceEnvResponseDTO
         type: true,
         value: true,
     })
+export const DeviceEnvCreateDTO = DeviceEnvUpdateDTO
+export type DeviceEnvCreateDTO = z.infer<typeof DeviceEnvCreateDTO>
 export type DeviceEnvUpdateDTO = z.infer<typeof DeviceEnvUpdateDTO>

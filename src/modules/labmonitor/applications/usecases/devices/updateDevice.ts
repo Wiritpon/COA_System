@@ -4,6 +4,7 @@ import { DeviceUpdateDTO, DeviceResponseDTO } from "../../dtos/device.dto";
 import { BusinessValidationError } from "../../../../../common/errors";
 import { DeviceAggsResponseDTO, DeviceAggsUpdateDTO } from "../../dtos/device.dto.aggs";
 import { IDeviceEnvRepository } from "../../../domains/repositories/device_env.repository";
+import { IDeviceSensorRepository } from "../../../domains/repositories/device_sensor.repository";
 import z from "zod";
 import { DEVICE_METADATA_TYPE } from "../../../domains/valueObject";
 import { AnyPgTransaction } from "../../../../../common/persistents/types";
@@ -11,6 +12,7 @@ import { AnyPgTransaction } from "../../../../../common/persistents/types";
 interface UpdateDeviceDeps {
     deviceRepository: IDeviceRepository
     deviceEnvRepository: IDeviceEnvRepository
+    deviceSensorRepository: IDeviceSensorRepository
 }
 
 interface UpdateDeviceProps {
@@ -87,44 +89,55 @@ export const UpdateDevice: TUsecase<UpdateDeviceDeps, UpdateDeviceProps, DeviceA
         return null;
     }
 
-    // const syncDeviceSensors = async (deviceId: number, sensors: DeviceAggsUpdateDTO['device_sensors']) => {
-    //     //check sensors is not duplicate
-    //     // i want to counnt sensors.sensor_id is duplicate or not
-    //     if (sensors) {
-    //         const sensorIds = new Set<string>();
-    //         for (const sensor of sensors) {
-    //             if (sensorIds.has(sensor.sensor_id)) {
-    //                 return IssueFactory({
-    //                     code: "VALIDATION_ERROR",
-    //                     message: "Duplicate sensor ID",
-    //                     path: "device_sensors"
-    //                 });
-    //             }
-    //             sensorIds.add(sensor.sensor_id);
-    //         }
-    //     }
+    const syncDeviceSensors = async (deviceId: number, sensors: DeviceAggsUpdateDTO['device_sensors'], transaction?: AnyPgTransaction) => {
+        const existingSensors = await deps.deviceSensorRepository.findAll({
+            parentId: deviceId,
+            transaction: transaction
+        });
+        const incomingIds = new Set(sensors?.filter(s => s.id).map(s => s.id) || []);
 
-    //     const existingSensors = await this.deviceSensorRepository.findAll(deviceId);
-    //     const incomingIds = new Set(sensors?.filter(s => s.id).map(s => s.id));
-    //     for (const existing of existingSensors) {
-    //         if (!incomingIds.has(existing.id)) {
-    //             await this.deviceSensorRepository.delete(deviceId, existing.id);
-    //         }
-    //     }
+        for (const existing of existingSensors) {
+            if (!incomingIds.has(existing.id)) {
+                await deps.deviceSensorRepository.delete({
+                    parentId: deviceId,
+                    id: existing.id,
+                    transaction: transaction
+                });
+            }
+        }
 
-    //     if (sensors) {
-    //         for (const sensor of sensors) {
-    //             if (sensor.id) {
-    //                 await this.deviceSensorRepository.update(deviceId, sensor.id, sensor);
-    //             } else {
-    //                 await this.deviceSensorRepository.create(deviceId, sensor);
-    //             }
-    //         }
-    //     }
+        if (sensors) {
+            for (const sensor of sensors) {
+                if (sensor.id) {
+                    await deps.deviceSensorRepository.update({
+                        parentId: deviceId,
+                        id: sensor.id,
+                        entity: {
+                            sensor_id: sensor.sensor_id,
+                            sensor_type: sensor.sensor_type,
+                            sensor_data_type: sensor.sensor_data_type,
+                            danger_status: sensor.danger_status,
+                        } as any,
+                        transaction: transaction
+                    });
+                } else {
+                    await deps.deviceSensorRepository.create({
+                        parentId: deviceId,
+                        entity: {
+                            device_id: deviceId,
+                            sensor_id: sensor.sensor_id!,
+                            sensor_type: sensor.sensor_type!,
+                            sensor_data_type: sensor.sensor_data_type!,
+                            danger_status: sensor.danger_status!,
+                        },
+                        transaction: transaction
+                    });
+                }
+            }
+        }
 
-
-    //     return null;
-    // }
+        return null;
+    }
 
     return deps.deviceRepository.transaction(async (tx) => {
         const validated = await DeviceAggsUpdateDTO
@@ -160,10 +173,12 @@ export const UpdateDevice: TUsecase<UpdateDeviceDeps, UpdateDeviceProps, DeviceA
         });
 
         await syncDeviceEnvs(props.id, validated.device_envs, tx as AnyPgTransaction);
+        await syncDeviceSensors(props.id, validated.device_sensors, tx as AnyPgTransaction);
 
         const deviceEnv = await deps.deviceEnvRepository.findAll({ parentId: props.id });
+        const deviceSensor = await deps.deviceSensorRepository.findAll({ parentId: props.id });
 
-        return DeviceAggsResponseDTO.parse({ ...device, device_envs: deviceEnv });
+        return DeviceAggsResponseDTO.parse({ ...device, device_envs: deviceEnv, device_sensors: deviceSensor });
     })
 }
 

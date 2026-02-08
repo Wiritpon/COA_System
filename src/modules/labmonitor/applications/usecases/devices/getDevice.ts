@@ -2,12 +2,13 @@ import { BusinessValidationError } from "../../../../../common/errors";
 import { TUsecase } from "../../../../../common/types";
 import { IDeviceRepository } from "../../../domains/repositories/device.repository";
 import { IDeviceEnvRepository } from "../../../domains/repositories/device_env.repository";
-import { DeviceResponseDTO } from "../../dtos/device.dto";
+import { IDeviceSensorRepository } from "../../../domains/repositories/device_sensor.repository";
 import { DeviceAggsResponseDTO } from "../../dtos/device.dto.aggs";
 
 interface GetDeviceDeps {
     deviceRepository: IDeviceRepository
-    deviceEnvRepository: IDeviceEnvRepository
+    deviceEnvRepository: IDeviceEnvRepository,
+    deviceSensorRepository: IDeviceSensorRepository
 }
 
 interface GetDeviceProps {
@@ -15,12 +16,10 @@ interface GetDeviceProps {
 }
 
 
-
-
-
-export const GetDevice: TUsecase<GetDeviceDeps, GetDeviceProps, DeviceResponseDTO> = (deps: GetDeviceDeps) => async (props: GetDeviceProps) => {
+export const GetDevice: TUsecase<GetDeviceDeps, GetDeviceProps, DeviceAggsResponseDTO> = (deps: GetDeviceDeps) => async (props: GetDeviceProps) => {
     const device = await deps.deviceRepository.findById({ id: props.id });
     const deviceEnv = await deps.deviceEnvRepository.findAll({ parentId: props.id });
+    const deviceSensor = await deps.deviceSensorRepository.findAll({ parentId: props.id });
     if (!device) {
         throw new BusinessValidationError([{
             path: ['id'],
@@ -29,5 +28,5 @@ export const GetDevice: TUsecase<GetDeviceDeps, GetDeviceProps, DeviceResponseDT
         }]);
     }
 
-    return DeviceAggsResponseDTO.parse({ ...device, device_envs: deviceEnv });
+    return DeviceAggsResponseDTO.parse({ ...device, device_envs: deviceEnv, device_sensors: deviceSensor });
 }

@@ -1,31 +1,81 @@
-import { TPaginateResult, TUsecase } from "../../../../../common/types";
+import { TUsecase } from "../../../../../common/types";
 import { IDeviceRepository } from "../../../domains/repositories/device.repository";
-import { DeviceCreateDTO, DeviceResponseDTO } from "../../dtos/device.dto";
+import { IDeviceEnvRepository } from "../../../domains/repositories/device_env.repository";
+import { IDeviceSensorRepository } from "../../../domains/repositories/device_sensor.repository";
+import { DeviceResponseDTO } from "../../dtos/device.dto";
+import { DeviceAggsCreateDTO, DeviceAggsResponseDTO } from "../../dtos/device.dto.aggs";
+import { DEVICE_METADATA_TYPE } from "../../../domains/valueObject";
 
 interface CreateDeviceDeps {
     deviceRepository: IDeviceRepository
+    deviceEnvRepository: IDeviceEnvRepository
+    deviceSensorRepository: IDeviceSensorRepository
 }
 
 interface CreateDeviceProps {
-    dto: DeviceCreateDTO
+    dto: DeviceAggsCreateDTO
     userId?: number
 }
 
-export const CreateDevice: TUsecase<CreateDeviceDeps, CreateDeviceProps, DeviceResponseDTO> = (deps: CreateDeviceDeps) => async (props: CreateDeviceProps) => {
-    const validated = await DeviceCreateDTO.parseAsync(props.dto);
+export const CreateDevice: TUsecase<CreateDeviceDeps, CreateDeviceProps, DeviceAggsResponseDTO> = (deps: CreateDeviceDeps) => async (props: CreateDeviceProps) => {
+    const validated = await DeviceAggsCreateDTO.parseAsync(props.dto);
 
-    // Ensure last_seen and description are at least null if not provided
-    const entity = {
-        ...validated,
-        description: validated.description ?? null,
-        last_seen: validated.last_seen ?? null,
-        raw_id: validated.raw_id ?? null,
-    };
+    return deps.deviceRepository.transaction(async (tx) => {
+        const device = await deps.deviceRepository.create({
+            entity: {
+                name: validated.name as any,
+                description: (validated.description ?? null) as any,
+                connection_status: validated.connection_status as any,
+                danger_status: validated.danger_status as any,
+                status: validated.status as any,
+                last_seen: (validated.last_seen ?? null) as any,
+                raw_id: (validated.raw_id ?? null) as any,
+            },
+            userId: props.userId,
+            transaction: tx
+        });
 
-    const device = await deps.deviceRepository.create({
-        entity,
-        userId: props.userId
+        const createdEnvs = [];
+        if (validated.device_envs) {
+            for (const env of validated.device_envs) {
+                const createdEnv = await deps.deviceEnvRepository.create({
+                    parentId: device.id,
+                    entity: {
+                        device_id: device.id,
+                        key: env.key,
+                        type: env.type as DEVICE_METADATA_TYPE,
+                        value: env.value
+                    },
+                    transaction: tx,
+                    userId: props.userId
+                });
+                createdEnvs.push(createdEnv);
+            }
+        }
+
+        const createdSensors = [];
+        if (validated.device_sensors) {
+            for (const sensor of validated.device_sensors) {
+                const createdSensor = await deps.deviceSensorRepository.create({
+                    parentId: device.id,
+                    entity: {
+                        device_id: device.id,
+                        sensor_id: sensor.sensor_id,
+                        sensor_type: sensor.sensor_type,
+                        sensor_data_type: sensor.sensor_data_type,
+                        danger_status: sensor.danger_status,
+                    },
+                    transaction: tx,
+                    userId: props.userId
+                });
+                createdSensors.push(createdSensor);
+            }
+        }
+
+        return DeviceAggsResponseDTO.parse({
+            ...device,
+            device_envs: createdEnvs,
+            device_sensors: createdSensors
+        });
     });
-
-    return DeviceResponseDTO.parse(device);
 }

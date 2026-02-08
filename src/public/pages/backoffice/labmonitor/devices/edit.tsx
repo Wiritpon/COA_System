@@ -5,8 +5,8 @@ import { FaEdit, FaPlus, FaTrash } from "react-icons/fa";
 import { useNavigate, useParams } from "react-router";
 import { client, fetcher } from "../../../../../client";
 import { DeviceCreateDTO } from "../../../../../modules/labmonitor/applications/dtos/device.dto";
-import { DeviceAggsUpdateDTO } from "../../../../../modules/labmonitor/applications/dtos/device.dto.aggs";
-import { DEVICE_CONNECTION_STATUS, DEVICE_DANGER_STATUS, DEVICE_METADATA_TYPE, DEVICE_STATUS } from "../../../../../modules/labmonitor/domains/valueObject";
+import { DeviceAggsCreateDTO, DeviceAggsUpdateDTO } from "../../../../../modules/labmonitor/applications/dtos/device.dto.aggs";
+import { DEVICE_CONNECTION_STATUS, DEVICE_DANGER_STATUS, DEVICE_METADATA_TYPE, DEVICE_SENSOR_DATA_TYPE, DEVICE_SENSOR_TYPE, DEVICE_STATUS, DeviceSensorTypeMap } from "../../../../../modules/labmonitor/domains/valueObject";
 import { DeleteDropdownItem } from "../../../../components/Datatables/deleteDropdownItem";
 import { ZZBYFieldSelect, ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper } from "../../../../components/ZZBYForm";
 import { createColumnHelper, getCoreRowModel, useReactTable } from "@tanstack/react-table";
@@ -126,9 +126,6 @@ function DeviceEnvChildTable({ form }: any) {
                             label="Type"
                             selectedKeys={[newEnv.type]}
                             onChange={(e) => setNewEnv({ ...newEnv, type: e.target.value })}
-                            popoverProps={{
-                                portalContainer: modalBodyRef.current || undefined
-                            }}
                         >
                             <SelectItem aria-label="Text" key={DEVICE_METADATA_TYPE.TEXT}>Text</SelectItem>
                             <SelectItem aria-label="Number" key={DEVICE_METADATA_TYPE.NUMBER}>Number</SelectItem>
@@ -138,6 +135,7 @@ function DeviceEnvChildTable({ form }: any) {
                     </>)}
 
                     form={form} name="device_envs" addModal={addModal}
+                    initialValue={{ key: '', type: DEVICE_METADATA_TYPE.TEXT as string, value: '' }}
                     columns={
                         [
                             columnHelper.accessor("key", { header: "Key" }),
@@ -160,45 +158,83 @@ function DeviceSensorChildTable({ form }: any) {
     const addModal = useDisclosure();
     const columnHelper = createColumnHelper<any>();
 
+    const dangerStatusOptions = Object.values(DEVICE_DANGER_STATUS).map(v => ({ label: v.toUpperCase(), value: v }));
+    const sensorTypeOptions = Object.values(DEVICE_SENSOR_TYPE).map(v => ({ label: DeviceSensorTypeMap[v], value: v }));
+    const sensorDataTypeOptions = Object.values(DEVICE_SENSOR_DATA_TYPE).map(v => ({ label: v.toUpperCase(), value: v }));
+
     return (
         <Card>
             <CardHeader className="font-bold">
-                Device Environment
+                Device Sensors
             </CardHeader>
             <CardBody className="flex flex-col gap-3">
                 <BasicChildTable
-
-                    modalForm={(newEnv, setNewEnv, modalBodyRef) => (<>
-                        <Input label="Key" value={newEnv.key} onChange={(e) => setNewEnv({ ...newEnv, key: e.target.value })} />
+                    modalForm={(newSensor, setNewSensor, modalBodyRef) => (<>
+                        <Input
+                            label="Sensor ID"
+                            placeholder="e.g. DHT11_1"
+                            value={newSensor.sensor_id}
+                            onChange={(e) => setNewSensor({ ...newSensor, sensor_id: e.target.value })}
+                        />
                         <Select
-                            aria-label="Select Metadata"
-                            label="Type"
-                            selectedKeys={[newEnv.type]}
-                            onChange={(e) => setNewEnv({ ...newEnv, type: e.target.value })}
-                            popoverProps={{
-                                portalContainer: modalBodyRef.current || undefined
-                            }}
+                            label="Sensor Type"
+                            selectedKeys={[newSensor.sensor_type]}
+                            onChange={(e) => setNewSensor({ ...newSensor, sensor_type: e.target.value })}
                         >
-                            <SelectItem aria-label="Text" key={DEVICE_METADATA_TYPE.TEXT}>Text</SelectItem>
-                            <SelectItem aria-label="Number" key={DEVICE_METADATA_TYPE.NUMBER}>Number</SelectItem>
-                            <SelectItem aria-label="Boolean" key={DEVICE_METADATA_TYPE.BOOLEAN}>Boolean</SelectItem>
+                            {sensorTypeOptions.map((opt) => (
+                                <SelectItem key={opt.value}>{opt.label}</SelectItem>
+                            ))}
                         </Select>
-                        <Input label="Value" value={newEnv.value} onChange={(e) => setNewEnv({ ...newEnv, value: e.target.value })} />
+                        <Select
+                            label="Data Type"
+                            selectedKeys={[newSensor.sensor_data_type]}
+                            onChange={(e) => setNewSensor({ ...newSensor, sensor_data_type: e.target.value })}
+                        >
+                            {sensorDataTypeOptions.map((opt) => (
+                                <SelectItem key={opt.value}>{opt.label}</SelectItem>
+                            ))}
+                        </Select>
+                        <Select
+                            label="Danger Status"
+                            selectedKeys={[newSensor.danger_status]}
+                            onChange={(e) => setNewSensor({ ...newSensor, danger_status: e.target.value })}
+                        >
+                            {dangerStatusOptions.map((opt) => (
+                                <SelectItem key={opt.value}>{opt.label}</SelectItem>
+                            ))}
+                        </Select>
                     </>)}
 
-                    form={form} name="device_envs" addModal={addModal}
+                    form={form} name="device_sensors" addModal={addModal}
+                    initialValue={{
+                        sensor_id: '',
+                        sensor_type: DEVICE_SENSOR_TYPE.TEMP,
+                        sensor_data_type: DEVICE_SENSOR_DATA_TYPE.NUMBER,
+                        danger_status: DEVICE_DANGER_STATUS.NORMAL
+                    }}
                     columns={
                         [
-                            columnHelper.accessor("key", { header: "Key" }),
-                            columnHelper.accessor("type", { header: "Type" }),
-                            columnHelper.accessor("value", { header: "Value" }),
+                            columnHelper.accessor("sensor_id", { header: "Sensor ID" }),
+                            columnHelper.accessor("sensor_type", {
+                                header: "Type",
+                                cell: (cell) => DeviceSensorTypeMap[cell.getValue() as DEVICE_SENSOR_TYPE] || cell.getValue()
+                            }),
+                            columnHelper.accessor("sensor_data_type", { header: "Data Type" }),
+                            columnHelper.accessor("danger_status", {
+                                header: "Status",
+                                cell: (cell) => (
+                                    <span className={`capitalize ${cell.getValue() === DEVICE_DANGER_STATUS.DANGER ? 'text-danger font-bold' : cell.getValue() === DEVICE_DANGER_STATUS.WARNING ? 'text-warning' : ''}`}>
+                                        {cell.getValue()}
+                                    </span>
+                                )
+                            }),
                         ]
                     } />
             </CardBody>
             <CardFooter>
                 <Button onPress={addModal.onOpen}>
                     <FaPlus />
-                    Add Environment
+                    Add Sensor
                 </Button>
             </CardFooter>
         </Card>
@@ -210,13 +246,21 @@ interface BasicChildTableProps {
     name: string;
     addModal: ReturnType<typeof useDisclosure>;
     columns: any[];
+    initialValue: any;
     modalForm: (newEnv: any, setNewEnv: (newEnv: any) => void, modalBodyRef: React.RefObject<HTMLDivElement | null>) => ReactNode
 }
-export function BasicChildTable({ form, name, addModal, columns, modalForm }: BasicChildTableProps) {
+export function BasicChildTable({ form, name, addModal, columns, initialValue, modalForm }: BasicChildTableProps) {
     const { isOpen, onOpen, onOpenChange, onClose } = addModal;
-    const [newEnv, setNewEnv] = useState({ key: '', type: DEVICE_METADATA_TYPE.TEXT as string, value: '' });
+    const [newEnv, setNewEnv] = useState(initialValue);
     const [editingIndex, setEditingIndex] = useState<number | null>(null);
     const modalBodyRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        if (!isOpen) {
+            setNewEnv(initialValue);
+            setEditingIndex(null);
+        }
+    }, [isOpen]);
 
     // 1. Get the field instance
     const field: any = useField({ form, name });
@@ -328,7 +372,6 @@ export function BasicChildTable({ form, name, addModal, columns, modalForm }: Ba
                                     setEditingIndex(null);
                                     field.handleBlur()
                                     field.validate('submit');
-                                    setNewEnv({ key: '', type: DEVICE_METADATA_TYPE.TEXT as string, value: '' });
                                     onClose();
                                 }}>
                                     Save
@@ -354,7 +397,7 @@ export default function DeviceEdit() {
     let formProps: ZZBYFormGeneratorWrapperProps<any>
     let queryKey = mode === "EDIT" ? ['device', id] : ['devices']
     let entityName = "Device"
-    let validatorsOnSubmit = mode === "EDIT" ? DeviceAggsUpdateDTO : DeviceCreateDTO
+    let validatorsOnSubmit = mode === "EDIT" ? DeviceAggsUpdateDTO : DeviceAggsCreateDTO
 
     const itemQuery = useQuery({
         queryKey: queryKey,
@@ -393,7 +436,8 @@ export default function DeviceEdit() {
                 connection_status: deviceData.connection_status,
                 danger_status: deviceData.danger_status,
                 raw_id: deviceData.raw_id,
-                device_envs: deviceData.device_envs
+                device_envs: deviceData.device_envs,
+                device_sensors: deviceData.device_sensors
             },
             validators: {
                 onSubmit: validatorsOnSubmit
@@ -420,7 +464,8 @@ export default function DeviceEdit() {
                 connection_status: DEVICE_CONNECTION_STATUS.OFFLINE,
                 danger_status: DEVICE_DANGER_STATUS.NORMAL,
                 raw_id: null,
-                device_envs: []
+                device_envs: [],
+                device_sensors: []
             },
             validators: {
                 onSubmit: validatorsOnSubmit
