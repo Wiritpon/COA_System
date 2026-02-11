@@ -7,6 +7,7 @@ import DashboardLayout from "./layouts/DashboardLayout";
 import Dashboard from "./pages/backoffice/dashboard/dashboard";
 import SystemRoutes from "./pages/backoffice/system/routes";
 import LabMonitorRoutes from "./pages/backoffice/labmonitor/routes";
+import ProfileEdit from "./pages/backoffice/profile";
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
 
 function AppContent() {
@@ -24,6 +25,7 @@ function AppContent() {
                     </Route>
                     <Route path="backoffice" element={<DashboardLayout />}>
                         <Route index element={<Dashboard />} />
+                        <Route path="profile" element={<ProfileEdit />} />
                         {SystemRoutes()}
                         {LabMonitorRoutes()}
                     </Route>

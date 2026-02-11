@@ -41,10 +41,6 @@ export default function UserDropdown() {
             <DropdownTrigger>
                 <User
                     as="button"
-                    // avatarProps={{
-                    //     isBordered: true,
-                    //     src: "https://i.pravatar.cc/150?u=" + me?.user?.id,
-                    // }}
                     className="transition-transform"
                     description={me?.user?.email}
                     name={me?.user?.username}
@@ -57,7 +53,7 @@ export default function UserDropdown() {
                         <p className="font-semibold">{me?.user?.email}</p>
                     </DropdownItem>
                 </DropdownSection>
-                <DropdownItem key="edit-profile" onPress={() => navigate(`/backoffice/system/users/${me?.user?.id}`)}>
+                <DropdownItem key="edit-profile" onPress={() => navigate(`/backoffice/profile`)}>
                     Edit Profile
                 </DropdownItem>
                 <DropdownItem key="logout" color="danger" className="text-danger" onPress={() => logoutMutation.mutate()}>

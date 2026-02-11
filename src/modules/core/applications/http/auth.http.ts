@@ -2,7 +2,9 @@ import { Elysia } from "elysia";
 import { CoreIoC } from "../../ioc";
 import { LoginUseCase } from "../usecases/auth/login";
 import { LogoutUseCase } from "../usecases/auth/logout";
+import { UpdateUser } from "../usecases/users/updateUser";
 import { loginDto, loginResponseDto } from "../dtos/auth.dto";
+import { UserUpdateDto } from "../dtos/user.dto";
 import z from "zod";
 import { AuthMiddleware } from "./middlewares/auth.middleware";
 
@@ -14,6 +16,9 @@ export const AuthUseCase = new Elysia()
     }))
     .decorate("Logout", LogoutUseCase({
         sessionRepository: CoreIoC.decorator.sessionRepository
+    }))
+    .decorate("UpdateProfile", UpdateUser({
+        userRepository: CoreIoC.decorator.userRepository
     }))
 
 export const AuthHttp = new Elysia({
@@ -82,6 +87,18 @@ export const AuthHttp = new Elysia({
                 permissions
             }
         }, {
-            permission: ["guest"]
+            permission: ["anyone"]
+        })
+        .put('/me', async ({ user, body, UpdateProfile }) => {
+            if (!user) throw new Error("Unauthorized")
+            const result = await UpdateProfile({
+                id: user.id,
+                userUpdateDto: body,
+                userId: user.id
+            })
+            return result
+        }, {
+            body: UserUpdateDto,
+            permission: ["anyone"]
         })
     )
