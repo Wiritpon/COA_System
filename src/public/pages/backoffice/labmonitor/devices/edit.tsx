@@ -194,13 +194,38 @@ function DeviceSensorChildTable({ form }: any) {
                                 <SelectItem key={opt.value}>{opt.label}</SelectItem>
                             ))}
                         </Select>
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <Input
+                                label="Normal Min"
+                                placeholder="Min value"
+                                type="number"
+                                value={newSensor.normalMin?.toString() ?? ''}
+                                onChange={(e) => setNewSensor({
+                                    ...newSensor,
+                                    normalMin: e.target.value ? parseFloat(e.target.value) : null
+                                })}
+                            />
+                            <Input
+                                label="Normal Max"
+                                placeholder="Max value"
+                                type="number"
+                                value={newSensor.normalMax?.toString() ?? ''}
+                                onChange={(e) => setNewSensor({
+                                    ...newSensor,
+                                    normalMax: e.target.value ? parseFloat(e.target.value) : null
+                                })}
+                            />
+                        </div>
                     </>)}
 
                     form={form} name="device_sensors" addModal={addModal}
                     initialValue={{
                         sensor_id: '',
                         sensor_type: DEVICE_SENSOR_TYPE.TEMP,
-                        danger_status: DEVICE_DANGER_STATUS.NORMAL
+                        danger_status: DEVICE_DANGER_STATUS.NORMAL,
+                        normalMin: null,
+                        normalMax: null
                     }}
                     columns={
                         [
@@ -217,6 +242,14 @@ function DeviceSensorChildTable({ form }: any) {
                                         {cell.getValue()}
                                     </span>
                                 )
+                            }),
+                            columnHelper.accessor("normalMin", {
+                                header: "Min",
+                                cell: (cell) => <span className="font-mono text-sm">{cell.getValue() ?? '-'}</span>
+                            }),
+                            columnHelper.accessor("normalMax", {
+                                header: "Max",
+                                cell: (cell) => <span className="font-mono text-sm">{cell.getValue() ?? '-'}</span>
                             }),
                         ]
                     } />

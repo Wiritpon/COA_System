@@ -10,6 +10,8 @@ import { PROCESS_STATUS } from "../../../domains/valueObject";
 import { DeviceSensorDataRawCreateDTO, DeviceSensorDataRawResponseDTO } from "../../dtos/device_sensor_data_raw.dto";
 import { UpdateLastSeenUseCase } from "../devices/updateLastSeen";
 import { ProcessSensorData } from "../deviceSensorData/proessDeviceSensorData";
+import { CalculateSensorDangerStatus } from "../deviceSensorData/checkSensorThreshold";
+import { UpdateSensorStatus } from "../deviceSensorData/updateSensorStatus";
 
 interface CreateDeviceSensorDataRawDeps {
     deviceSensorDataRawRepository: IDeviceSensorDataRawRepository
@@ -119,6 +121,16 @@ const ProcessRawSubUsecase = (deps: ProcessRawSubUsecaseDeps) => async ({ entity
                 if (!(processed.process_value_number || processed.process_value_text)) {
                     continue;
                 }
+
+                // Calculate danger status before creating (pass sensor to avoid query)
+                const dangerStatus = await CalculateSensorDangerStatus(
+                    deps.deviceSensorRepository,
+                    device_id,
+                    sensor_id,
+                    processed.process_value_number ?? undefined,
+                    sensor // Pass existing sensor entity to avoid query
+                );
+
                 let newEntity = {
                     ...entity,
                     ...processed,
@@ -128,14 +140,28 @@ const ProcessRawSubUsecase = (deps: ProcessRawSubUsecaseDeps) => async ({ entity
                     sensor_type: sensor.sensor_type,
                     sensor_timestamp: entity.createdAt,
                     raw_value: values[sensor_id],
-                    raw_id: entity.id
+                    raw_id: entity.id,
+                    dangerStatus: dangerStatus,
                 }
+
 
                 let result = await deps.deviceSensorDataRepository.create({
                     entity: newEntity,
                     userId: entity.createdBy ?? undefined,
                     transaction: transaction
                 })
+
+                // Update sensor danger_status using helper (pass sensor to avoid query)
+                await UpdateSensorStatus({
+                    deviceSensorRepository: deps.deviceSensorRepository,
+                    deviceId: device_id,
+                    sensorId: sensor_id,
+                    dangerStatus: dangerStatus,
+                    userId: entity.createdBy ?? undefined,
+                    transaction: transaction,
+                    sensor: sensor // Pass existing sensor entity to avoid query
+                });
+
                 processed_success_data.push(result)
             }
             console.log("end process")

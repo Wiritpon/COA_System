@@ -63,6 +63,8 @@ export const CreateDevice: TUsecase<CreateDeviceDeps, CreateDeviceProps, DeviceA
                         sensor_id: sensor.sensor_id,
                         sensor_type: sensor.sensor_type,
                         danger_status: sensor.danger_status,
+                        normalMin: sensor.normalMin ?? undefined,
+                        normalMax: sensor.normalMax ?? undefined,
                     },
                     transaction: tx,
                     userId: props.userId

@@ -7,4 +7,6 @@ export type DeviceSensorEntity = JustEntity & {
     device_id: number;
     sensor_type: DEVICE_SENSOR_TYPE;
     danger_status: DEVICE_DANGER_STATUS;
+    normalMin?: number;
+    normalMax?: number;
 } & BaseEntity & TimestampEntity & AuditEntity

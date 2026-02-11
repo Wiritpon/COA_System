@@ -1,6 +1,7 @@
 import { doublePrecision, index, integer, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { devices_sensors_data_raw } from "./device_sensor_data_raw.pg.schema";
-import { sensor_type_enum } from "./enums.pg.schema";
+import { danger_status_enum, sensor_type_enum } from "./enums.pg.schema";
+import { DEVICE_DANGER_STATUS } from "../../../domains/valueObject";
 
 export const devices_sensors_data = pgTable('devices_sensors_data', {
     id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
@@ -12,6 +13,7 @@ export const devices_sensors_data = pgTable('devices_sensors_data', {
     process_value_number: doublePrecision('process_value_number'),
     process_value_text: varchar('process_value_text'),
     raw_id: integer('raw_id').references(() => devices_sensors_data_raw.id, { onDelete: 'set null' }),
+    dangerStatus: danger_status_enum('danger_status').default(DEVICE_DANGER_STATUS.NORMAL).notNull(),
 
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),

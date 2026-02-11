@@ -3,15 +3,19 @@ import { IDeviceSensorDataRepository } from "../../../domains/repositories/devic
 import { DeviceSensorDataCreateDTO, DeviceSensorDataResponseDTO } from "../../dtos/device_sensor_data.dto";
 import { IDeviceRepository } from "../../../domains/repositories/device.repository";
 import { IDeviceEnvRepository } from "../../../domains/repositories/device_env.repository";
+import { IDeviceSensorRepository } from "../../../domains/repositories/device_sensor.repository";
 import { DeviceEnvEntity } from "../../../domains/entities/device_env.entity";
 import { ProcessSensorData, ProcessSensorNeedEnv } from "./proessDeviceSensorData";
 import { BusinessValidationError } from "../../../../../common/errors";
 import { DeviceEntity } from "../../../domains/entities/device.entity";
+import { CalculateSensorDangerStatus } from "./checkSensorThreshold";
+import { UpdateSensorStatus } from "./updateSensorStatus";
 
 interface CreateDeviceSensorDataDeps {
     deviceSensorDataRepository: IDeviceSensorDataRepository
     deviceRepository: IDeviceRepository
     deviceEnvRepository: IDeviceEnvRepository
+    deviceSensorRepository: IDeviceSensorRepository
 }
 
 interface CreateDeviceSensorDataProps {
@@ -41,6 +45,14 @@ export const CreateDeviceSensorData: TUsecase<CreateDeviceSensorDataDeps, Create
         envs: envs,
     })
 
+    // Calculate danger status before creating
+    const dangerStatus = await CalculateSensorDangerStatus(
+        deps.deviceSensorRepository,
+        deivce.id,
+        props.dto.sensor_id,
+        processed.process_value_number ?? undefined
+    );
+
     const result = await deps.deviceSensorDataRepository.create({
         entity: {
             device_id: deivce.id,
@@ -48,7 +60,17 @@ export const CreateDeviceSensorData: TUsecase<CreateDeviceSensorDataDeps, Create
             sensor_timestamp: new Date(props.dto.sensor_timestamp),
             ...processed,
             raw_id: props.dto.raw_id ? props.dto.raw_id : undefined,
+            dangerStatus: dangerStatus,
         },
+        userId: props.userId
+    });
+
+    // Update sensor danger_status
+    await UpdateSensorStatus({
+        deviceSensorRepository: deps.deviceSensorRepository,
+        deviceId: deivce.id,
+        sensorId: props.dto.sensor_id,
+        dangerStatus: dangerStatus,
         userId: props.userId
     });
 

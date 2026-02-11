@@ -116,6 +116,8 @@ export const UpdateDevice: TUsecase<UpdateDeviceDeps, UpdateDeviceProps, DeviceA
                             sensor_id: sensor.sensor_id,
                             sensor_type: sensor.sensor_type,
                             danger_status: sensor.danger_status,
+                            normalMin: sensor.normalMin ?? undefined,
+                            normalMax: sensor.normalMax ?? undefined,
                         } as any,
                         transaction: transaction
                     });
@@ -127,6 +129,8 @@ export const UpdateDevice: TUsecase<UpdateDeviceDeps, UpdateDeviceProps, DeviceA
                             sensor_id: sensor.sensor_id!,
                             sensor_type: sensor.sensor_type!,
                             danger_status: sensor.danger_status!,
+                            normalMin: sensor.normalMin ?? undefined,
+                            normalMax: sensor.normalMax ?? undefined,
                         },
                         transaction: transaction
                     });

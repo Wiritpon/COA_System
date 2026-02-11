@@ -8,6 +8,8 @@ export const DeviceSensorResponseDTO = z.object({
     device_id: z.number(),
     sensor_type: z.enum(DEVICE_SENSOR_TYPE),
     danger_status: z.enum(DEVICE_DANGER_STATUS),
+    normalMin: z.number().nullable().optional(),
+    normalMax: z.number().nullable().optional(),
     createdAt: z.date(),
     updatedAt: z.date(),
     deletedAt: z.date().nullable(),
@@ -23,6 +25,8 @@ export const DeviceSensorCreateDTO = z.object({
     sensor_id: z.string().min(1, "Sensor ID is required"),
     sensor_type: z.enum(DEVICE_SENSOR_TYPE),
     danger_status: z.enum(DEVICE_DANGER_STATUS).default(DEVICE_DANGER_STATUS.NORMAL),
+    normalMin: z.number().nullable().optional(),
+    normalMax: z.number().nullable().optional(),
 })
 
 export type DeviceSensorCreateDTO = z.infer<typeof DeviceSensorCreateDTO>

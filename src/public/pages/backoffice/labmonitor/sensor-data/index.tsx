@@ -31,6 +31,19 @@ const colDefs: EntityColumn<DeviceSensorDataEntity>[] = [
         header: "Type",
         cell: (info) => <Chip size="sm" variant="flat">{info.getValue()}</Chip>,
     },
+    {
+        key: "dangerStatus",
+        header: "Status",
+        cell: (info) => {
+            const status = info.getValue();
+            const colorMap = {
+                'normal': 'success',
+                'warning': 'warning',
+                'danger': 'danger'
+            } as const;
+            return <Chip size="sm" color={colorMap[status as keyof typeof colorMap] || 'default'} variant="flat" className="capitalize">{status}</Chip>;
+        },
+    },
 
     {
         key: "process_value_number",

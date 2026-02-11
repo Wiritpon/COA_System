@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEVICE_SENSOR_TYPE } from "../../domains/valueObject";
+import { DEVICE_DANGER_STATUS, DEVICE_SENSOR_TYPE } from "../../domains/valueObject";
 
 export const DeviceSensorDataResponseDTO = z.object({
     id: z.number(),
@@ -11,6 +11,7 @@ export const DeviceSensorDataResponseDTO = z.object({
     process_value_number: z.number().nullable(),
     process_value_text: z.string().nullable(),
     raw_id: z.union([z.number(), z.null()]),
+    dangerStatus: z.enum(DEVICE_DANGER_STATUS),
     createdAt: z.date(),
     updatedAt: z.date(),
     deletedAt: z.date().nullable(),

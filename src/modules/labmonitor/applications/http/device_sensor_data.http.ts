@@ -17,7 +17,8 @@ const DeviceSensorDataUsecase = new Elysia()
     .decorate("createData", CreateDeviceSensorData({
         deviceRepository: LabMonitorIoC.decorator.deviceRepository,
         deviceSensorDataRepository: LabMonitorIoC.decorator.deviceSensorDataRepository,
-        deviceEnvRepository: LabMonitorIoC.decorator.deviceEnvRepository
+        deviceEnvRepository: LabMonitorIoC.decorator.deviceEnvRepository,
+        deviceSensorRepository: LabMonitorIoC.decorator.deviceSensorRepository
     }))
     .decorate("getData", GetDeviceSensorData({ deviceSensorDataRepository: LabMonitorIoC.decorator.deviceSensorDataRepository }))
     .decorate("updateData", UpdateDeviceSensorData({
