@@ -3,7 +3,9 @@
   "version": "1.0.50",
   "scripts": {
     "test": "bun test ./tests",
-    "dev": "bun run --watch src/index.ts"
+    "dev": "bun run --watch src/index.ts",
+    "cron": "bun run --watch src/cron.ts",
+    "healthcheck": "bun run src/modules/labmonitor/applications/cli/healthCheck.cli.ts"
   },
   "dependencies": {
     "@clack/prompts": "^1.0.0",
