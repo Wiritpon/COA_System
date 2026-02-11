@@ -7,7 +7,7 @@ import {
 } from "react-icons/fi";
 import { Button, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, Tooltip } from "@heroui/react";
 import { useSidebar } from "../../providers/SidebarProvider";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { moduleMenus } from "../../config/moduleMenus";
 import { useAppModuleStore } from "../../stores/useAppModuleStore";
 
@@ -59,6 +59,14 @@ export default function Sidebar() {
     const { currentModuleKey, setModuleKey } = useAppModuleStore();
     const navigate = useNavigate();
     const currentItems = moduleMenus.find(m => m.key === currentModuleKey)?.children || moduleMenus[0].children;
+
+    const route = useLocation();
+    const handlePress = (item: any) => {
+        if (item.route && location.pathname !== item.route) {
+            navigate(item.route);
+        }
+    };
+
 
     return (
         <motion.aside
@@ -126,10 +134,11 @@ export default function Sidebar() {
                                 isDisabled={isOpen}
                                 closeDelay={0}
                             >
-                                <li onClick={() => navigate(item.route || '')}
+                                <li onClick={() => handlePress(item)}
                                     className={`
-                                        flex items-center cursor-pointer rounded-lg mx-2 transition-colors duration-200 hover:bg-gray-100 text-gray-700
+                                        flex items-center cursor-pointer rounded-lg mx-2 transition-colors duration-200  
                                         ${isOpen ? "px-3 py-2 justify-start" : "p-2 justify-center"}
+                                        ${route.pathname === item.route ? "bg-primary hover:bg-blue-500" : "text-gray-700 hover:bg-gray-100"}
                                     `}
                                 >
                                     <item.icon size={20} className="flex-shrink-0" />
@@ -140,7 +149,10 @@ export default function Sidebar() {
                                                 initial="closed"
                                                 animate="open"
                                                 exit="closed"
-                                                className="ml-3 overflow-hidden font-medium text-sm"
+                                                className={`
+                                                ml-3 overflow-hidden font-medium text-sm
+                                                ${route.pathname === item.route ? "text-white hover:text-white" : ""}
+                                                `}
                                             >
                                                 {item.name}
                                             </motion.span>
