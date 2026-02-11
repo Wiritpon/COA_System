@@ -24,9 +24,10 @@ async function main() {
             }
         })
 
+
     const selectedModule = await p.select({
         message: 'Select a module',
-        options: cliTools.map(cliTool => {
+        options: cliTools.filter(cliTool => cliTool.cliTools.length > 0).map(cliTool => {
             return {
                 value: cliTool.module,
                 label: cliTool.module
