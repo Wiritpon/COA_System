@@ -8,6 +8,12 @@ export default function LabMonitorMenu(): ModuleMenu {
         icon: FiActivity,
         children: [
             {
+                key: 'dashboard',
+                name: 'Dashboard',
+                icon: FiActivity,
+                route: '/backoffice/labmonitor'
+            },
+            {
                 key: 'devices',
                 name: 'Devices',
                 icon: FiBox,
