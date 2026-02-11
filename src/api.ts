@@ -7,6 +7,7 @@ import { BusinessValidationError } from "./common/errors";
 import { DeviceHttp } from "./modules/labmonitor/applications/http/device.http";
 import { DeviceSensorDataRawHttp } from "./modules/labmonitor/applications/http/device_sensor_data_raw.http";
 import { DeviceSensorDataHttp } from "./modules/labmonitor/applications/http/device_sensor_data.http";
+import { ConfigHttp } from "./modules/config/applications/http/config.http";
 
 const api = new Elysia({ prefix: "/api" })
     .error({
@@ -30,6 +31,7 @@ const api = new Elysia({ prefix: "/api" })
     .use(DeviceHttp)
     .use(DeviceSensorDataRawHttp)
     .use(DeviceSensorDataHttp)
+    .use(ConfigHttp)
     .get("", () => "hello world")
 
 export default api
