@@ -86,6 +86,17 @@ export const GenericDataTable = <T extends JustEntity>({
                     >
                         {filterFormDefs && filterFormDefs.map((def, index) => {
                             const Widget = filterForMapping[def.widget]
+                            if (def.widget === "numberCompound") {
+                                return (<div key={`${def.widget}-${def.name}-${index}`}>
+                                    <Widget
+                                        formObj={filterForm}
+                                        name={`filter.${def.name}`}
+                                        label={def.label}
+                                        mutate={debouncedMutate}
+                                        options={def.options}
+                                    />
+                                </div>)
+                            }
                             return (
                                 <div key={`${def.widget}-${def.name}-${index}`}>
                                     <Widget
@@ -93,6 +104,7 @@ export const GenericDataTable = <T extends JustEntity>({
                                         name={`filter.${def.name}.value`}
                                         label={def.label}
                                         mutate={debouncedMutate}
+                                        options={def.options}
                                     />
                                 </div>
                             )

@@ -4,14 +4,18 @@ import { SidebarProvider } from "../providers/SidebarProvider";
 
 import { Navbar, NavbarBrand, NavbarContent } from "@heroui/react";
 import Sidebar from "../components/Sidebar/Sidebar";
+import UserDropdown from "../components/UserDropdown";
 
 function NavbarComponent() {
     return (
         <Navbar isBordered maxWidth="full" className="bg-white border-b border-gray-200">
-            <NavbarContent>
+            <NavbarContent justify="start">
                 <NavbarBrand>
                     <h1 className="text-xl font-semibold text-gray-800">Application</h1>
                 </NavbarBrand>
+            </NavbarContent>
+            <NavbarContent justify="end">
+                <UserDropdown />
             </NavbarContent>
         </Navbar>
     )

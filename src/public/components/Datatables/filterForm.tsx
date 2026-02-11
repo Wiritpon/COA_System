@@ -1,24 +1,113 @@
-import { DateRangePicker, Input } from "@heroui/react"
+import { DateRangePicker, Input, NumberInput, Select, SelectItem } from "@heroui/react"
 import { getLocalTimeZone, parseAbsolute, toCalendarDate } from "@internationalized/date"
+import { TFilterOperator, TFilterOperatorList } from "../../../common/types"
 
 export interface FilterTextInputProps {
     formObj: any
     name: string,
     label: string,
-    mutate: () => void
+    mutate: () => void,
+    options?: { label: string, value: string }[]
 }
 
-export type FilterFormWidgets = "text" | "dateRange"
+export type FilterFormWidgets = "text" | "dateRange" | "select" | "numberCompound"
 
 export type FilterFormDefs = {
     widget: FilterFormWidgets
     label: string
     name: string
+    options?: { label: string, value: string }[]
 }
 
 export const filterForMapping: Record<FilterFormWidgets, (props: FilterTextInputProps) => React.ReactNode> = {
     text: FilterTextInput,
-    dateRange: FilterDateRangeInput
+    dateRange: FilterDateRangeInput,
+    select: FilterSelectInput,
+    numberCompound: FilterNumberCompoundInput
+}
+
+export function FilterNumberCompoundInput({ formObj, name, label, mutate }: FilterTextInputProps) {
+
+    return (
+        <formObj.Field name={name}
+            children={(field: any) => {
+                console.log("field", field)
+                return (
+                    <div className="flex flex-row gap-0">
+
+                        <Select aria-label="operator"
+                            label="OP"
+                            size="sm"
+                            className="w-1/4 min-w-[5rem]"
+                            radius="none"
+                            classNames={{
+                                trigger: "rounded-l-md rounded-r-none border-r-0 shadow-none",
+                                selectorIcon: "hidden"
+                            }}
+                            selectorIcon={<></>}
+
+                            selectedKeys={field.state.value.operator ? [field.state.value.operator] : []}
+                            onSelectionChange={(keys) => {
+                                // HeroUI returns a Set of keys; we extract the first one
+                                const selectedValue = Array.from(keys)[0] as string;
+                                field.handleChange({ ...field.state.value, operator: selectedValue });
+                                mutate()
+
+                            }}
+                        >
+                            {TFilterOperatorList.map((operator) => (
+                                <SelectItem key={operator} aria-label={operator}>
+                                    {operator}
+                                </SelectItem>
+                            ))}
+                        </Select>
+
+                        <NumberInput
+                            classNames={{
+                                inputWrapper: "rounded-r-md rounded-l-none shadow-none"
+                            }}
+                            radius="none"
+
+                            label={label}
+                            size="sm"
+                            value={field.state.value.value as number}
+                            onValueChange={(e) => {
+                                formObj.setFieldValue(name, { ...field.state.value, value: e })
+                                mutate()
+                            }}
+                        />
+                    </div>
+                )
+            }}
+        />
+
+    )
+}
+
+export function FilterSelectInput({ formObj, name, label, mutate, options }: FilterTextInputProps) {
+    return (
+        <formObj.Field name={name}
+            children={(field: any) => {
+                return (
+                    <Select
+                        label={label}
+                        size="sm"
+                        selectedKeys={field.state.value ? [field.state.value] : []}
+                        onChange={(e) => {
+                            formObj.setFieldValue(name, e.target.value)
+                            mutate()
+                        }}
+                    >
+                        {(options || []).map((opt) => (
+                            <SelectItem key={opt.value}>
+                                {opt.label}
+                            </SelectItem>
+                        ))}
+                    </Select>
+                )
+            }}
+        />
+    )
 }
 
 export function FilterTextInput({ formObj, name, label, mutate }: FilterTextInputProps) {

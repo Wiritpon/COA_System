@@ -4,7 +4,7 @@ import { TFilterOperator, TPaginateQueryForm, TSortOrder } from '../../../../../
 import { DeviceSensorDataEntity } from "../../../../../modules/labmonitor/domains/entities/device_sensor_data.entity"
 import { FilterFormDefs } from '../../../../components/Datatables/filterForm'
 import { EntityColumn, GenericDataTable } from '../../../../components/Datatables/zzbyDatatable'
-import { DEVICE_SENSOR_TYPE } from '../../../../../modules/labmonitor/domains/valueObject'
+import { DEVICE_SENSOR_TYPE, DeviceSensorTypeMap } from '../../../../../modules/labmonitor/domains/valueObject'
 import { useNavigate } from 'react-router'
 
 export default function DeviceSensorDataIndex() {
@@ -58,6 +58,16 @@ export default function DeviceSensorDataIndex() {
                 operator: 'ilike' as TFilterOperator,
                 value: ''
             },
+            sensor_type: {
+                key: 'sensor_type' as keyof DeviceSensorDataEntity,
+                operator: '=' as TFilterOperator,
+                value: ''
+            },
+            process_value_number: {
+                key: "process_value_number" as keyof DeviceSensorDataEntity,
+                operator: '=' as TFilterOperator,
+                value: null
+            }
         },
         sort: [{ key: 'sensor_timestamp', order: 'desc' as TSortOrder }]
     }
@@ -68,6 +78,20 @@ export default function DeviceSensorDataIndex() {
             label: 'Device Name',
             name: 'device_name'
         },
+        {
+            widget: 'select',
+            label: 'Sensor Type',
+            name: 'sensor_type',
+            options: Object.values(DEVICE_SENSOR_TYPE).map((value) => ({
+                label: DeviceSensorTypeMap[value as DEVICE_SENSOR_TYPE] || value,
+                value: value
+            }))
+        },
+        {
+            widget: 'numberCompound',
+            label: 'Value (Number)',
+            name: 'process_value_number',
+        }
     ]
 
     const navigate = useNavigate()
@@ -81,9 +105,15 @@ export default function DeviceSensorDataIndex() {
                         <BreadcrumbItem href="/backoffice/labmonitor/sensor-data">Sensor Data</BreadcrumbItem>
                     </Breadcrumbs>
                 </div>
-                <Button color="primary" onPress={() => navigate('/backoffice/labmonitor/sensor-data/create')}>
-                    Add Manual Data
-                </Button>
+                <div className='flex flex-row gap-1'>
+                    <Button color="primary" onPress={() => navigate('/backoffice/labmonitor/sensor-data/create')}>
+                        Add Manual Data
+                    </Button>
+
+                    <Button color="default">
+                        Export
+                    </Button>
+                </div>
             </div>
             <GenericDataTable<DeviceSensorDataEntity>
                 queryKey={['device-sensor-data']}

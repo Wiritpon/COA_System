@@ -1,24 +1,64 @@
 import { Elysia, status } from "elysia";
 import { CoreIoC } from "../../../ioc";
+import { AUTH_SESSION_EXPIRES_IN_DAYS } from "../../../../../server_config";
 
 export const AuthMiddleware = new Elysia({ name: 'auth-middleware' })
     .use(CoreIoC)
     .resolve({ as: 'global' }, async ({
-        cookie: { access_token },
+        cookie: { access_token, refresh_token, user_id, username, email, expires_at },
         sessionRepository,
         userRepository,
         roleUserRepository,
         permissionRoleRepository
     }) => {
-        const token = access_token?.value;
-        if (!token || typeof token !== 'string') {
-            return {
-                user: null,
-                permissions: [] as string[]
-            };
+        let token = access_token?.value;
+        let session = null;
+
+        if (token && typeof token === 'string') {
+            session = await sessionRepository.findById({ id: token });
         }
 
-        const session = await sessionRepository.findById({ id: token });
+        if (!session || session.is_revoked || session.expires_at < new Date()) {
+            const rt = refresh_token?.value;
+            if (rt && typeof rt === 'string') {
+                const existingSession = await sessionRepository.findByRefreshToken({ refreshToken: rt });
+                if (existingSession && !existingSession.is_revoked) {
+                    const user = await userRepository.findById({ id: existingSession.user_id });
+                    if (user) {
+                        // Revoke old session
+                        await sessionRepository.delete({ id: existingSession.id });
+
+                        // Create new session
+                        const newToken = crypto.randomUUID();
+                        const newRefreshToken = crypto.randomUUID();
+                        const lastActive = new Date();
+                        const nextExpiresAt = new Date().setDate(new Date().getDate() + AUTH_SESSION_EXPIRES_IN_DAYS);
+
+                        const newSessionEntity = {
+                            id: newToken,
+                            user_id: user.id,
+                            refresh_token: newRefreshToken,
+                            expires_at: new Date(nextExpiresAt),
+                            created_at: lastActive,
+                            is_revoked: false,
+                            last_active: lastActive,
+                        };
+
+                        session = await sessionRepository.create({ session: newSessionEntity });
+
+                        // Update cookies
+                        access_token.value = session.id;
+                        refresh_token.value = session.refresh_token;
+                        user_id.value = user.id.toString();
+                        username.value = user.username;
+                        email.value = user.email;
+                        expires_at.value = session.expires_at.toString();
+
+                        token = session.id;
+                    }
+                }
+            }
+        }
 
         if (!session || session.is_revoked || session.expires_at < new Date()) {
             return {
@@ -26,7 +66,6 @@ export const AuthMiddleware = new Elysia({ name: 'auth-middleware' })
                 permissions: [] as string[]
             };
         }
-
 
         const user = await userRepository.findById({ id: session.user_id });
 
@@ -38,7 +77,7 @@ export const AuthMiddleware = new Elysia({ name: 'auth-middleware' })
         }
 
         // Update last active
-        await sessionRepository.updateLastActive({ id: token });
+        await sessionRepository.updateLastActive({ id: session.id });
 
         // Fetch user permissions through roles
         const roles = await roleUserRepository.findRolesByUserId({ id: user.id });

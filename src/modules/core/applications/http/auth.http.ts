@@ -1,6 +1,7 @@
 import { Elysia } from "elysia";
 import { CoreIoC } from "../../ioc";
 import { LoginUseCase } from "../usecases/auth/login";
+import { LogoutUseCase } from "../usecases/auth/logout";
 import { loginDto, loginResponseDto } from "../dtos/auth.dto";
 import z from "zod";
 import { AuthMiddleware } from "./middlewares/auth.middleware";
@@ -9,6 +10,9 @@ export const AuthUseCase = new Elysia()
     .use(CoreIoC)
     .decorate("Login", LoginUseCase({
         userRepository: CoreIoC.decorator.userRepository,
+        sessionRepository: CoreIoC.decorator.sessionRepository
+    }))
+    .decorate("Logout", LogoutUseCase({
         sessionRepository: CoreIoC.decorator.sessionRepository
     }))
 
@@ -42,13 +46,40 @@ export const AuthHttp = new Elysia({
                 })
             }
         })
+        .post("/logout", async ({ Logout, cookie: { user_id, username, email, access_token, refresh_token, expires_at } }) => {
+            const sessionId = access_token.value
+            if (sessionId && typeof sessionId === 'string') {
+                await Logout({ sessionId })
+            }
+
+            user_id.remove()
+            username.remove()
+            email.remove()
+            access_token.remove()
+            refresh_token.remove()
+            expires_at.remove()
+
+            return {
+                message: "Logged out successfully"
+            }
+        }, {
+            permission: ["anyone"]
+        })
     ).group("", (app) => app
-        .post('/me', async ({ user, permissions }) => {
+        .post('/me', async ({ user, permissions, cookie: { user_id, username, email, access_token, refresh_token, expires_at } }) => {
+            if (!user) {
+                user_id.remove()
+                username.remove()
+                email.remove()
+                access_token.remove()
+                refresh_token.remove()
+                expires_at.remove()
+            }
             return {
                 user,
                 permissions
             }
         }, {
-            permission: ["anyone"]
+            permission: ["guest"]
         })
     )

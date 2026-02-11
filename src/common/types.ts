@@ -9,6 +9,15 @@ export type TPaginateResult<T> = {
 }
 
 export type TFilterOperator = "=" | "!=" | ">" | "<" | ">=" | "<=" | "like" | "ilike" | "in" | "not in" | "between"
+
+export const TFilterOperatorList = [
+    "=",
+    "!=",
+    ">",
+    "<",
+    ">=",
+    "<=",]
+
 //filter query support key,operator,value
 export type TFilterQuery<T> = Array<{
     key: keyof T;

@@ -5,6 +5,7 @@ import { verifyPassword } from "../../../../../common/utils/password"
 import { SessionEntity } from "../../../domains/entities/sessions.entity"
 import { status } from "elysia"
 import { loginDto, loginResponseDto } from "../../dtos/auth.dto"
+import { AUTH_SESSION_EXPIRES_IN_DAYS } from "../../../../../server_config"
 interface LoginDeps {
     userRepository: IUserRepository
     sessionRepository: ISessionRepository
@@ -33,7 +34,7 @@ export const LoginUseCase = (deps: LoginDeps) => (props: LoginProps) => {
         const token = crypto.randomUUID()
         const refreshToken = crypto.randomUUID()
         const lastActive = new Date()
-        const expiresAt = new Date().setDate(new Date().getDate() + 7)
+        const expiresAt = new Date().setDate(new Date().getDate() + AUTH_SESSION_EXPIRES_IN_DAYS)
         const newSessionEntity: SessionEntity = {
             id: token,
             user_id: user.id,
