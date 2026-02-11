@@ -40,7 +40,7 @@ export function DeviceSensorDataRawForm({ form, isEdit }: { form: any, isEdit: b
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {JSON.stringify(form.getAllErrors())}
+
             <Card>
                 <CardHeader className="font-bold">Identification</CardHeader>
                 <CardBody className="flex flex-col gap-3">
