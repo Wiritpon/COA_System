@@ -55,8 +55,12 @@ async function main() {
         process.exit(0);
     }
 
-    const cliTool = require(path.join(__dirname, 'src', 'modules', selectedModule as string, 'applications', 'cli', `${selectedCliTool}.ts`))
+    const cliTool = await import(path.join(__dirname, 'src', 'modules', selectedModule as string, 'applications', 'cli', `${selectedCliTool}.ts`))
     await cliTool.main()
+    process.exit(0);
 }
 
-main().catch(console.error)
+main().catch(error => {
+    console.error(error);
+    process.exit(1);
+})
