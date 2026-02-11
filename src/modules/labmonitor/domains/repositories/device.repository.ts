@@ -3,5 +3,6 @@ import { ITransactionalRepository } from "../../../../common/repositories/reposi
 import { DeviceEntity } from "../entities/device.entity";
 
 export interface IDeviceRepository extends ITransactionalRepository<DeviceEntity> {
+    healthCheck({ minutes }: { minutes: number }): unknown;
     findByName({ name, transaction }: { name: string, transaction?: AnyTransaction }): Promise<DeviceEntity>;
 }

@@ -8,8 +8,8 @@ export type DeviceEntity = JustEntity & {
     connection_status: DEVICE_CONNECTION_STATUS;
     danger_status: DEVICE_DANGER_STATUS;
     status: DEVICE_STATUS;
-    last_seen: Date | null;
-    raw_id: number | null;
+    last_seen?: Date | null;
+    raw_id?: number | null;
 } & BaseEntity & TimestampEntity & AuditEntity & SoftDeleteEntity
 
 

@@ -9,6 +9,9 @@ import { GetDevice } from "../usecases/devices/getDevice";
 import { PaginateDevice } from "../usecases/devices/paginateDevice";
 import { UpdateDevice } from "../usecases/devices/updateDevice";
 import { GetDeviceSensorByDeviceName } from "../usecases/devices/getDeviceSensorByDevice";
+import cron from "@elysiajs/cron";
+import cronstrue from "cronstrue";
+
 
 const DeviceUseCase = new Elysia()
     .use(LabMonitorIoC)
@@ -110,3 +113,21 @@ export const DeviceHttp = new Elysia({
             permission: ["labmonitor:delete"]
         })
     )
+
+
+
+const deviceHealthCheckCronPattern = process.env.DEVICE_HEALTH_CHECK_CRON || '*/5 * * * *'
+console.log("Device Health Chceck : " + cronstrue.toString(deviceHealthCheckCronPattern))
+
+
+const deviceHealthCheckMinutes = Number(process.env.DEVICE_HEALTH_CHECK_MINUTES) || 5
+const DeviceCron = new Elysia()
+    .use(cron({
+        name: 'device_health_check',
+        pattern: deviceHealthCheckCronPattern, //every 5 minutes
+        run() {
+
+            console.log("Device Health Chceck at : " + new Date().toISOString())
+            LabMonitorIoC.decorator.deviceRepository.healthCheck({ minutes: deviceHealthCheckMinutes })
+        }
+    }))
