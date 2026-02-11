@@ -5,6 +5,7 @@ import { DeviceEnvPgRepository } from "./persistents/pg/repositories/device_env.
 import { DeviceSensorPgRepository } from "./persistents/pg/repositories/device_sensor.pg.repository";
 import { DeviceSensorDataRawPgRepository } from "./persistents/pg/repositories/device_sensor_data_raw.pg.repository";
 import { DeviceSensorDataPgRepository } from "./persistents/pg/repositories/device_sensor_data.pg.repository";
+import { EmailAlertSettingPgRepository } from "./persistents/pg/repositories/email_alert_setting.pg.repository";
 
 export const LabMonitorIoC = new Elysia()
     .decorate("dbClient", pgClient)
@@ -13,3 +14,4 @@ export const LabMonitorIoC = new Elysia()
     .decorate("deviceSensorRepository", new DeviceSensorPgRepository(pgClient))
     .decorate("deviceSensorDataRawRepository", new DeviceSensorDataRawPgRepository(pgClient))
     .decorate("deviceSensorDataRepository", new DeviceSensorDataPgRepository(pgClient))
+    .decorate("emailAlertSettingRepository", new EmailAlertSettingPgRepository(pgClient))

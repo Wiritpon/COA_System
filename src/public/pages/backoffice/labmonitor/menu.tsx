@@ -30,6 +30,12 @@ export default function LabMonitorMenu(): ModuleMenu {
                 name: 'Sensor Data',
                 icon: FiActivity,
                 route: '/backoffice/labmonitor/sensor-data'
+            },
+            {
+                key: 'email-alert-settings',
+                name: 'Email Alert Settings',
+                icon: FiDatabase,
+                route: '/backoffice/labmonitor/email-alert-settings'
             }
         ]
     }

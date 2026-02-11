@@ -8,6 +8,7 @@ import { DeviceHttp } from "./modules/labmonitor/applications/http/device.http";
 import { DeviceSensorDataRawHttp } from "./modules/labmonitor/applications/http/device_sensor_data_raw.http";
 import { DeviceSensorDataHttp } from "./modules/labmonitor/applications/http/device_sensor_data.http";
 import { ConfigHttp } from "./modules/config/applications/http/config.http";
+import { EmailAlertSettingHttp } from "./modules/labmonitor/applications/http/email_alert_setting.http";
 
 const api = new Elysia({ prefix: "/api" })
     .error({
@@ -32,6 +33,7 @@ const api = new Elysia({ prefix: "/api" })
     .use(DeviceSensorDataRawHttp)
     .use(DeviceSensorDataHttp)
     .use(ConfigHttp)
+    .use(EmailAlertSettingHttp)
     .get("", () => "hello world")
 
 export default api

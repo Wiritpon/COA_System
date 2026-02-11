@@ -6,6 +6,7 @@ import DeviceSensorDataRawEdit from "./sensor-data-raw/edit";
 import DeviceSensorDataIndex from "./sensor-data/index";
 import DeviceSensorDataEdit from "./sensor-data/edit";
 import LabMonitorDashboard from "./dashboard";
+import EmailAlertSettingIndex from "./email-alert-settings";
 
 export default function LabMonitorRoutes() {
     return (
@@ -25,6 +26,11 @@ export default function LabMonitorRoutes() {
                 <Route index element={<DeviceSensorDataIndex />} />
                 <Route path="create" element={<DeviceSensorDataEdit />} />
                 <Route path=":id" element={<DeviceSensorDataEdit />} />
+            </Route>
+            <Route path="email-alert-settings">
+                <Route index element={<EmailAlertSettingIndex />} />
+                {/* <Route path="create" element={<EmailAlertSettingEdit />} />
+                <Route path=":id" element={<EmailAlertSettingEdit />} /> */}
             </Route>
         </Route>
     )
