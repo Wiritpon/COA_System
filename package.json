@@ -5,6 +5,7 @@
     "test": "bun test ./tests",
     "dev": "bun run --watch src/index.ts",
     "cron": "bun run --watch src/cron.ts",
+    "cli" : "bun run ./cli-tool.ts",
     "healthcheck": "bun run src/modules/labmonitor/applications/cli/healthCheck.cli.ts"
   },
   "dependencies": {
@@ -16,7 +17,7 @@
     "@heroicons/react": "^2.2.0",
     "@heroui/react": "^2.8.7",
     "@internationalized/date": "^3.11.0",
-    "@libsql/client": "^0.17.0",
+    "@libsql/client": "^0.17.0",  
     "@react-stately/data": "^3.15.1",
     "@tailwindcss/postcss": "^4.1.18",
     "@tanstack/react-devtools": "^0.9.4",
