@@ -115,7 +115,6 @@ export const UpdateDevice: TUsecase<UpdateDeviceDeps, UpdateDeviceProps, DeviceA
                         entity: {
                             sensor_id: sensor.sensor_id,
                             sensor_type: sensor.sensor_type,
-                            sensor_data_type: sensor.sensor_data_type,
                             danger_status: sensor.danger_status,
                         } as any,
                         transaction: transaction
@@ -127,7 +126,6 @@ export const UpdateDevice: TUsecase<UpdateDeviceDeps, UpdateDeviceProps, DeviceA
                             device_id: deviceId,
                             sensor_id: sensor.sensor_id!,
                             sensor_type: sensor.sensor_type!,
-                            sensor_data_type: sensor.sensor_data_type!,
                             danger_status: sensor.danger_status!,
                         },
                         transaction: transaction

@@ -1,12 +1,22 @@
 import { BusinessValidationError } from "../../../../../common/errors";
 import { TUsecase } from "../../../../../common/types";
+import { DeviceSensorDataRawEntity } from "../../../domains/entities/device_sensor_data_raw.entity";
 import { IDeviceRepository } from "../../../domains/repositories/device.repository";
+import { IDeviceEnvRepository } from "../../../domains/repositories/device_env.repository";
+import { IDeviceSensorRepository } from "../../../domains/repositories/device_sensor.repository";
+import { IDeviceSensorDataRepository } from "../../../domains/repositories/device_sensor_data.repository";
 import { IDeviceSensorDataRawRepository } from "../../../domains/repositories/device_sensor_data_raw.repository";
+import { PROCESS_STATUS } from "../../../domains/valueObject";
 import { DeviceSensorDataRawCreateDTO, DeviceSensorDataRawResponseDTO } from "../../dtos/device_sensor_data_raw.dto";
+import { UpdateLastSeenUseCase } from "../devices/updateLastSeen";
+import { ProcessSensorData } from "../deviceSensorData/proessDeviceSensorData";
 
 interface CreateDeviceSensorDataRawDeps {
     deviceSensorDataRawRepository: IDeviceSensorDataRawRepository
     deviceRepository: IDeviceRepository
+    deviceEnvRepository: IDeviceEnvRepository,
+    deviceSensorRepository: IDeviceSensorRepository,
+    deviceSensorDataRepository: IDeviceSensorDataRepository,
 }
 
 interface CreateDeviceSensorDataRawProps {
@@ -15,36 +25,144 @@ interface CreateDeviceSensorDataRawProps {
 }
 
 export const CreateDeviceSensorDataRaw: TUsecase<CreateDeviceSensorDataRawDeps, CreateDeviceSensorDataRawProps, DeviceSensorDataRawResponseDTO> = (deps: CreateDeviceSensorDataRawDeps) => async (props: CreateDeviceSensorDataRawProps) => {
-    const validated = await DeviceSensorDataRawCreateDTO.parseAsync(props.dto);
 
-    // Find device_id by device_name
-    const devices = await deps.deviceRepository.paginate({
-        query: {
-            page: 1,
-            limit: 1,
-            filter: [{ key: 'name', operator: '=', value: validated.device_name }],
-            sort: [],
-            withAudit: false
+    return await deps.deviceRepository.transaction(async (tx) => {
+        const validated = props.dto;
+
+        // Find device_id by device_name
+        const device = await deps.deviceRepository.findByName({
+            name: validated.device_name,
+            transaction: tx
+        });
+
+        if (!device) {
+            throw new BusinessValidationError([{
+                path: ['device_name'],
+                message: `Device with name "${validated.device_name}" not found`,
+                code: 'custom'
+            }]);
         }
-    });
 
-    if (devices.data.length === 0) {
-        throw new BusinessValidationError([{
-            path: ['device_name'],
-            message: `Device with name "${validated.device_name}" not found`,
-            code: 'custom'
-        }]);
-    }
+        const result = await deps.deviceSensorDataRawRepository.create({
+            entity: {
+                ...validated,
+                process_status: PROCESS_STATUS.PENDING,
+                device_id: device.id
+            },
+            userId: props.userId,
+            transaction: tx
+        });
 
-    const deviceId = devices.data[0].id;
+        ProcessRawSubUsecase({
+            ...deps,
+            processSensorDataUsecase: ProcessSensorData(deps)
+        })({ entity: result })
 
-    const result = await deps.deviceSensorDataRawRepository.create({
-        entity: {
-            ...validated,
-            device_id: deviceId
-        },
-        userId: props.userId
-    });
+        UpdateLastSeenUseCase({
+            deviceRepository: deps.deviceRepository
+        })({ device_id: device.id, userId: props.userId })
 
-    return DeviceSensorDataRawResponseDTO.parse(result);
+        return DeviceSensorDataRawResponseDTO.parse(result);
+    })
+}
+
+interface ProcessRawSubUsecaseDeps {
+    deviceRepository: IDeviceRepository
+    deviceEnvRepository: IDeviceEnvRepository
+    deviceSensorRepository: IDeviceSensorRepository
+    deviceSensorDataRepository: IDeviceSensorDataRepository
+    deviceSensorDataRawRepository: IDeviceSensorDataRawRepository
+    processSensorDataUsecase: ReturnType<typeof ProcessSensorData>
+}
+
+interface ProcessRawSubUsecaseProps {
+    entity: DeviceSensorDataRawEntity
+
+}
+const ProcessRawSubUsecase = (deps: ProcessRawSubUsecaseDeps) => async ({ entity }: ProcessRawSubUsecaseProps) => {
+
+    return await deps.deviceRepository.transaction(async (transaction) => {
+        let values = entity.values
+        let device_id = entity.device_id
+        let processed_success_data = []
+
+        const process = async (entity: DeviceSensorDataRawEntity) => {
+
+            console.log("start process", entity)
+            const device = await deps.deviceRepository.findById({ id: device_id })
+            if (!device) {
+                throw new BusinessValidationError([{
+                    path: ['device_id'],
+                    message: 'Device not found',
+                    code: 'custom'
+                }]);
+            }
+            const envs = await deps.deviceEnvRepository.findAll({ parentId: device.id })
+            const device_sensors = await deps.deviceSensorRepository.findAll({ parentId: device.id })
+            for (const sensor_id in values) {
+                const sensor = device_sensors.find((s) => s.sensor_id === sensor_id)
+                if (!sensor) {
+                    throw new BusinessValidationError([{
+                        path: ['sensor_id'],
+                        message: 'Sensor not found',
+                        code: 'custom'
+                    }]);
+                }
+
+                let processed = await deps.processSensorDataUsecase({
+                    envs: envs,
+                    sensor_id: sensor_id,
+                    sensor_type: sensor.sensor_type,
+                    raw_value: values[sensor_id],
+                })
+
+                if (!(processed.process_value_number || processed.process_value_text)) {
+                    continue;
+                }
+                let newEntity = {
+                    ...entity,
+                    ...processed,
+                    id: undefined,
+                    device_id: device_id,
+                    sensor_id: sensor_id,
+                    sensor_type: sensor.sensor_type,
+                    sensor_timestamp: entity.createdAt,
+                    raw_value: values[sensor_id],
+                    raw_id: entity.id
+                }
+
+                let result = await deps.deviceSensorDataRepository.create({
+                    entity: newEntity,
+                    userId: entity.createdBy ?? undefined,
+                    transaction: transaction
+                })
+                processed_success_data.push(result)
+            }
+            console.log("end process")
+
+        }
+
+        try {
+            await process(entity)
+
+
+            await deps.deviceSensorDataRawRepository.update({
+                id: entity.id,
+                entity: {
+                    process_status: processed_success_data.length == 0 ? PROCESS_STATUS.FAILED : processed_success_data.length === Object.keys(values).length ? PROCESS_STATUS.COMPLETED : PROCESS_STATUS.PARTIAL_SUCCESS
+                },
+                userId: entity.createdBy ?? undefined,
+                transaction: transaction
+            })
+        } catch (error) {
+            await deps.deviceSensorDataRawRepository.update({
+                id: entity.id,
+                entity: {
+                    process_status: PROCESS_STATUS.FAILED
+                },
+                userId: entity.createdBy ?? undefined,
+                transaction: transaction
+            })
+        }
+    })
 }

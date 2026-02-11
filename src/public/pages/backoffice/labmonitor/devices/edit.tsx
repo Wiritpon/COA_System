@@ -6,7 +6,7 @@ import { useNavigate, useParams } from "react-router";
 import { client, fetcher } from "../../../../../client";
 import { DeviceCreateDTO } from "../../../../../modules/labmonitor/applications/dtos/device.dto";
 import { DeviceAggsCreateDTO, DeviceAggsUpdateDTO } from "../../../../../modules/labmonitor/applications/dtos/device.dto.aggs";
-import { DEVICE_CONNECTION_STATUS, DEVICE_DANGER_STATUS, DEVICE_METADATA_TYPE, DEVICE_SENSOR_DATA_TYPE, DEVICE_SENSOR_TYPE, DEVICE_STATUS, DeviceSensorTypeMap } from "../../../../../modules/labmonitor/domains/valueObject";
+import { DEVICE_CONNECTION_STATUS, DEVICE_DANGER_STATUS, DEVICE_METADATA_TYPE, DEVICE_SENSOR_TYPE, DEVICE_STATUS, DeviceSensorTypeMap } from "../../../../../modules/labmonitor/domains/valueObject";
 import { DeleteDropdownItem } from "../../../../components/Datatables/deleteDropdownItem";
 import { ZZBYFieldSelect, ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper } from "../../../../components/ZZBYForm";
 import { createColumnHelper, getCoreRowModel, useReactTable } from "@tanstack/react-table";
@@ -160,7 +160,6 @@ function DeviceSensorChildTable({ form }: any) {
 
     const dangerStatusOptions = Object.values(DEVICE_DANGER_STATUS).map(v => ({ label: v.toUpperCase(), value: v }));
     const sensorTypeOptions = Object.values(DEVICE_SENSOR_TYPE).map(v => ({ label: DeviceSensorTypeMap[v], value: v }));
-    const sensorDataTypeOptions = Object.values(DEVICE_SENSOR_DATA_TYPE).map(v => ({ label: v.toUpperCase(), value: v }));
 
     return (
         <Card>
@@ -185,15 +184,7 @@ function DeviceSensorChildTable({ form }: any) {
                                 <SelectItem key={opt.value}>{opt.label}</SelectItem>
                             ))}
                         </Select>
-                        <Select
-                            label="Data Type"
-                            selectedKeys={[newSensor.sensor_data_type]}
-                            onChange={(e) => setNewSensor({ ...newSensor, sensor_data_type: e.target.value })}
-                        >
-                            {sensorDataTypeOptions.map((opt) => (
-                                <SelectItem key={opt.value}>{opt.label}</SelectItem>
-                            ))}
-                        </Select>
+
                         <Select
                             label="Danger Status"
                             selectedKeys={[newSensor.danger_status]}
@@ -209,7 +200,6 @@ function DeviceSensorChildTable({ form }: any) {
                     initialValue={{
                         sensor_id: '',
                         sensor_type: DEVICE_SENSOR_TYPE.TEMP,
-                        sensor_data_type: DEVICE_SENSOR_DATA_TYPE.NUMBER,
                         danger_status: DEVICE_DANGER_STATUS.NORMAL
                     }}
                     columns={
@@ -219,7 +209,7 @@ function DeviceSensorChildTable({ form }: any) {
                                 header: "Type",
                                 cell: (cell) => DeviceSensorTypeMap[cell.getValue() as DEVICE_SENSOR_TYPE] || cell.getValue()
                             }),
-                            columnHelper.accessor("sensor_data_type", { header: "Data Type" }),
+
                             columnHelper.accessor("danger_status", {
                                 header: "Status",
                                 cell: (cell) => (

@@ -6,6 +6,7 @@ import { UserCreateDto, UserCreateDtoWithRoles, UserResponseDto as UserResponseD
 import { BusinessValidationError } from "../../../../../common/errors";
 import { IRoleUserRepository } from "../../../domains/repositories/role_user.repository";
 import { hashPassword } from "../../../../../common/utils/password";
+import { TUsecase } from "../../../../../common/types";
 
 
 
@@ -20,9 +21,9 @@ interface CreateUserProps {
     userId?: number
 }
 
-export const CreateUser = ({ userRepository }: CreateUserDeps) => async ({ userCreateDto, userId }: CreateUserProps) => {
+export const CreateUser: TUsecase<CreateUserDeps, CreateUserProps, UserResponseDto> = ({ userRepository }: CreateUserDeps) => async ({ userCreateDto, userId }: CreateUserProps) => {
 
-    const validate = await UserCreateDto.parseAsync(userCreateDto)
+    const validate = userCreateDto
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
     return await userRepository.transaction(async (transaction) => {

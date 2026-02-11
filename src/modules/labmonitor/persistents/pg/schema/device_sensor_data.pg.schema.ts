@@ -1,18 +1,17 @@
 import { doublePrecision, index, integer, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { devices_sensors_data_raw } from "./device_sensor_data_raw.pg.schema";
-import { sensor_data_type_enum, sensor_type_enum } from "./enums.pg.schema";
+import { sensor_type_enum } from "./enums.pg.schema";
 
 export const devices_sensors_data = pgTable('devices_sensors_data', {
     id: integer("id").primaryKey().generatedByDefaultAsIdentity(),
     sensor_id: varchar('sensor_id'),
     device_name: varchar('device_name'),
     sensor_type: sensor_type_enum(),
-    sensor_data_type: sensor_data_type_enum(),
     sensor_timestamp: timestamp({ withTimezone: true }).defaultNow(),
     raw_value: text('raw_value'),
     process_value_number: doublePrecision('process_value_number'),
     process_value_text: varchar('process_value_text'),
-    raw_id: integer('raw_id').references(() => devices_sensors_data_raw.id),
+    raw_id: integer('raw_id').references(() => devices_sensors_data_raw.id, { onDelete: 'set null' }),
 
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),

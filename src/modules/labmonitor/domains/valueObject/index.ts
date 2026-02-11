@@ -27,7 +27,9 @@ export enum DEVICE_SENSOR_TYPE {
     LIGHT = 'light',
     AQI = 'aqi',
     AQL_PPM = 'aqi_ppm',
-    RAW = "RAW"
+    RAW = "RAW",
+    V_BATT = "v_batt",
+    WATER_LEVEL = "water_level",
 }
 
 
@@ -39,13 +41,9 @@ export const DeviceSensorTypeMap = {
     [DEVICE_SENSOR_TYPE.LIGHT]: 'Light',
     [DEVICE_SENSOR_TYPE.AQI]: 'AQI Level',
     [DEVICE_SENSOR_TYPE.AQL_PPM]: 'AQI (ppm)',
-    [DEVICE_SENSOR_TYPE.RAW]: 'Raw Sensor'
-}
-
-export enum DEVICE_SENSOR_DATA_TYPE {
-    TEXT = 'text',
-    NUMBER = 'number',
-    BOOLEAN = 'boolean'
+    [DEVICE_SENSOR_TYPE.RAW]: 'Raw Sensor',
+    [DEVICE_SENSOR_TYPE.V_BATT]: 'Battery Voltage',
+    [DEVICE_SENSOR_TYPE.WATER_LEVEL]: 'Water Level'
 }
 
 export enum AQI_STATUS {
@@ -60,5 +58,6 @@ export enum AQI_STATUS {
 export enum PROCESS_STATUS {
     PENDING = 'pending',
     COMPLETED = 'completed',
+    PARTIAL_SUCCESS = 'partial_success',
     FAILED = 'failed'
 }

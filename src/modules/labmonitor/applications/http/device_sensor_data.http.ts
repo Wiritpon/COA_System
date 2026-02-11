@@ -9,25 +9,32 @@ import { GetDeviceSensorData } from "../usecases/deviceSensorData/getDeviceSenso
 import { PaginateDeviceSensorData } from "../usecases/deviceSensorData/paginateDeviceSensorData";
 import { UpdateDeviceSensorData } from "../usecases/deviceSensorData/updateDeviceSensorData";
 
+
+const DeviceSensorDataUsecase = new Elysia()
+    .use(LabMonitorIoC)
+    .decorate("paginateDeviceSensorData", PaginateDeviceSensorData({ deviceSensorDataRepository: LabMonitorIoC.decorator.deviceSensorDataRepository }))
+    .decorate("createDeviceSensorData", CreateDeviceSensorData({
+        deviceRepository: LabMonitorIoC.decorator.deviceRepository,
+        deviceSensorDataRepository: LabMonitorIoC.decorator.deviceSensorDataRepository,
+        deviceEnvRepository: LabMonitorIoC.decorator.deviceEnvRepository
+    }))
+    .decorate("getDeviceSensorData", GetDeviceSensorData({ deviceSensorDataRepository: LabMonitorIoC.decorator.deviceSensorDataRepository }))
+    .decorate("updateDeviceSensorData", UpdateDeviceSensorData({
+        deviceRepository: LabMonitorIoC.decorator.deviceRepository,
+        deviceSensorDataRepository: LabMonitorIoC.decorator.deviceSensorDataRepository,
+        deviceEnvRepository: LabMonitorIoC.decorator.deviceEnvRepository
+    }))
+    .decorate("deleteDeviceSensorData", DeleteDeviceSensorData({ deviceSensorDataRepository: LabMonitorIoC.decorator.deviceSensorDataRepository }))
+
 export const DeviceSensorDataHttp = new Elysia({
     detail: {
         tags: ['api.device-sensor-data']
     }
 })
     .use(AuthMiddleware)
-    .use(LabMonitorIoC)
+    .use(DeviceSensorDataUsecase)
     .group("/device-sensor-data", (app) => app
-        .get("", ({ query, deviceSensorDataRepository }) => PaginateDeviceSensorData({ deviceSensorDataRepository })({
-            page: query.page,
-            limit: query.limit,
-            filter: query.filter as any,
-            sort: query.sort as any,
-            withAudit: query.withAudit
-        }), {
-            query: PaginateQueryDto,
-            permission: ["labmonitor:read"]
-        })
-        .post("/filter", ({ body, deviceSensorDataRepository }) => PaginateDeviceSensorData({ deviceSensorDataRepository })({
+        .post("/filter", ({ body, paginateDeviceSensorData }) => paginateDeviceSensorData({
             page: body.page,
             limit: body.limit,
             filter: body.filter as any,
@@ -37,18 +44,24 @@ export const DeviceSensorDataHttp = new Elysia({
             body: PaginateQueryDto,
             permission: ["labmonitor:read"]
         })
-        .post("", ({ body, user, deviceSensorDataRepository }) => CreateDeviceSensorData({
-            deviceSensorDataRepository
-        })({
+        .post("", ({ body, user, paginateDeviceSensorData }) => paginateDeviceSensorData({
+            page: body.page,
+            limit: body.limit,
+            filter: body.filter as any,
+            sort: body.sort as any,
+            withAudit: body.withAudit
+        }), {
+            body: PaginateQueryDto,
+            permission: ["labmonitor:read"]
+        })
+        .post("", ({ body, user, createDeviceSensorData }) => createDeviceSensorData({
             dto: body,
             userId: user?.id
         }), {
             body: DeviceSensorDataCreateDTO,
             permission: ["labmonitor:write"]
         })
-        .get("/:id", ({ params, deviceSensorDataRepository }) => GetDeviceSensorData({
-            deviceSensorDataRepository
-        })({
+        .get("/:id", ({ params, getDeviceSensorData }) => getDeviceSensorData({
             id: Number(params.id)
         }), {
             params: t.Object({
@@ -56,9 +69,7 @@ export const DeviceSensorDataHttp = new Elysia({
             }),
             permission: ["labmonitor:read"]
         })
-        .put("/:id", ({ params, body, user, deviceSensorDataRepository }) => UpdateDeviceSensorData({
-            deviceSensorDataRepository
-        })({
+        .put("/:id", ({ params, body, user, updateDeviceSensorData }) => updateDeviceSensorData({
             id: Number(params.id),
             dto: body,
             userId: user?.id
@@ -69,9 +80,7 @@ export const DeviceSensorDataHttp = new Elysia({
             body: DeviceSensorDataUpdateDTO,
             permission: ["labmonitor:write"]
         })
-        .delete("/:id", ({ params, deviceSensorDataRepository }) => DeleteDeviceSensorData({
-            deviceSensorDataRepository
-        })({
+        .delete("/:id", ({ params, deleteDeviceSensorData }) => deleteDeviceSensorData({
             id: Number(params.id)
         }), {
             params: t.Object({

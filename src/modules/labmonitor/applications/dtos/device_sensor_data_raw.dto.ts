@@ -20,10 +20,17 @@ export const DeviceSensorDataRawResponseDTO = z.object({
 export type DeviceSensorDataRawResponseDTO = z.infer<typeof DeviceSensorDataRawResponseDTO>
 
 export const DeviceSensorDataRawCreateDTO = z.object({
-    device_id: z.number(),
     device_name: z.string(),
-    process_status: z.nativeEnum(PROCESS_STATUS).default(PROCESS_STATUS.PENDING),
-    values: z.any().default({}),
+    values: z.preprocess((val) => {
+        if (typeof val === 'string') {
+            try {
+                return JSON.parse(val);
+            } catch (e) {
+                return val;
+            }
+        }
+        return val;
+    }, z.record(z.string(), z.any()).default({})),
 })
 
 export type DeviceSensorDataRawCreateDTO = z.infer<typeof DeviceSensorDataRawCreateDTO>

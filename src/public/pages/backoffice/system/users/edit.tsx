@@ -108,6 +108,7 @@ export default function UserEdit() {
         }
 
         const userData = itemQuery.data.data as any;
+
         formProps = {
             mode: mode,
             defaultValues: {

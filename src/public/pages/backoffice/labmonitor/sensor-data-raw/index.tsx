@@ -72,7 +72,7 @@ export default function DeviceSensorDataRawIndex() {
                 value: ''
             },
         },
-        sort: [{ key: 'id', order: 'desc' as TSortOrder }]
+        sort: [{ key: 'createdAt', order: 'desc' as TSortOrder }]
     }
 
     const filterForm: FilterFormDefs[] = [

@@ -4,7 +4,7 @@ import { TFilterOperator, TPaginateQueryForm, TSortOrder } from '../../../../../
 import { DeviceSensorDataEntity } from "../../../../../modules/labmonitor/domains/entities/device_sensor_data.entity"
 import { FilterFormDefs } from '../../../../components/Datatables/filterForm'
 import { EntityColumn, GenericDataTable } from '../../../../components/Datatables/zzbyDatatable'
-import { DEVICE_SENSOR_DATA_TYPE, DEVICE_SENSOR_TYPE } from '../../../../../modules/labmonitor/domains/valueObject'
+import { DEVICE_SENSOR_TYPE } from '../../../../../modules/labmonitor/domains/valueObject'
 import { useNavigate } from 'react-router'
 
 export default function DeviceSensorDataIndex() {
@@ -30,11 +30,7 @@ export default function DeviceSensorDataIndex() {
             header: "Type",
             cell: (info) => <Chip size="sm" variant="flat">{info.getValue()}</Chip>,
         },
-        {
-            key: "sensor_data_type",
-            header: "Data Type",
-            cell: (info) => <Chip size="sm" variant="dot" color="primary">{info.getValue()}</Chip>,
-        },
+
         {
             key: "process_value_number",
             header: "Value (Num)",
@@ -63,7 +59,7 @@ export default function DeviceSensorDataIndex() {
                 value: ''
             },
         },
-        sort: [{ key: 'id', order: 'desc' as TSortOrder }]
+        sort: [{ key: 'sensor_timestamp', order: 'desc' as TSortOrder }]
     }
 
     const filterForm: FilterFormDefs[] = [

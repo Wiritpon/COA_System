@@ -12,6 +12,8 @@ export const PaginateDeviceSensorData = (deps: PaginateDeviceSensorDataDeps) => 
 
     return {
         ...result,
-        data: result.data.map(item => DeviceSensorDataResponseDTO.parse(item))
+        data: result.data.map(item => DeviceSensorDataResponseDTO.parse({
+            ...item,
+        }))
     };
 }

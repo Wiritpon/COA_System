@@ -62,7 +62,6 @@ export const CreateDevice: TUsecase<CreateDeviceDeps, CreateDeviceProps, DeviceA
                         device_id: device.id,
                         sensor_id: sensor.sensor_id,
                         sensor_type: sensor.sensor_type,
-                        sensor_data_type: sensor.sensor_data_type,
                         danger_status: sensor.danger_status,
                     },
                     transaction: tx,

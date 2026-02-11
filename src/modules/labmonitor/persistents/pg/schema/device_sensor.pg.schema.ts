@@ -2,7 +2,7 @@ import { isNull } from "drizzle-orm";
 import { integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core";
 import { DEVICE_DANGER_STATUS } from "../../../domains/valueObject";
 import { devices } from "./device.pg.schema";
-import { danger_status_enum, sensor_data_type_enum, sensor_type_enum } from "./enums.pg.schema";
+import { danger_status_enum, sensor_type_enum } from "./enums.pg.schema";
 import { lower } from "./sql.pg.schema";
 
 export const devices_sensors = pgTable('devices_sensors', {
@@ -10,7 +10,6 @@ export const devices_sensors = pgTable('devices_sensors', {
     sensor_id: varchar('sensor_id'),
     device_id: integer('device_id').references(() => devices.id),
     sensor_type: sensor_type_enum(),
-    sensor_data_type: sensor_data_type_enum(),
     danger_status: danger_status_enum().default(DEVICE_DANGER_STATUS.NORMAL).notNull(),
 
     createdAt: timestamp("created_at").notNull().defaultNow(),

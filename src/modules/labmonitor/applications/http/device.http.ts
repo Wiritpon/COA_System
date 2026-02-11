@@ -8,6 +8,7 @@ import { DeleteDevice } from "../usecases/devices/deleteDevice";
 import { GetDevice } from "../usecases/devices/getDevice";
 import { PaginateDevice } from "../usecases/devices/paginateDevice";
 import { UpdateDevice } from "../usecases/devices/updateDevice";
+import { GetDeviceSensorByDeviceName } from "../usecases/devices/getDeviceSensorByDevice";
 
 const DeviceUseCase = new Elysia()
     .use(LabMonitorIoC)
@@ -29,6 +30,10 @@ const DeviceUseCase = new Elysia()
         deviceSensorRepository: LabMonitorIoC.decorator.deviceSensorRepository
     }))
     .decorate("deleteDevice", DeleteDevice({ deviceRepository: LabMonitorIoC.decorator.deviceRepository }))
+    .decorate("getDeviceSensorByDevice", GetDeviceSensorByDeviceName({
+        deviceRepository: LabMonitorIoC.decorator.deviceRepository,
+        deviceSensorRepository: LabMonitorIoC.decorator.deviceSensorRepository
+    }))
 
 
 export const DeviceHttp = new Elysia({
@@ -75,6 +80,16 @@ export const DeviceHttp = new Elysia({
             }),
             permission: ["labmonitor:read"]
         })
+
+        .get("byName/:name/deviceSensors", ({ getDeviceSensorByDevice, params }) => getDeviceSensorByDevice({
+            name: String(params.name)
+        }), {
+            params: t.Object({
+                name: t.String()
+            }),
+            permission: ["labmonitor:read"]
+        })
+
         .put("/:id", ({ updateDevice, params, body, user }) => updateDevice({
             id: Number(params.id),
             dto: body,

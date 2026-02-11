@@ -22,5 +22,7 @@ export const GetDeviceSensorData: TUsecase<GetDeviceSensorDataDeps, GetDeviceSen
         }]);
     }
 
-    return DeviceSensorDataResponseDTO.parse(result);
+    return DeviceSensorDataResponseDTO.parse({
+        ...result,
+    });
 }

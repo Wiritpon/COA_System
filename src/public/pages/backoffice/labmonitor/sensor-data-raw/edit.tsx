@@ -1,50 +1,68 @@
-import { BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHeader, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from '@heroui/react'
+import { BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHeader, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Textarea } from '@heroui/react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
 import { client, fetcher } from "../../../../../client"
 import { DeviceSensorDataRawCreateDTO, DeviceSensorDataRawUpdateDTO } from "../../../../../modules/labmonitor/applications/dtos/device_sensor_data_raw.dto"
 import { PROCESS_STATUS } from '../../../../../modules/labmonitor/domains/valueObject'
-import { ZZBYFieldAutocomplete, ZZBYFieldSelect, ZZBYFormFieldInput, ZZBYFormWrapper, ZZBYFormGeneratorWrapperProps } from '../../../../components/ZZBYForm'
 import { DeleteDropdownItem } from '../../../../components/Datatables/deleteDropdownItem'
+import { ZZBYFieldAutocomplete, ZZBYFieldSelect, ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper, ZZBYJsonTextarea } from '../../../../components/ZZBYForm'
 
-import { ReactNode, useEffect, useState } from "react";
+import { useField } from '@tanstack/react-form'
+import { useEffect } from "react"
 
 export function DeviceSensorDataRawForm({ form, isEdit }: { form: any, isEdit: boolean }) {
     const statusOptions = Object.values(PROCESS_STATUS).map(v => ({ label: v.toUpperCase(), value: v }));
 
+    const deviceNameField = useField({
+        form, // ส่ง form instance ที่คุณมีเข้าไป
+        name: 'device_name',
+    })
+
+    useEffect(() => {
+        if (isEdit) {
+            return
+        }
+        else if (deviceNameField.state.value && !isEdit) {
+            client.api.devices.byName({ name: deviceNameField.state.value as string }).deviceSensors.get().then(
+                (r: any) => {
+                    console.log(r)
+                    const sensors = r.data.reduce((acc: any, sensor: any) => {
+                        acc[sensor.sensor_id] = ""
+                        return acc
+                    }, {})
+                    form.setFieldValue('values', JSON.stringify(sensors, null, 2))
+                }
+            )
+        } else {
+            form.setFieldValue('values', JSON.stringify({}, null, 2))
+        }
+    }, [deviceNameField.state.value]);
+
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {JSON.stringify(form.getAllErrors())}
             <Card>
                 <CardHeader className="font-bold">Identification</CardHeader>
                 <CardBody className="flex flex-col gap-3">
-                    <ZZBYFormFieldInput
-                        name="device_id"
-                        form={form}
-                        label="Device ID"
-                        type="number"
-                        isReadOnly={true}
-                    />
-                    <ZZBYFieldAutocomplete
-                        name="device_name"
-                        form={form}
-                        label="Device Name"
-                        isReadOnly={isEdit}
-                        queryFn={(s) => client.api.devices.filter.post({ page: 1, limit: 100, filter: s ? [{ key: 'name', operator: 'ilike', value: s }] : [], sort: [], withAudit: false })}
-                        mapFn={(item: any) => ({ label: item.name, value: item.name })}
-                    />
-                </CardBody>
-            </Card>
 
-            <Card>
-                <CardHeader className="font-bold">Processing</CardHeader>
-                <CardBody className="flex flex-col gap-3">
-                    <ZZBYFieldSelect
-                        name="process_status"
-                        form={form}
-                        label="Process Status"
-                        isReadOnly={isEdit}
-                        options={statusOptions}
-                    />
+                    {isEdit ? (
+                        <ZZBYFormFieldInput
+                            name="device_name"
+                            form={form}
+                            label="Device Name"
+                            type="text"
+                            isReadOnly={true}
+                        />
+                    ) : (
+                        <ZZBYFieldAutocomplete
+                            name="device_name"
+                            form={form}
+                            label="Device Name"
+                            isReadOnly={isEdit}
+                            queryFn={(s) => client.api.devices.filter.post({ page: 1, limit: 100, filter: s ? [{ key: 'name', operator: 'ilike', value: s }] : [], sort: [], withAudit: false })}
+                            mapFn={(item: any) => ({ label: item.name, value: item.name })}
+                        />
+                    )}
                 </CardBody>
             </Card>
 
@@ -52,16 +70,12 @@ export function DeviceSensorDataRawForm({ form, isEdit }: { form: any, isEdit: b
                 <Card>
                     <CardHeader className="font-bold">Payload (JSON)</CardHeader>
                     <CardBody>
-                        <form.Field name="values">
-                            {(field: any) => (
-                                <textarea
-                                    className={`w-full h-40 p-3 border rounded-lg font-mono text-sm ${isEdit ? 'bg-gray-50' : ''}`}
-                                    value={field.state.value}
-                                    readOnly={isEdit}
-                                    onChange={(e) => field.handleChange(e.target.value)}
-                                />
-                            )}
-                        </form.Field>
+                        <ZZBYJsonTextarea
+                            name="values"
+                            form={form}
+                            label="Payload"
+                            isReadOnly={isEdit}
+                        />
                     </CardBody>
                 </Card>
             </div>
@@ -152,7 +166,7 @@ export default function DeviceSensorDataRawEdit() {
                             <Breadcrumbs size="sm" className="mt-1.5">
                                 <BreadcrumbItem href="/backoffice/dashboard">Dashboard</BreadcrumbItem>
                                 <BreadcrumbItem href="/backoffice/labmonitor/sensor-data-raw">Raw Sensor Data</BreadcrumbItem>
-                                <BreadcrumbItem>{isEdit ? 'Edit' : 'Create'}</BreadcrumbItem>
+                                <BreadcrumbItem>{isEdit ? `View : ${id}` : 'Create'}</BreadcrumbItem>
                             </Breadcrumbs>
                         </div>
 

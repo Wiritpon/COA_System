@@ -5,6 +5,7 @@ import { UserEntity } from "../../../domains/entities/user.entity";
 import { IUserRepository } from "../../../domains/repositories/user.repository";
 import { usersTable } from "../schema/user.pg.schema";
 import { rowToEntity } from "../../../../../common/repositories/mapper";
+import { AnyPgTransaction } from "../../../../../common/persistents/types";
 
 
 export class UserPgRepository extends GenericPgTransactionalRepository<UserEntity, typeof usersTable> implements IUserRepository {
@@ -13,7 +14,7 @@ export class UserPgRepository extends GenericPgTransactionalRepository<UserEntit
         super(db, "User", usersTable, "id", "deletedAt", usersTable);
     }
 
-    async findByUsername(props: { username: string, transaction?: any }): Promise<UserEntity | null> {
+    async findByUsername(props: { username: string, transaction?: AnyPgTransaction }): Promise<UserEntity | null> {
         const { username, transaction } = props;
         const client = transaction || this.db;
         const result = await client.select().from(this.table).where(
@@ -25,7 +26,7 @@ export class UserPgRepository extends GenericPgTransactionalRepository<UserEntit
         return result[0] ? rowToEntity<UserEntity>(result[0]) : null;
     }
 
-    async findByEmail(props: { email: string, transaction?: any }): Promise<UserEntity | null> {
+    async findByEmail(props: { email: string, transaction?: AnyPgTransaction }): Promise<UserEntity | null> {
         const { email, transaction } = props;
         const client = transaction || this.db;
         const result = await client.select().from(this.table)

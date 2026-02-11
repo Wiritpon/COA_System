@@ -23,5 +23,7 @@ export const DeleteDeviceSensorData: TUsecase<DeleteDeviceSensorDataDeps, Delete
 
     const result = await deps.deviceSensorDataRepository.delete({ id: props.id });
 
-    return DeviceSensorDataResponseDTO.parse(result);
+    return DeviceSensorDataResponseDTO.parse({
+        ...result,
+    });
 }

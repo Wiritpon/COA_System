@@ -7,4 +7,15 @@ const pool = new Pool({
 });
 
 export const pgClient = drizzle(pool);
+
+//show connection status
+pool.connect().then(() => {
+    console.log('Connected to database');
+}).catch((err) => {
+    console.error('Failed to connect to database', err);
+    //system exit
+    process.exit(1);
+});
+
+
 export default pgClient;
