@@ -34,3 +34,7 @@ export interface ITransactionalChildTableRepository<AnyEntity extends BaseEntity
     // paginate(props: { query: TPaginateQuery<AnyEntity>, parentId: AnyEntity[any], transaction?: AnyTransaction }): Promise<TPaginateResult<AnyEntity>>;
     transaction<ANY>(callback: (transaction: AnyTransaction) => Promise<ANY>): Promise<ANY>;
 }
+
+export interface ExportExportRepository<AnyEntity extends BaseEntity> {
+    exportExcel(props: { query: TPaginateQuery<AnyEntity>, transaction?: AnyTransaction }): Promise<Buffer>;
+}

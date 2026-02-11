@@ -41,6 +41,7 @@ export interface IGenericDataTableProps<T extends object> {
     queryFn: (body: TPaginateQuery<T>) => Promise<{ data: TPaginateResult<T> | null } & any>,
     queryKey: string[]
     filterFormDefs: FilterFormDefs[],
+    exportFn?: (filter: TPaginateQueryForm<T>) => void,
     viewRoute?: string
 }
 
@@ -50,7 +51,8 @@ export const GenericDataTable = <T extends JustEntity>({
     queryFn,
     queryKey,
     filterFormDefs,
-    viewRoute
+    viewRoute,
+    exportFn
 }: IGenericDataTableProps<T>) => {
     const {
         table,
@@ -111,15 +113,24 @@ export const GenericDataTable = <T extends JustEntity>({
                         })}
                     </form>
 
-                    <Button
-                        className="mt-3"
-                        color="default"
-                        size="sm"
-                        variant="flat"
-                        onPress={() => filterForm.reset()}
-                    >
-                        Reset Filters
-                    </Button>
+                    <div className="flex flex-row gap-1 mt-3">
+                        <Button
+                            color="default"
+                            size="sm"
+                            variant="flat"
+                            onPress={() => filterForm.reset()}
+                        >
+                            Reset Filters
+                        </Button>
+                        {exportFn && (
+                            <Button color="default"
+                                size="sm"
+                                variant="flat"
+                                onPress={() => exportFn(filterForm.state.values)}>
+                                Export Excel
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 {/* Data Table Section */}

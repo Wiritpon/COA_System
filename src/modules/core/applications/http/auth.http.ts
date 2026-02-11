@@ -74,6 +74,8 @@ export const AuthHttp = new Elysia({
                 access_token.remove()
                 refresh_token.remove()
                 expires_at.remove()
+
+                throw new Error("Unauthorized")
             }
             return {
                 user,

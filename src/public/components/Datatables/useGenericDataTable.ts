@@ -1,12 +1,13 @@
 import { useForm } from "@tanstack/react-form"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { createColumnHelper, getCoreRowModel, useReactTable } from "@tanstack/react-table"
-import { useMemo, useCallback } from "react"
+import { useMemo, useCallback, useState } from "react"
 import { BaseEntity, JustEntity } from "../../../common/domains/baseEntity"
 import { TFilterOperator, TPaginateQuery, TPaginateQueryForm, TPaginateResult } from "../../../common/types"
 import { debounce } from "../../../common/utils/debounce"
 import { EntityColumn } from "./zzbyDatatable"
 import { addToast } from "@heroui/react"
+import { transformFilterFormToQuery } from "../../utils/filterUtils"
 
 export interface UseGenericDataTableProps<T extends object> {
     colDefs: EntityColumn<T>[]
@@ -21,7 +22,6 @@ export function useGenericDataTable<T extends JustEntity>({
     queryFn,
     queryKey
 }: UseGenericDataTableProps<T>) {
-    const queryClient = useQueryClient()
 
     // 1. Columns definition - Memoized
     const columns = useMemo(() => {
@@ -42,43 +42,22 @@ export function useGenericDataTable<T extends JustEntity>({
         defaultValues: defaultFilter,
     })
 
-    // 3. Mutation for manual/debounced invalidation
-    const mutation = useMutation({
-        mutationFn: async () => { },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: [...queryKey, filterForm.state.values] })
-        },
-    })
+    // 3. Debounced Filter State for Query
+    const [debouncedParams, setDebouncedParams] = useState(defaultFilter);
 
     const debouncedMutate = useMemo(
-        () => debounce(() => mutation.mutate(), 500),
-        [mutation]
+        () => debounce(() => {
+            setDebouncedParams(filterForm.state.values);
+        }, 500),
+        [filterForm]
     )
 
     // 4. Data Query
     const query = useQuery({
-        queryKey: [...queryKey, filterForm.state.values],
+        queryKey: [...queryKey, debouncedParams],
         queryFn: async () => {
-            const filterObj = filterForm.state.values.filter
-            const filterArray = Object.values(filterObj)
-                .map((value) => {
-                    const v = value as { key: keyof T, operator: TFilterOperator, value: any }
-                    if (v.value === '' || (Array.isArray(v.value) && v.value.length === 0) || v.value === null) {
-                        return null
-                    }
-                    return v
-                })
-                .filter((v): v is { key: keyof T, operator: TFilterOperator, value: any } => v !== null)
-
-            const filterReq: TPaginateQuery<T> = {
-                ...filterForm.state.values,
-                filter: filterArray,
-            }
-
+            const filterReq = transformFilterFormToQuery(debouncedParams)
             let response = await queryFn(filterReq)
-            if (response.status === 200) {
-                return response
-            }
             return response
         },
     })
@@ -98,8 +77,8 @@ export function useGenericDataTable<T extends JustEntity>({
         }
 
         (filterForm as any).setFieldValue('sort', newSort as any);
-        mutation.mutate();
-    }, [filterForm, mutation])
+        setDebouncedParams({ ...filterForm.state.values, sort: newSort } as any);
+    }, [filterForm])
 
     // 6. Table Instance
     const table = useReactTable({
@@ -128,7 +107,11 @@ export function useGenericDataTable<T extends JustEntity>({
 
             (filterForm as any).setFieldValue('page', nextState.pageIndex + 1);
             (filterForm as any).setFieldValue('limit', nextState.pageSize);
-            mutation.mutate();
+            setDebouncedParams({
+                ...filterForm.state.values,
+                page: nextState.pageIndex + 1,
+                limit: nextState.pageSize
+            });
         },
         getCoreRowModel: getCoreRowModel(),
     })

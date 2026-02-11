@@ -44,7 +44,7 @@ export function FilterNumberCompoundInput({ formObj, name, label, mutate }: Filt
                                 trigger: "rounded-l-md rounded-r-none border-r-0 shadow-none",
                                 selectorIcon: "hidden"
                             }}
-                            selectorIcon={<></>}
+                            selectorIcon={<span />}
 
                             selectedKeys={field.state.value.operator ? [field.state.value.operator] : []}
                             onSelectionChange={(keys) => {

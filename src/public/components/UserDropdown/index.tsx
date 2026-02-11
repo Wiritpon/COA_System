@@ -2,6 +2,7 @@ import { Dropdown, DropdownItem, DropdownMenu, DropdownSection, DropdownTrigger,
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { client } from "../../../client";
 import { useNavigate } from "react-router";
+import { useEffect } from "react";
 
 export default function UserDropdown() {
     const navigate = useNavigate();
@@ -29,7 +30,11 @@ export default function UserDropdown() {
         }
     });
 
-    if (isLoading || !me?.user) return null;
+    useEffect(() => {
+        if (!isLoading && !me?.user) {
+            navigate('/login');
+        }
+    }, [isLoading, me, navigate]);
 
     return (
         <Dropdown placement="bottom-end">

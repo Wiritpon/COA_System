@@ -6,93 +6,96 @@ import { FilterFormDefs } from '../../../../components/Datatables/filterForm'
 import { EntityColumn, GenericDataTable } from '../../../../components/Datatables/zzbyDatatable'
 import { DEVICE_SENSOR_TYPE, DeviceSensorTypeMap } from '../../../../../modules/labmonitor/domains/valueObject'
 import { useNavigate } from 'react-router'
+import { transformFilterFormToQuery } from '../../../../utils/filterUtils'
+import { downloadExcelResponse } from '../../../../utils/exportUtils'
+
+const colDefs: EntityColumn<DeviceSensorDataEntity>[] = [
+    {
+        key: "id",
+        header: "ID",
+        cell: (info) => <span className="font-mono text-blue-600 font-medium">#{info.getValue()}</span>,
+    },
+    {
+        key: "device_name",
+        header: "Device Name",
+        meta: { isTitle: true },
+        cell: (info) => <span className="font-medium text-gray-900">{info.getValue()}</span>,
+    },
+    {
+        key: "sensor_id",
+        header: "Sensor ID",
+        cell: (info) => <span className="font-mono text-gray-600">{info.getValue()}</span>,
+    },
+    {
+        key: "sensor_type",
+        header: "Type",
+        cell: (info) => <Chip size="sm" variant="flat">{info.getValue()}</Chip>,
+    },
+
+    {
+        key: "process_value_number",
+        header: "Value (Num)",
+        cell: (info) => <span className="font-mono">{info.getValue() ?? '-'}</span>,
+    },
+    {
+        key: "process_value_text",
+        header: "Value (Text)",
+        cell: (info) => <span className="text-gray-600 italic">{info.getValue() ?? '-'}</span>,
+    },
+    {
+        key: "sensor_timestamp",
+        header: "Timestamp",
+        cell: (info) => <span className="text-gray-500">{new Date(info.getValue()).toLocaleString()}</span>,
+    },
+]
+
+const defaultFilter: TPaginateQueryForm<DeviceSensorDataEntity> = {
+    page: 1,
+    limit: 20,
+    withAudit: true,
+    filter: {
+        device_name: {
+            key: 'device_name' as keyof DeviceSensorDataEntity,
+            operator: 'ilike' as TFilterOperator,
+            value: ''
+        },
+        sensor_type: {
+            key: 'sensor_type' as keyof DeviceSensorDataEntity,
+            operator: '=' as TFilterOperator,
+            value: ''
+        },
+        process_value_number: {
+            key: "process_value_number" as keyof DeviceSensorDataEntity,
+            operator: '=' as TFilterOperator,
+            value: null
+        }
+    },
+    sort: [{ key: 'sensor_timestamp', order: 'desc' as TSortOrder }]
+}
+
+const filterForm: FilterFormDefs[] = [
+    {
+        widget: 'text',
+        label: 'Device Name',
+        name: 'device_name'
+    },
+    {
+        widget: 'select',
+        label: 'Sensor Type',
+        name: 'sensor_type',
+        options: Object.values(DEVICE_SENSOR_TYPE).map((value) => ({
+            label: DeviceSensorTypeMap[value as DEVICE_SENSOR_TYPE] || value,
+            value: value
+        }))
+    },
+    {
+        widget: 'numberCompound',
+        label: 'Value (Number)',
+        name: 'process_value_number',
+    }
+]
 
 export default function DeviceSensorDataIndex() {
-    const colDefs: EntityColumn<DeviceSensorDataEntity>[] = [
-        {
-            key: "id",
-            header: "ID",
-            cell: (info) => <span className="font-mono text-blue-600 font-medium">#{info.getValue()}</span>,
-        },
-        {
-            key: "device_name",
-            header: "Device Name",
-            meta: { isTitle: true },
-            cell: (info) => <span className="font-medium text-gray-900">{info.getValue()}</span>,
-        },
-        {
-            key: "sensor_id",
-            header: "Sensor ID",
-            cell: (info) => <span className="font-mono text-gray-600">{info.getValue()}</span>,
-        },
-        {
-            key: "sensor_type",
-            header: "Type",
-            cell: (info) => <Chip size="sm" variant="flat">{info.getValue()}</Chip>,
-        },
-
-        {
-            key: "process_value_number",
-            header: "Value (Num)",
-            cell: (info) => <span className="font-mono">{info.getValue() ?? '-'}</span>,
-        },
-        {
-            key: "process_value_text",
-            header: "Value (Text)",
-            cell: (info) => <span className="text-gray-600 italic">{info.getValue() ?? '-'}</span>,
-        },
-        {
-            key: "sensor_timestamp",
-            header: "Timestamp",
-            cell: (info) => <span className="text-gray-500">{new Date(info.getValue()).toLocaleString()}</span>,
-        },
-    ]
-
-    const defaultFilter: TPaginateQueryForm<DeviceSensorDataEntity> = {
-        page: 1,
-        limit: 20,
-        withAudit: true,
-        filter: {
-            device_name: {
-                key: 'device_name' as keyof DeviceSensorDataEntity,
-                operator: 'ilike' as TFilterOperator,
-                value: ''
-            },
-            sensor_type: {
-                key: 'sensor_type' as keyof DeviceSensorDataEntity,
-                operator: '=' as TFilterOperator,
-                value: ''
-            },
-            process_value_number: {
-                key: "process_value_number" as keyof DeviceSensorDataEntity,
-                operator: '=' as TFilterOperator,
-                value: null
-            }
-        },
-        sort: [{ key: 'sensor_timestamp', order: 'desc' as TSortOrder }]
-    }
-
-    const filterForm: FilterFormDefs[] = [
-        {
-            widget: 'text',
-            label: 'Device Name',
-            name: 'device_name'
-        },
-        {
-            widget: 'select',
-            label: 'Sensor Type',
-            name: 'sensor_type',
-            options: Object.values(DEVICE_SENSOR_TYPE).map((value) => ({
-                label: DeviceSensorTypeMap[value as DEVICE_SENSOR_TYPE] || value,
-                value: value
-            }))
-        },
-        {
-            widget: 'numberCompound',
-            label: 'Value (Number)',
-            name: 'process_value_number',
-        }
-    ]
 
     const navigate = useNavigate()
     return (
@@ -109,10 +112,6 @@ export default function DeviceSensorDataIndex() {
                     <Button color="primary" onPress={() => navigate('/backoffice/labmonitor/sensor-data/create')}>
                         Add Manual Data
                     </Button>
-
-                    <Button color="default">
-                        Export
-                    </Button>
                 </div>
             </div>
             <GenericDataTable<DeviceSensorDataEntity>
@@ -122,6 +121,14 @@ export default function DeviceSensorDataIndex() {
                 colDefs={colDefs}
                 defaultFilter={defaultFilter}
                 filterFormDefs={filterForm}
+                exportFn={async (filter) => {
+                    const query = transformFilterFormToQuery(filter)
+                    const response = await client.api['device-sensor-data'].export.post({
+                        ...query,
+                        limit: -1, // Export all
+                    })
+                    await downloadExcelResponse(response, 'device-sensor-data.xlsx')
+                }}
             />
         </div>
     )
