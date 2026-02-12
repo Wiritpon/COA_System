@@ -7,6 +7,7 @@ import { loginDto, loginResponseDto } from "../dtos/auth.dto";
 import { UserUpdateDto } from "../dtos/user.dto";
 import z from "zod";
 import { AuthMiddleware } from "./middlewares/auth.middleware";
+import { IS_DEV } from "../../../../server_config";
 
 export const AuthUseCase = new Elysia()
     .use(CoreIoC)
@@ -24,6 +25,11 @@ export const AuthUseCase = new Elysia()
 export const AuthHttp = new Elysia({
     detail: {
         tags: ['api.auth']
+    },
+    cookie: {
+        httpOnly: true,
+        secure: !IS_DEV,
+        sameSite: 'lax'
     }
 })
     .use(AuthUseCase)

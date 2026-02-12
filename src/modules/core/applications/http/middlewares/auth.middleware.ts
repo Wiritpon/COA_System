@@ -1,8 +1,15 @@
 import { Elysia, status } from "elysia";
 import { CoreIoC } from "../../../ioc";
-import { AUTH_SESSION_EXPIRES_IN_DAYS } from "../../../../../server_config";
+import { AUTH_SESSION_EXPIRES_IN_DAYS, IS_DEV } from "../../../../../server_config";
 
-export const AuthMiddleware = new Elysia({ name: 'auth-middleware' })
+export const AuthMiddleware = new Elysia({
+    name: 'auth-middleware',
+    cookie: {
+        httpOnly: true,
+        secure: !IS_DEV,
+        sameSite: 'lax'
+    }
+})
     .use(CoreIoC)
     .resolve({ as: 'global' }, async ({
         cookie: { access_token, refresh_token, user_id, username, email, expires_at },

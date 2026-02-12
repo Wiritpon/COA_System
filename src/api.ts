@@ -12,8 +12,16 @@ import { EmailAlertSettingHttp } from "./modules/labmonitor/applications/http/em
 import { EmailAlertLogHttp } from "./modules/labmonitor/applications/http/email_alert_log.http";
 import { LogMiddleware } from "./common/utils/logger";
 import { SystemHttp } from "./modules/system/applications/http/system.http";
+import { IS_DEV } from "./server_config";
 
-const api = new Elysia({ prefix: "/api" })
+const api = new Elysia({
+    prefix: "/api",
+    cookie: {
+        httpOnly: true,
+        secure: !IS_DEV,
+        sameSite: 'lax'
+    }
+})
     .use(LogMiddleware)
     .error({
         BUSINESS_VALIDATION_ERROR: BusinessValidationError
