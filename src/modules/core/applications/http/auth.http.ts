@@ -96,7 +96,7 @@ export const AuthHttp = new Elysia({
     .put('/me', async ({ user, body, UpdateProfile }) => {
         if (!user) throw new Error("Unauthorized")
         const result = await UpdateProfile({
-            id: user.id,
+            id: user.id!,
             userUpdateDto: body,
             userId: user.id
         })
