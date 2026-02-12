@@ -38,6 +38,7 @@ export default function ModuleSelection() {
 
     // Visual configuration for modules
     const visualConfig: Record<string, { colorClass: string, bgClass: string, iconColor: string }> = {
+        'myworkspace': { colorClass: "text-emerald-600", bgClass: "bg-emerald-50", iconColor: "text-emerald-500" },
         'system': { colorClass: "text-purple-600", bgClass: "bg-purple-50", iconColor: "text-purple-500" },
         'labmonitor': { colorClass: "text-blue-600", bgClass: "bg-blue-50", iconColor: "text-blue-500" },
         'inventory': { colorClass: "text-amber-600", bgClass: "bg-amber-50", iconColor: "text-amber-500" },
@@ -110,31 +111,6 @@ export default function ModuleSelection() {
                             </motion.div>
                         );
                     })}
-
-                    {/* Profile & Settings (Static for now) */}
-                    <motion.div variants={item}>
-                        <Card
-                            isPressable
-                            onPress={() => navigate("/backoffice/profile")}
-                            className="h-full border-none shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-400 group overflow-hidden bg-white rounded-3xl"
-                        >
-                            <CardBody className="p-10 flex flex-col items-center text-center">
-                                <div className="p-6 rounded-2xl bg-emerald-50 mb-8 group-hover:scale-110 transition-transform duration-300">
-                                    <FiUser size={52} className="text-emerald-600" />
-                                </div>
-                                <h3 className="text-2xl font-extrabold text-slate-800 mb-4 group-hover:text-emerald-600 transition-colors">
-                                    My Profile
-                                </h3>
-                                <p className="text-slate-500 leading-relaxed font-normal">
-                                    Update your account settings, security preferences, and personal information.
-                                </p>
-                                <div className="mt-8 flex items-center gap-2 text-emerald-500 font-bold text-sm uppercase tracking-wider opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0">
-                                    Manage Profile
-                                </div>
-                            </CardBody>
-                            <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-emerald-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
-                        </Card>
-                    </motion.div>
                 </motion.div>
             </div>
         </PageContainer>

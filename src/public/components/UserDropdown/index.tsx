@@ -56,6 +56,9 @@ export default function UserDropdown() {
                 <DropdownItem key="edit-profile" onPress={() => navigate(`/backoffice/profile`)}>
                     Edit Profile
                 </DropdownItem>
+                <DropdownItem key="apps" onPress={() => navigate(`/backoffice`)}>
+                    Apps
+                </DropdownItem>
                 <DropdownItem key="logout" color="danger" className="text-danger" onPress={() => logoutMutation.mutate()}>
                     Log Out
                 </DropdownItem>

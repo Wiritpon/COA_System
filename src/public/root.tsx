@@ -7,10 +7,12 @@ import DashboardLayout from "./layouts/DashboardLayout";
 import ModuleSelection from "./pages/backoffice/ModuleSelection";
 import SystemRoutes from "./pages/backoffice/system/routes";
 import LabMonitorRoutes from "./pages/backoffice/labmonitor/routes";
+import MyWorkspaceRoutes from "./pages/backoffice/myworkspace/routes";
 import ConfigRoutes from "./pages/backoffice/config/routes";
 import ProfileEdit from "./pages/backoffice/profile";
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
 import { HealthCheckProvider } from "./providers/HealthCheckProvider";
+import AppLayout from "./layouts/AppLayout";
 
 const queryClient = new QueryClient();
 
@@ -27,17 +29,23 @@ function AppContent() {
                         <Route element={<AuthLayout />}>
                             <Route path="/login" element={<Login />} />
                         </Route>
-                        <Route path="backoffice" element={<ModuleSelection />} />
-                        <Route path="backoffice" element={<DashboardLayout />}>
-                            <Route path="profile" element={<ProfileEdit />} />
-                            {SystemRoutes()}
-                            {LabMonitorRoutes()}
-                            {ConfigRoutes()}
+                        <Route path="backoffice">
+                            <Route element={<AppLayout />}>
+                                <Route path="" index element={<ModuleSelection />} />
+                            </Route>
+
+                            <Route element={<DashboardLayout />}>
+                                <Route path="profile" element={<ProfileEdit />} />
+                                {MyWorkspaceRoutes()}
+                                {SystemRoutes()}
+                                {LabMonitorRoutes()}
+                                {ConfigRoutes()}
+                            </Route>
                         </Route>
                     </Routes>
                 </HealthCheckProvider>
             </QueryClientProvider>
-        </HeroUIProvider>
+        </HeroUIProvider >
     );
 }
 

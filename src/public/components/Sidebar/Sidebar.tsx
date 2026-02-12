@@ -3,7 +3,9 @@ import { motion, AnimatePresence, Variants } from "framer-motion";
 import {
     FiHome, FiLayout, FiSettings, FiChevronsLeft, FiChevronsRight, FiCommand,
     FiChevronDown, FiLayers, FiActivity, FiBox,
-    FiBarChart2, FiUsers, FiLock, FiFileText, FiChevronRight
+    FiBarChart2, FiUsers, FiLock, FiFileText, FiChevronRight,
+    FiMenu,
+    FiSidebar
 } from "react-icons/fi";
 import { Button, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, Tooltip } from "@heroui/react";
 import { useSidebar } from "../../providers/SidebarProvider";
@@ -11,7 +13,7 @@ import { useLocation, useNavigate } from "react-router";
 import { moduleMenus } from "../../config/moduleMenus";
 import { useAppModuleStore } from "../../stores/useAppModuleStore";
 import { ModuleMenu } from "../../common/menu";
-import { FaAppStore } from "react-icons/fa";
+import { FaAppStore, FaChevronRight, FaHamburger } from "react-icons/fa";
 
 const sidebarVariants: Variants = {
     open: {
@@ -191,13 +193,8 @@ export default function Sidebar() {
             </DropdownItem>
         })
 
-        let applicationDropdown = (
-            <DropdownItem href="/backoffice" key={"applist"} startContent={<FaAppStore size={20} />}>
-                App List
-            </DropdownItem>
-        )
 
-        return [applicationDropdown, ...data];
+        return [...data];
     }
     return (
         <motion.aside
@@ -259,20 +256,6 @@ export default function Sidebar() {
                         ))}
                     </ul>
                 </nav>
-            </div>
-
-            {/* Sidebar Footer / Toggle */}
-            <div className={`flex items-center h-14 border-t border-gray-100 ${isOpen ? "justify-end px-4" : "justify-center"}`}>
-                <Button
-                    isIconOnly
-                    variant="light"
-                    onPress={toggle}
-                    aria-label="Toggle Sidebar"
-                    size="sm"
-                    className="text-gray-500 hover:text-primary"
-                >
-                    {isOpen ? <FiChevronsLeft size={20} /> : <FiChevronsRight size={20} />}
-                </Button>
             </div>
         </motion.aside>
     );
