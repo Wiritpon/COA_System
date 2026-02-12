@@ -12,6 +12,7 @@ import { PaginateRole } from "../usecases/roles/paginateRole";
 import { UpdateRoleWithPermissions } from "../usecases/roles/updateRole";
 
 import { AuthMiddleware } from "./middlewares/auth.middleware";
+import { logger } from "../../../../common/utils/logger";
 
 export const RoleUseCase = new Elysia()
     .use(CoreIoC)
@@ -52,21 +53,30 @@ export const RoleHttp = new Elysia({
             permission: ["roles:read"]
         })
         .post("", async ({ body, createRole, user }) => {
-            return await createRole({ dto: body, userId: user?.id })
+            logger.info({ action: 'create_role', role_name: body.name, performed_by: user?.email }, `Creating role ${body.name}`);
+            const result = await createRole({ dto: body, userId: user?.id })
+            logger.info({ action: 'create_role_success', role_name: body.name, result_id: result.id }, `Role ${body.name} created successfully`);
+            return result
         }, {
             body: RoleWithPermissionsCreateDto,
             permission: ["roles:create"]
         })
         .put(":id", async ({ params, body, updateRole, user }) => {
             const id = Number(params.id)
-            return await updateRole({ id, dto: body, userId: user?.id })
+            logger.info({ action: 'update_role', target_id: id, role_name: body.name, performed_by: user?.email }, `Updating role ID ${id} (${body.name})`);
+            const result = await updateRole({ id, dto: body, userId: user?.id })
+            logger.info({ action: 'update_role_success', target_id: id }, `Role ID ${id} updated successfully`);
+            return result
         }, {
             body: RoleWithPermissionsUpdateDto,
             permission: ["roles:update"]
         })
-        .delete(":id", async ({ params, deleteRole }) => {
+        .delete(":id", async ({ params, deleteRole, user }) => {
             const id = Number(params.id)
-            return await deleteRole({ id })
+            logger.info({ action: 'delete_role', target_id: id, performed_by: user?.email }, `Deleting role ID ${id}`);
+            const result = await deleteRole({ id })
+            logger.info({ action: 'delete_role_success', target_id: id }, `Role ID ${id} deleted successfully`);
+            return result
         }, {
             permission: ["roles:delete"]
         })

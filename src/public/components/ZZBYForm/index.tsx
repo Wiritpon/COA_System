@@ -419,7 +419,7 @@ export type FormGeneratorProps<T> = {
     mode: "CREATE" | "EDIT"
     defaultValues: T;
     validators?: any;
-    apiSubmit: (value: T) => Promise<any>
+    apiSubmit?: (value: T) => Promise<any>
     entityName: string,
     queryKey: any,
     queryClient: ReturnType<typeof useQueryClient>;
@@ -431,7 +431,7 @@ export type ZZBYFormGeneratorWrapperProps<T> = {
     mode: "CREATE" | "EDIT"
     defaultValues: T;
     validators?: any;
-    apiSubmit: (value: T) => Promise<any>
+    apiSubmit?: (value: T) => Promise<any>
     entityName: string,
     queryKey: any,
     redirectEdit?: (id: string) => void;
@@ -454,44 +454,46 @@ export const formGenerator = <T,>({
     let form = useForm({
         defaultValues,
         onSubmit: async ({ value }) => {
-            let response = await apiSubmit(value)
-            if (response.status === 200) {
-                addToast({
-                    title: "Success",
-                    description: `${entityName} saved successfully`,
-                    color: "success",
-                })
-
-                if (mode === "CREATE" && redirectEdit) {
-                    redirectEdit(response.data[primaryKey])
-                }
-                await queryClient.invalidateQueries(queryKey)
-
-            } else if (response.status === 422) {
-                addToast({
-                    title: "Error : Invalid Data",
-                    description: `${response.error.value.message}`,
-                    color: "danger",
-                })
-                let allerrors = response.error.value.all
-                allerrors.forEach((error: any) => {
-                    error.path.forEach((path: any) => {
-                        form.setFieldMeta(path, (prev) => ({
-                            ...prev,
-                            isTouched: true,
-                            errorMap: {
-                                onSubmit: error.message,
-                            },
-                        }));
+            if (apiSubmit) {
+                let response = await apiSubmit(value)
+                if (response.status === 200) {
+                    addToast({
+                        title: "Success",
+                        description: `${entityName} saved successfully`,
+                        color: "success",
                     })
-                })
-            }
-            else {
-                addToast({
-                    title: "Error : Please contact administrator",
-                    description: `${entityName} save failed`,
-                    color: "danger",
-                })
+
+                    if (mode === "CREATE" && redirectEdit) {
+                        redirectEdit(response.data[primaryKey])
+                    }
+                    await queryClient.invalidateQueries(queryKey)
+
+                } else if (response.status === 422) {
+                    addToast({
+                        title: "Error : Invalid Data",
+                        description: `${response.error.value.message}`,
+                        color: "danger",
+                    })
+                    let allerrors = response.error.value.all
+                    allerrors.forEach((error: any) => {
+                        error.path.forEach((path: any) => {
+                            form.setFieldMeta(path, (prev) => ({
+                                ...prev,
+                                isTouched: true,
+                                errorMap: {
+                                    onSubmit: error.message,
+                                },
+                            }));
+                        })
+                    })
+                }
+                else {
+                    addToast({
+                        title: "Error : Please contact administrator",
+                        description: `${entityName} save failed`,
+                        color: "danger",
+                    })
+                }
             }
         },
         validators: validators,

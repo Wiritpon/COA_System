@@ -95,12 +95,6 @@ export default function PermissionEdit() {
             validators: {
                 onSubmit: validatorsOnSubmit
             },
-            apiSubmit: (value: any) => fetcher("/api/permissions/:name", {
-                method: "PUT",
-                body: value as any,
-                params: { name: name! },
-                headers: {}
-            }),
             entityName: entityName,
             queryKey: queryKey,
             redirectEdit: (returnedName: string) => navigate(`/backoffice/system/permissions/${returnedName}`),
@@ -118,11 +112,6 @@ export default function PermissionEdit() {
             validators: {
                 onSubmit: validatorsOnSubmit
             },
-            apiSubmit: (value: any) => fetcher("/api/permissions", {
-                method: "POST",
-                body: value as any,
-                headers: {}
-            }),
             entityName: entityName,
             queryKey: queryKey,
             primaryKey: 'name',

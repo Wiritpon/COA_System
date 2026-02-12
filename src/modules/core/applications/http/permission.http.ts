@@ -47,24 +47,26 @@ export const PermissionHttp = new Elysia({
         }, {
             permission: ["permissions:read"]
         })
-        .post("", async ({ body, createPermission, user }) => {
-            return await createPermission({ dto: body, userId: user?.id })
-        }, {
-            body: PermissionCreateDto,
-            permission: ["permissions:create"]
-        })
-        .put(":name", async ({ params, body, updatePermission, user }) => {
-            const name = params.name
-            return await updatePermission({ name, dto: body, userId: user?.id })
-        }, {
-            body: PermissionUpdateDto,
-            permission: ["permissions:update"]
-        })
-        .delete(":name", async ({ params, deletePermission }) => {
-            const name = params.name
-            return await deletePermission({ name })
-        }, {
-            permission: ["permissions:delete"]
-        })
+        /*
+                .post("", async ({ body, createPermission, user }) => {
+                    return await createPermission({ dto: body, userId: user?.id })
+                }, {
+                    body: PermissionCreateDto,
+                    permission: ["permissions:create"]
+                })
+                .put(":name", async ({ params, body, updatePermission, user }) => {
+                    const name = params.name
+                    return await updatePermission({ name, dto: body, userId: user?.id })
+                }, {
+                    body: PermissionUpdateDto,
+                    permission: ["permissions:update"]
+                })
+                .delete(":name", async ({ params, deletePermission }) => {
+                    const name = params.name
+                    return await deletePermission({ name })
+                }, {
+                    permission: ["permissions:delete"]
+                })
+        */
     )
 

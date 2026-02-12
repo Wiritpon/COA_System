@@ -11,6 +11,7 @@ import { PaginateUser } from "../usecases/users/paginateUser";
 import { UpdateUserWithRoles } from "../usecases/users/updateUser";
 
 import { AuthMiddleware } from "./middlewares/auth.middleware";
+import { logger } from "../../../../common/utils/logger";
 
 export const UserUseCase = new Elysia()
     .use(CoreIoC)
@@ -66,10 +67,12 @@ export const UserHttp = new Elysia({
             permission: ["users:read", "role:self"]
         })
         .post("", async ({ body, createUser, user }) => {
+            logger.info({ action: 'create_user', target_email: body.email, performed_by: user?.email }, `Creating user ${body.email}`);
             const result = await createUser({
                 dto: body,
                 userId: user?.id
             })
+            logger.info({ action: 'create_user_success', target_email: body.email, result_id: result.id }, `User ${body.email} created successfully`);
             return result
         }, {
             body: UserCreateDtoWithRoles,
@@ -77,6 +80,7 @@ export const UserHttp = new Elysia({
         })
         .put(":id", async ({ params, body, updateUser, user }) => {
             const id = Number(params.id)
+            logger.info({ action: 'update_user', target_id: id, performed_by: user?.email }, `Updating user ID ${id}`);
             const result = await updateUser({
                 id: id,
                 userUpdateDtoWithRoles: {
@@ -87,14 +91,17 @@ export const UserHttp = new Elysia({
                 },
                 userId: user?.id
             })
+            logger.info({ action: 'update_user_success', target_id: id }, `User ID ${id} updated successfully`);
             return result
         }, {
             body: UserUpdateDtoWithRoles,
             permission: ["users:update", "role:self"]
         })
-        .delete(":id", async ({ params, deleteUser }) => {
+        .delete(":id", async ({ params, deleteUser, user: currentUser }) => {
             const id = Number(params.id)
+            logger.info({ action: 'delete_user', target_id: id, performed_by: currentUser?.email }, `Deleting user ID ${id}`);
             const user = await deleteUser({ id })
+            logger.info({ action: 'delete_user_success', target_id: id }, `User ID ${id} deleted successfully`);
             return user
         }, {
             permission: ["users:delete"]
