@@ -183,6 +183,7 @@ function SidebarItem({ item, isOpen, level = 0 }: { item: ModuleMenu, isOpen: bo
 
 export default function Sidebar() {
     const { isOpen, toggle } = useSidebar();
+    const navigate = useNavigate();
     const { currentModuleKey, setModuleKey } = useAppModuleStore();
     const currentItems = moduleMenus.find(m => m.key === currentModuleKey)?.children || moduleMenus[0].children;
 
@@ -238,7 +239,14 @@ export default function Sidebar() {
 
                     <DropdownMenu
                         aria-label="Module Actions"
-                        onAction={(key) => setModuleKey(key as string)}
+                        onAction={(key) => {
+                            const mod = moduleMenus.find(m => m.key === key);
+                            if (mod) {
+                                const targetPath = mod.children?.[0]?.route || mod.route || "/backoffice";
+                                setModuleKey(mod.key);
+                                navigate(targetPath);
+                            }
+                        }}
                         selectedKeys={new Set([currentModuleKey])}
                         selectionMode="single"
                         items={renderDropdownMenus(moduleMenus)}
