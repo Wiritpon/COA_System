@@ -6,7 +6,6 @@ export default function MyWorkspaceRoutes() {
         <Route path="myworkspace">
             <Route index element={<ProfileEdit />} />
             <Route path="profile" element={<ProfileEdit />} />
-            <Route path="settings" element={<div>Settings Component (Coming Soon)</div>} />
         </Route>
     )
 }

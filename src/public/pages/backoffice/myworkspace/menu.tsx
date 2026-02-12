@@ -14,12 +14,6 @@ export default function MyWorkspaceMenu(): ModuleMenu {
                 name: "Edit Profile",
                 icon: FiUser,
                 route: "/backoffice/myworkspace/profile"
-            },
-            {
-                key: "settings",
-                name: "Settings",
-                icon: FiSettings,
-                route: "/backoffice/myworkspace/settings"
             }
         ]
     }

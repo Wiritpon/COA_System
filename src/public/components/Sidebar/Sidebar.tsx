@@ -105,6 +105,7 @@ function SidebarItem({ item, isOpen, level = 0 }: { item: ModuleMenu, isOpen: bo
     }, [isChildActive]);
 
     const handleClick = () => {
+        if (isActive) return;
         if (hasChildren) {
             setIsCollapsed(!isCollapsed);
         } else if (item.route) {
@@ -123,9 +124,9 @@ function SidebarItem({ item, isOpen, level = 0 }: { item: ModuleMenu, isOpen: bo
                 <div
                     onClick={handleClick}
                     className={`
-                        flex items-center cursor-pointer rounded-lg transition-colors duration-200 mx-2 mb-1
+                        flex items-center rounded-lg transition-colors duration-200 mx-2 mb-1
                         ${isOpen ? "px-3 py-2 justify-start" : "p-2 justify-center"}
-                        ${isActive ? "bg-primary text-white" : "text-gray-700 hover:bg-gray-100"}
+                        ${isActive ? "bg-primary text-white cursor-default" : "text-gray-700 hover:bg-gray-100 cursor-pointer"}
                         ${isChildActive && !isActive ? "bg-gray-50 text-primary font-medium" : ""}
                     `}
                     style={{ marginLeft: isOpen ? `${8 + level * 12}px` : "8px" }}
