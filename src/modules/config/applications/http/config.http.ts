@@ -8,6 +8,7 @@ import { SendTestEmail } from "../usecases/sendTestEmail";
 import { ConfigCreateDto } from "../dtos/config.dto";
 import { SMTPDto } from "../dtos/smtp.dto";
 import { AuthMiddleware } from "../../../core/applications/http/middlewares/auth.middleware";
+import { logger } from "../../../../common/utils/logger";
 
 export const ConfigUseCase = new Elysia()
     .use(ConfigIoC)
@@ -36,10 +37,13 @@ export const ConfigHttp = new Elysia({
     .group("/configs", (app) => app
         .use(AuthMiddleware)
         .post("", async ({ body, saveConfig, user }) => {
-            return await saveConfig({
+            logger.info({ action: 'save_config', config_key: body.key, performed_by: user?.email }, `Saving system config for key: ${body.key}`);
+            const result = await saveConfig({
                 dto: body,
                 userId: user?.id
             });
+            logger.info({ action: 'save_config_success', config_key: body.key }, `System config for key: ${body.key} saved successfully`);
+            return result
         }, {
             body: ConfigCreateDto,
             permission: ["system-config:write"]
@@ -56,16 +60,22 @@ export const ConfigHttp = new Elysia({
                 permission: ["system-config:read"]
             })
             .post("", async ({ body, saveSMTPConfig, user }) => {
-                return await saveSMTPConfig({
+                logger.info({ action: 'save_smtp_config', performed_by: user?.email }, `Saving SMTP configuration`);
+                const result = await saveSMTPConfig({
                     dto: body,
                     userId: user?.id
                 });
+                logger.info({ action: 'save_smtp_config_success' }, `SMTP configuration saved successfully`);
+                return result
             }, {
                 body: SMTPDto,
                 permission: ["system-config:write"]
             })
-            .post("/test", async ({ body, sendTestEmail }) => {
-                return await sendTestEmail({ to: body.to });
+            .post("/test", async ({ body, sendTestEmail, user }) => {
+                logger.info({ action: 'send_test_email', to: body.to, performed_by: user?.email }, `Sending test email to: ${body.to}`);
+                const result = await sendTestEmail({ to: body.to });
+                logger.info({ action: 'send_test_email_success', to: body.to }, `Test email sent successfully to: ${body.to}`);
+                return result
             }, {
                 body: t.Object({
                     to: t.String({ format: 'email' })
