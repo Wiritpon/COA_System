@@ -12,17 +12,19 @@ interface SendTestEmailProps {
 
 export const SendTestEmail = ({ configRepository }: SendTestEmailDeps) => async ({ to }: SendTestEmailProps) => {
     const getSMTP = GetSMTPConfig({ configRepository });
-    const smtpSettings = await getSMTP();
+    const smtpSettings = await getSMTP({ maskPassword: false });
 
     if (!smtpSettings) {
         throw new Error("SMTP settings not found. Please configure SMTP first.");
     }
 
+    console.log(smtpSettings)
+
     const transporter = nodemailer.createTransport({
         host: smtpSettings.host,
         port: smtpSettings.port,
         // Office365 and many others use STARTTLS on port 587, which requires secure: false in Nodemailer
-        secure: smtpSettings.port == 587 ? false : smtpSettings.secure,
+        secure: smtpSettings.port === 587 ? false : smtpSettings.secure,
         auth: {
             user: smtpSettings.auth.user,
             pass: smtpSettings.auth.pass,

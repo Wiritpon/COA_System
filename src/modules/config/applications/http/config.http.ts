@@ -6,7 +6,7 @@ import { SaveSMTPConfig } from "../usecases/saveSMTPConfig";
 import { GetSMTPConfig } from "../usecases/getSMTPConfig";
 import { SendTestEmail } from "../usecases/sendTestEmail";
 import { ConfigCreateDto } from "../dtos/config.dto";
-import { SMTPDto } from "../dtos/smtp.dto";
+import { SMTPUpdateDto } from "../dtos/smtp.dto";
 import { AuthMiddleware } from "../../../core/applications/http/middlewares/auth.middleware";
 import { logger } from "../../../../common/utils/logger";
 
@@ -55,7 +55,7 @@ export const ConfigHttp = new Elysia({
         })
         .group("/smtp", (app) => app
             .get("", async ({ getSMTPConfig }) => {
-                return await getSMTPConfig();
+                return await getSMTPConfig({ maskPassword: true });
             }, {
                 permission: ["system-config:read"]
             })
@@ -68,7 +68,7 @@ export const ConfigHttp = new Elysia({
                 logger.info({ action: 'save_smtp_config_success' }, `SMTP configuration saved successfully`);
                 return result
             }, {
-                body: SMTPDto,
+                body: SMTPUpdateDto,
                 permission: ["system-config:write"]
             })
             .post("/test", async ({ body, sendTestEmail, user }) => {

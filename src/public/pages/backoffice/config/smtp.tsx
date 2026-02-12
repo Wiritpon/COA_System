@@ -2,7 +2,7 @@ import { addToast, BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHead
 import { useQuery } from "@tanstack/react-query";
 import { client, fetcher } from "../../../../client";
 import { ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper } from "../../../components/ZZBYForm";
-import { SMTPDto } from "../../../../modules/config/applications/dtos/smtp.dto";
+import { SMTPUpdateDto } from "../../../../modules/config/applications/dtos/smtp.dto";
 import { PageContainer } from "../../../components/PageContainer";
 import { useState } from "react";
 
@@ -62,13 +62,20 @@ export default function SMTPConfig() {
         return <div className="p-3">Loading...</div>
     }
 
-    const defaultValues = smtpQuery.data || {
+    const defaultValues = smtpQuery.data ? {
+        ...smtpQuery.data,
+        auth: {
+            ...smtpQuery.data.auth,
+            password_confirmation: smtpQuery.data.auth?.pass
+        }
+    } : {
         host: "",
         port: 587,
         secure: false,
         auth: {
             user: "",
-            pass: ""
+            pass: "",
+            password_confirmation: ""
         }
     };
 
@@ -76,7 +83,7 @@ export default function SMTPConfig() {
         mode: "EDIT",
         defaultValues: defaultValues,
         validators: {
-            onSubmit: SMTPDto
+            onSubmit: SMTPUpdateDto
         },
         apiSubmit: (value: any) => fetcher("/api/configs/smtp", {
             method: "POST",
@@ -160,6 +167,13 @@ export default function SMTPConfig() {
                                     form={form}
                                     label="Password"
                                     placeholder="SMTP Password"
+                                    type="password"
+                                />
+                                <ZZBYFormFieldInput
+                                    name="auth.password_confirmation"
+                                    form={form}
+                                    label="Confirm Password"
+                                    placeholder="Confirm SMTP Password"
                                     type="password"
                                 />
                             </CardBody>

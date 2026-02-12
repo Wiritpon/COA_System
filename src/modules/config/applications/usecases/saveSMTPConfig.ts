@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { IConfigRepository } from "../../domains/repositories/config.repository";
 import { ConfigTypeEnum } from "../../domains/valueObjects/config.type";
-import { SMTPDto } from "../dtos/smtp.dto";
+import { SMTPUpdateDto } from "../dtos/smtp.dto";
 import { ConfigResponseDto } from "../dtos/config.dto";
 
 interface SaveSMTPConfigDeps {
@@ -9,7 +9,7 @@ interface SaveSMTPConfigDeps {
 }
 
 interface SaveSMTPConfigProps {
-    dto: z.infer<typeof SMTPDto>;
+    dto: z.infer<typeof SMTPUpdateDto>;
     userId?: number;
 }
 
@@ -19,7 +19,27 @@ export const SaveSMTPConfig = ({ configRepository }: SaveSMTPConfigDeps) => asyn
     // Check if SMTP config already exists
     const existing = await configRepository.findByKey({ key });
 
-    const value = JSON.stringify(dto);
+    // Handle masked password
+    if (existing && dto.auth?.pass === "********") {
+        try {
+            const existingValue = JSON.parse(existing.value);
+            if (existingValue.auth?.pass) {
+                dto.auth.pass = existingValue.auth.pass;
+            }
+        } catch (e) {
+            console.error("Failed to parse existing SMTP config during save", e);
+        }
+    }
+
+    const value = JSON.stringify({
+        host: dto.host,
+        port: dto.port,
+        secure: dto.secure,
+        auth: {
+            user: dto.auth.user,
+            pass: dto.auth.pass
+        }
+    });
 
     if (existing) {
         // Update

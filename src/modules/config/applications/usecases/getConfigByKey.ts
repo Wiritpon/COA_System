@@ -16,5 +16,18 @@ export const GetConfigByKey = ({ configRepository }: GetConfigByKeyDeps) => asyn
     if (!config) {
         return null;
     }
+
+    if (key === "SMTP") {
+        try {
+            const parsed = JSON.parse(config.value);
+            if (parsed.auth?.pass) {
+                parsed.auth.pass = "********";
+            }
+            config.value = JSON.stringify(parsed);
+        } catch (e) {
+            console.error("Failed to mask SMTP config in GetConfigByKey", e);
+        }
+    }
+
     return ConfigResponseDto.parse(config);
 }
