@@ -10,8 +10,10 @@ import { useState } from "react";
 
 
 
-export default function LoginForm() {
+import { useHealthCheck } from "../../providers/HealthCheckProvider";
 
+export default function LoginForm() {
+    const { isOnline, isLoading: isHealthLoading, error: healthError } = useHealthCheck();
     const queryClient = useQueryClient()
     const navigate = useNavigate()
 
@@ -20,6 +22,10 @@ export default function LoginForm() {
 
     const loginMutation = useMutation({
         mutationFn: async (credentials: z.infer<typeof loginDto>) => {
+            if (!isOnline) {
+                setFormError("Server is currently unreachable.")
+                return;
+            }
             const res = await client.api.login.post(credentials)
             if (res.status === 200) {
                 return res.data
@@ -34,6 +40,8 @@ export default function LoginForm() {
                 setFormError(res.error?.value.message ?? "Unknown Error")
                 return false;
             }
+
+            setFormError(res.error?.value.message ?? "Unknown Error")
             throw new Error(res.error?.value.message)
         },
         onSuccess: (data) => {
@@ -56,6 +64,10 @@ export default function LoginForm() {
         },
         onSubmit: async ({ value }) => {
             setFormError(null)
+            if (!isOnline) {
+                setFormError("Cannot connect to server. Please check your connection.")
+                return;
+            }
             await loginMutation.mutateAsync(value)
         },
     })
@@ -70,6 +82,18 @@ export default function LoginForm() {
                     e.preventDefault()
                     form.handleSubmit(e)
                 }} className="flex flex-col gap-4">
+                    {!isOnline && !isHealthLoading && (
+                        <Alert color="danger" title="Server Offline">
+                            <div className="flex flex-col gap-1">
+                                <span>Cannot connect to the server. Please ensure the backend is running.</span>
+                                {healthError && (
+                                    <span className="text-xs opacity-80">
+                                        Error: {healthError.message || "Connection Refused"}
+                                    </span>
+                                )}
+                            </div>
+                        </Alert>
+                    )}
                     {formError && (
                         <Alert color="danger">
                             {formError}
@@ -83,6 +107,7 @@ export default function LoginForm() {
                                 placeholder="Enter your email or username"
                                 value={field.state.value}
                                 isInvalid={field.state.meta.errors.length > 0}
+                                disabled={!isOnline && !isHealthLoading}
                                 errorMessage={field.state.meta.errors.length > 0
                                     ? field.state.meta.errors.map((error: any) => error?.message).join("<br/>")
                                     : undefined
@@ -99,6 +124,7 @@ export default function LoginForm() {
                                 placeholder="Enter your password"
                                 value={field.state.value}
                                 isInvalid={field.state.meta.errors.length > 0}
+                                disabled={!isOnline && !isHealthLoading}
                                 errorMessage={field.state.meta.errors.length > 0
                                     ? field.state.meta.errors.map((error: any) => error?.message).join("<br/>")
                                     : undefined
@@ -108,7 +134,13 @@ export default function LoginForm() {
                         )}
                     />
 
-                    <Button type="submit">Login</Button>
+                    <Button
+                        type="submit"
+                        isDisabled={(!isOnline && !isHealthLoading) || loginMutation.isPending}
+                        isLoading={loginMutation.isPending || isHealthLoading}
+                    >
+                        {isHealthLoading ? "Checking Server..." : (isOnline ? "Login" : "Server Offline")}
+                    </Button>
                 </form>
             </CardBody>
         </Card >

@@ -1,4 +1,4 @@
-import { Elysia } from "elysia";
+import { Elysia, status } from "elysia";
 import { RoleHttp } from "./modules/core/applications/http/role.http";
 import { UserHttp } from "./modules/core/applications/http/user.http";
 import { AuthHttp } from "./modules/core/applications/http/auth.http";
@@ -36,6 +36,12 @@ const api = new Elysia({ prefix: "/api" })
     .use(DeviceSensorDataHttp)
     .use(ConfigHttp)
     .use(EmailAlertSettingHttp)
+    .get("/health", () => {
+        return {
+            status: "online",
+            timestamp: new Date().toISOString()
+        }
+    })
     .get("", () => "hello world")
 
 export default api

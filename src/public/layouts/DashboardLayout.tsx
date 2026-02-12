@@ -7,6 +7,7 @@ import Sidebar from "../components/Sidebar/Sidebar";
 import UserDropdown from "../components/UserDropdown";
 import { useSidebar } from "../providers/SidebarProvider";
 import { FiMenu } from "react-icons/fi";
+import { HealthStatus } from "../components/HealthStatus";
 
 function NavbarComponent() {
     const { isOpen, toggle } = useSidebar();
@@ -30,6 +31,7 @@ function NavbarComponent() {
                 </NavbarBrand>
             </NavbarContent>
             <NavbarContent justify="end">
+                <HealthStatus />
                 <UserDropdown />
             </NavbarContent>
         </Navbar>

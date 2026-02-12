@@ -10,28 +10,32 @@ import LabMonitorRoutes from "./pages/backoffice/labmonitor/routes";
 import ConfigRoutes from "./pages/backoffice/config/routes";
 import ProfileEdit from "./pages/backoffice/profile";
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
+import { HealthCheckProvider } from "./providers/HealthCheckProvider";
+
+const queryClient = new QueryClient();
 
 function AppContent() {
     const navigate = useNavigate();
-    const queryClient = new QueryClient()
 
     return (
         <HeroUIProvider navigate={navigate}>
             <ToastProvider />
             <QueryClientProvider client={queryClient}>
-                <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route element={<AuthLayout />}>
-                        <Route path="/login" element={<Login />} />
-                    </Route>
-                    <Route path="backoffice" element={<DashboardLayout />}>
-                        <Route index element={<Dashboard />} />
-                        <Route path="profile" element={<ProfileEdit />} />
-                        {SystemRoutes()}
-                        {LabMonitorRoutes()}
-                        {ConfigRoutes()}
-                    </Route>
-                </Routes>
+                <HealthCheckProvider>
+                    <Routes>
+                        <Route path="/" element={<Home />} />
+                        <Route element={<AuthLayout />}>
+                            <Route path="/login" element={<Login />} />
+                        </Route>
+                        <Route path="backoffice" element={<DashboardLayout />}>
+                            <Route index element={<Dashboard />} />
+                            <Route path="profile" element={<ProfileEdit />} />
+                            {SystemRoutes()}
+                            {LabMonitorRoutes()}
+                            {ConfigRoutes()}
+                        </Route>
+                    </Routes>
+                </HealthCheckProvider>
             </QueryClientProvider>
         </HeroUIProvider>
     );

@@ -10,7 +10,8 @@ const indexHtml = readFileSync(join(import.meta.dir, "public/index.html"), "utf-
 
 
 
-const app = new Elysia()
+const app = new Elysia({
+})
   .use(openapi({
     exclude: {
       staticFile: true,
@@ -22,11 +23,9 @@ const app = new Elysia()
     prefix: "/*",
     assets: join(import.meta.dir, "public"),
   }))
-
-
   .listen({
     port: SERVER_PORT,
-    hostname: SERVER_HOST
+    hostname: SERVER_HOST,
   });
 
 console.log(
