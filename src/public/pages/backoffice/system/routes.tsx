@@ -6,6 +6,7 @@ import RoleEdit from "./roles/edit";
 import PermissionIndex from "./permissions";
 import PermissionEdit from "./permissions/edit";
 import SystemIndex from "./SystemIndex";
+import SystemMonitorIndex from "./monitor";
 
 export default function SystemRoutes() {
 
@@ -22,6 +23,7 @@ export default function SystemRoutes() {
             <Route path="roles/create" element={<RoleEdit />} />
             <Route path="permissions" element={<PermissionIndex />} />
             <Route path="permissions/:name" element={<PermissionEdit />} />
+            <Route path="monitor" element={<SystemMonitorIndex />} />
         </Route>
     )
 }

@@ -11,6 +11,7 @@ import { ConfigHttp } from "./modules/config/applications/http/config.http";
 import { EmailAlertSettingHttp } from "./modules/labmonitor/applications/http/email_alert_setting.http";
 import { EmailAlertLogHttp } from "./modules/labmonitor/applications/http/email_alert_log.http";
 import { LogMiddleware } from "./common/utils/logger";
+import { SystemHttp } from "./modules/system/applications/http/system.http";
 
 const api = new Elysia({ prefix: "/api" })
     .use(LogMiddleware)
@@ -38,11 +39,14 @@ const api = new Elysia({ prefix: "/api" })
     .use(ConfigHttp)
     .use(EmailAlertSettingHttp)
     .use(EmailAlertLogHttp)
+    .use(SystemHttp)
     .get("/health", () => {
         return {
             status: "online",
             timestamp: new Date().toISOString()
         }
+    }, {
+        log: false
     })
     .get("", () => "hello world")
 

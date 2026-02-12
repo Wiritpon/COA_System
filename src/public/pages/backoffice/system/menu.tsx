@@ -1,4 +1,4 @@
-import { FiUsers, FiLock, FiBox, FiMenu, FiShield, FiKey, FiSettings, FiBarChart2, FiMail } from "react-icons/fi";
+import { FiUsers, FiLock, FiBox, FiMenu, FiShield, FiKey, FiSettings, FiBarChart2, FiMail, FiActivity } from "react-icons/fi";
 import { ModuleMenu } from "../../../common/menu";
 
 
@@ -14,6 +14,12 @@ export default function SystemMenu(): ModuleMenu {
                 name: "Dashboard",
                 icon: FiBarChart2,
                 route: "/backoffice/system"
+            },
+            {
+                key: "monitor",
+                name: "System Monitor",
+                icon: FiActivity,
+                route: "/backoffice/system/monitor"
             },
             {
                 key: "users",

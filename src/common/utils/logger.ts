@@ -34,10 +34,26 @@ export const logger = pino({
 }));
 
 export const LogMiddleware = new Elysia({ name: 'log-middleware' })
+    .macro({
+        log(enabled: boolean) {
+            return {
+                resolve() {
+                    return {
+                        isLogEnabled: enabled
+                    }
+                }
+            }
+        }
+    })
     .derive({ as: 'global' }, () => ({
-        _startTime: Date.now()
+        _startTime: Date.now(),
+        isLogEnabled: true as boolean
     }))
-    .onAfterHandle({ as: 'global' }, ({ request, set, _startTime }) => {
+    .onAfterHandle({ as: 'global' }, ({ request, set, _startTime, isLogEnabled }) => {
+        if (isLogEnabled === false) {
+            return;
+        }
+
         const { method, url } = request;
         const duration = Date.now() - (_startTime || Date.now());
 
@@ -48,7 +64,9 @@ export const LogMiddleware = new Elysia({ name: 'log-middleware' })
             duration: `${duration}ms`,
         }, `[HTTP] ${method} ${url} ${set.status}`);
     })
-    .onError({ as: 'global' }, ({ request, error, set, _startTime }) => {
+    .onError({ as: 'global' }, ({ request, error, set, _startTime, isLogEnabled }) => {
+        if (isLogEnabled === false) return;
+
         const { method, url } = request;
         const errorMsg = error instanceof Error ? error.message : String(error);
         const errorStack = error instanceof Error ? error.stack : undefined;
@@ -62,14 +80,6 @@ export const LogMiddleware = new Elysia({ name: 'log-middleware' })
             stack: errorStack,
             duration: `${duration}ms`,
         }, `[HTTP Error] ${method} ${url} ${errorMsg}`);
-    })
-    .macro({
-        log: (enabled?: boolean) => {
-            // This macro can be used to override settings per route if needed
-            return {
-                // Future expansion: could add per-route log disabling logic here
-            }
-        }
     });
 
 export const logRequest = LogMiddleware;
