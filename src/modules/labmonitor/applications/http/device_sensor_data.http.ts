@@ -9,6 +9,7 @@ import { GetDeviceSensorData } from "../usecases/deviceSensorData/getDeviceSenso
 import { PaginateDeviceSensorData } from "../usecases/deviceSensorData/paginateDeviceSensorData";
 import { UpdateDeviceSensorData } from "../usecases/deviceSensorData/updateDeviceSensorData";
 import { DeviceSensorDataExcelExport } from "../usecases/deviceSensorData/excelExport";
+import { logger } from "../../../../common/utils/logger";
 
 const DeviceSensorDataUsecase = new Elysia()
     .use(LabMonitorIoC)
@@ -66,10 +67,15 @@ export const DeviceSensorDataHttp = new Elysia({
             body: PaginateQueryDto,
             permission: ["labmonitor:read"]
         })
-        .post("", ({ body, user, createData }) => createData({
-            dto: body,
-            userId: user?.id
-        }), {
+        .post("", async ({ body, user, createData }) => {
+            logger.info({ action: 'create_sensor_data', device_name: body.device_name, sensor_id: body.sensor_id, performed_by: user?.email }, `Creating sensor data for ${body.device_name}`);
+            const result = await createData({
+                dto: body,
+                userId: user?.id
+            })
+            logger.info({ action: 'create_sensor_data_success', result_id: result.id }, `Sensor data created successfully`);
+            return result
+        }, {
             body: DeviceSensorDataCreateDTO,
             permission: ["labmonitor:write"]
         })
@@ -81,20 +87,32 @@ export const DeviceSensorDataHttp = new Elysia({
             }),
             permission: ["labmonitor:read"]
         })
-        .put("/:id", ({ params, body, user, updateData }) => updateData({
-            id: Number(params.id),
-            dto: body,
-            userId: user?.id
-        }), {
+        .put("/:id", async ({ params, body, user, updateData }) => {
+            const id = Number(params.id)
+            logger.info({ action: 'update_sensor_data', target_id: id, performed_by: user?.email }, `Updating sensor data ID ${id}`);
+            const result = await updateData({
+                id: id,
+                dto: body,
+                userId: user?.id
+            })
+            logger.info({ action: 'update_sensor_data_success', target_id: id }, `Sensor data ID ${id} updated successfully`);
+            return result
+        }, {
             params: t.Object({
                 id: t.String()
             }),
             body: DeviceSensorDataUpdateDTO,
             permission: ["labmonitor:write"]
         })
-        .delete("/:id", ({ params, deleteData }) => deleteData({
-            id: Number(params.id)
-        }), {
+        .delete("/:id", async ({ params, deleteData, user }) => {
+            const id = Number(params.id)
+            logger.info({ action: 'delete_sensor_data', target_id: id, performed_by: user?.email }, `Deleting sensor data ID ${id}`);
+            const result = await deleteData({
+                id: id
+            })
+            logger.info({ action: 'delete_sensor_data_success', target_id: id }, `Sensor data ID ${id} deleted successfully`);
+            return result
+        }, {
             params: t.Object({
                 id: t.String()
             }),

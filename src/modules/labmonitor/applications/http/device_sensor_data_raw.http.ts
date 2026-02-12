@@ -8,6 +8,7 @@ import { DeleteDeviceSensorDataRaw } from "../usecases/deviceSensorDataRaw/delet
 import { GetDeviceSensorDataRaw } from "../usecases/deviceSensorDataRaw/getDeviceSensorDataRaw";
 import { PaginateDeviceSensorDataRaw } from "../usecases/deviceSensorDataRaw/paginateDeviceSensorDataRaw";
 import { UpdateDeviceSensorDataRaw } from "../usecases/deviceSensorDataRaw/updateDeviceSensorDataRaw";
+import { logger } from "../../../../common/utils/logger";
 
 export const DeviceSensorDataRawUsecase = new Elysia()
     .use(LabMonitorIoC)
@@ -61,10 +62,15 @@ export const DeviceSensorDataRawHttp = new Elysia({
             body: PaginateQueryDto,
             permission: ["labmonitor:read"]
         })
-        .post("", ({ body, user, createDeviceSensorDataRaw }) => createDeviceSensorDataRaw({
-            dto: body,
-            userId: user?.id
-        }), {
+        .post("", async ({ body, user, createDeviceSensorDataRaw }) => {
+            logger.info({ action: 'create_raw_sensor_data', device_name: body.device_name, performed_by: user?.email }, `Creating raw sensor data for device ${body.device_name}`);
+            const result = await createDeviceSensorDataRaw({
+                dto: body,
+                userId: user?.id
+            })
+            logger.info({ action: 'create_raw_sensor_data_success', result_id: result.id }, `Raw sensor data created successfully`);
+            return result
+        }, {
             body: DeviceSensorDataRawCreateDTO,
             permission: ["guest"]
         })
@@ -76,20 +82,32 @@ export const DeviceSensorDataRawHttp = new Elysia({
             }),
             permission: ["labmonitor:read"]
         })
-        .put("/:id", ({ params, body, user, updateDeviceSensorDataRaw }) => updateDeviceSensorDataRaw({
-            id: Number(params.id),
-            dto: body,
-            userId: user?.id
-        }), {
+        .put("/:id", async ({ params, body, user, updateDeviceSensorDataRaw }) => {
+            const id = Number(params.id)
+            logger.info({ action: 'update_raw_sensor_data', target_id: id, performed_by: user?.email }, `Updating raw sensor data ID ${id}`);
+            const result = await updateDeviceSensorDataRaw({
+                id: id,
+                dto: body,
+                userId: user?.id
+            })
+            logger.info({ action: 'update_raw_sensor_data_success', target_id: id }, `Raw sensor data ID ${id} updated successfully`);
+            return result
+        }, {
             params: t.Object({
                 id: t.String()
             }),
             body: DeviceSensorDataRawUpdateDTO,
             permission: ["labmonitor:write"]
         })
-        .delete("/:id", ({ params, deleteDeviceSensorDataRaw }) => deleteDeviceSensorDataRaw({
-            id: Number(params.id)
-        }), {
+        .delete("/:id", async ({ params, deleteDeviceSensorDataRaw, user }) => {
+            const id = Number(params.id)
+            logger.info({ action: 'delete_raw_sensor_data', target_id: id, performed_by: user?.email }, `Deleting raw sensor data ID ${id}`);
+            const result = await deleteDeviceSensorDataRaw({
+                id: id
+            })
+            logger.info({ action: 'delete_raw_sensor_data_success', target_id: id }, `Raw sensor data ID ${id} deleted successfully`);
+            return result
+        }, {
             params: t.Object({
                 id: t.String()
             }),

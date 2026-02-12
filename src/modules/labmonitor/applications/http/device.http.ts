@@ -11,6 +11,7 @@ import { UpdateDevice } from "../usecases/devices/updateDevice";
 import { GetDeviceSensorByDeviceName } from "../usecases/devices/getDeviceSensorByDevice";
 import cron from "@elysiajs/cron";
 import cronstrue from "cronstrue";
+import { logger } from "../../../../common/utils/logger";
 
 
 const DeviceUseCase = new Elysia()
@@ -68,10 +69,15 @@ export const DeviceHttp = new Elysia({
             body: PaginateQueryDto,
             permission: ["labmonitor:read"]
         })
-        .post("", ({ createDevice, body, user }) => createDevice({
-            dto: body,
-            userId: user?.id
-        }), {
+        .post("", async ({ createDevice, body, user }) => {
+            logger.info({ action: 'create_device', device_name: body.name, performed_by: user?.email }, `Creating device ${body.name}`);
+            const result = await createDevice({
+                dto: body,
+                userId: user?.id
+            })
+            logger.info({ action: 'create_device_success', device_name: body.name, result_id: result.id }, `Device ${body.name} created successfully`);
+            return result
+        }, {
             body: DeviceAggsCreateDTO,
             permission: ["labmonitor:write"]
         })
@@ -93,20 +99,32 @@ export const DeviceHttp = new Elysia({
             permission: ["labmonitor:read"]
         })
 
-        .put("/:id", ({ updateDevice, params, body, user }) => updateDevice({
-            id: Number(params.id),
-            dto: body,
-            userId: user?.id
-        }), {
+        .put("/:id", async ({ updateDevice, params, body, user }) => {
+            const id = Number(params.id)
+            logger.info({ action: 'update_device', target_id: id, device_name: body.name, performed_by: user?.email }, `Updating device ID ${id} (${body.name})`);
+            const result = await updateDevice({
+                id: id,
+                dto: body,
+                userId: user?.id
+            })
+            logger.info({ action: 'update_device_success', target_id: id }, `Device ID ${id} updated successfully`);
+            return result
+        }, {
             params: t.Object({
                 id: t.String()
             }),
             body: DeviceAggsUpdateDTO,
             permission: ["labmonitor:write"]
         })
-        .delete("/:id", ({ deleteDevice, params }) => deleteDevice({
-            id: Number(params.id)
-        }), {
+        .delete("/:id", async ({ deleteDevice, params, user }) => {
+            const id = Number(params.id)
+            logger.info({ action: 'delete_device', target_id: id, performed_by: user?.email }, `Deleting device ID ${id}`);
+            const result = await deleteDevice({
+                id: id
+            })
+            logger.info({ action: 'delete_device_success', target_id: id }, `Device ID ${id} deleted successfully`);
+            return result
+        }, {
             params: t.Object({
                 id: t.String()
             }),

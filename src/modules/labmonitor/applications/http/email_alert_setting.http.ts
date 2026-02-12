@@ -8,6 +8,7 @@ import { PaginateEmailAlertSetting } from "../usecases/emailAlertSettings/pagina
 import { PaginateQueryDto } from "../../../../common/types";
 import { AuthMiddleware } from "../../../core/applications/http/middlewares/auth.middleware";
 import { EmailAlertSettingCreateDto, EmailAlertSettingUpdateDto } from "../dtos/email_alert_setting.dto";
+import { logger } from "../../../../common/utils/logger";
 
 export const EmailAlertSettingUseCase = new Elysia()
     .use(LabMonitorIoC)
@@ -48,10 +49,13 @@ export const EmailAlertSettingHttp = new Elysia({
             permission: ["labmonitor:read"]
         })
         .post("", async ({ body, createEmailAlertSetting, user }) => {
-            return await createEmailAlertSetting({
+            logger.info({ action: 'create_email_alert_setting', recipient_email: body.recipientEmail, performed_by: user?.email }, `Creating email alert setting for ${body.recipientEmail}`);
+            const result = await createEmailAlertSetting({
                 dto: body,
                 userId: user?.id
             });
+            logger.info({ action: 'create_email_alert_setting_success', result_id: result.id }, `Email alert setting created successfully`);
+            return result
         }, {
             body: EmailAlertSettingCreateDto,
             permission: ["labmonitor:create"]
@@ -62,19 +66,27 @@ export const EmailAlertSettingHttp = new Elysia({
             permission: ["labmonitor:read"]
         })
         .patch("/:id", async ({ params, body, updateEmailAlertSetting, user }) => {
-            return await updateEmailAlertSetting({
-                id: Number(params.id),
+            const id = Number(params.id)
+            logger.info({ action: 'update_email_alert_setting', target_id: id, performed_by: user?.email }, `Updating email alert setting ID ${id}`);
+            const result = await updateEmailAlertSetting({
+                id: id,
                 dto: body,
                 userId: user?.id
             });
+            logger.info({ action: 'update_email_alert_setting_success', target_id: id }, `Email alert setting ID ${id} updated successfully`);
+            return result
         }, {
             body: EmailAlertSettingUpdateDto,
             permission: ["labmonitor:update"]
         })
-        .delete("/:id", async ({ params, deleteEmailAlertSetting }) => {
-            return await deleteEmailAlertSetting({
-                id: Number(params.id)
+        .delete("/:id", async ({ params, deleteEmailAlertSetting, user }) => {
+            const id = Number(params.id)
+            logger.info({ action: 'delete_email_alert_setting', target_id: id, performed_by: user?.email }, `Deleting email alert setting ID ${id}`);
+            const result = await deleteEmailAlertSetting({
+                id: id
             });
+            logger.info({ action: 'delete_email_alert_setting_success', target_id: id }, `Email alert setting ID ${id} deleted successfully`);
+            return result
         }, {
             permission: ["labmonitor:delete"]
         })
