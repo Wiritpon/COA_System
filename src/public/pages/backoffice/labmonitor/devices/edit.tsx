@@ -12,6 +12,7 @@ import { ZZBYFieldSelect, ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZB
 import { createColumnHelper, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { flexRender } from "@tanstack/react-table";
 import { useField, useStore } from "@tanstack/react-form";
+import { PageContainer } from "../../../../components/PageContainer";
 
 
 export interface DeviceFormProps {
@@ -508,7 +509,7 @@ export default function DeviceEdit() {
     return (
         <ZZBYFormWrapper formProps={formProps}>
             {(form) => (
-                <div className="p-3 max-w-7xl mx-auto">
+                <PageContainer>
                     <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">{mode === "CREATE" ? "Create Device" : `Device Edit : ${id}`} </h1>
@@ -564,7 +565,7 @@ export default function DeviceEdit() {
 
                     </div>
                     <DeviceForm form={form} mode={mode} />
-                </div>
+                </PageContainer>
             )}
         </ZZBYFormWrapper>
     )

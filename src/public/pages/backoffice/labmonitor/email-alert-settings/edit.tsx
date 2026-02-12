@@ -5,6 +5,7 @@ import { client, fetcher } from "../../../../../client";
 import { EmailAlertSettingCreateDto, EmailAlertSettingUpdateDto } from "../../../../../modules/labmonitor/applications/dtos/email_alert_setting.dto";
 import { DeleteDropdownItem } from "../../../../components/Datatables/deleteDropdownItem";
 import { ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper } from "../../../../components/ZZBYForm";
+import { PageContainer } from "../../../../components/PageContainer";
 
 export interface EmailAlertSettingFormProps {
     form: any;
@@ -117,7 +118,7 @@ export default function EmailAlertSettingEdit() {
     return (
         <ZZBYFormWrapper formProps={formProps}>
             {(form) => (
-                <div className="p-3 max-w-7xl mx-auto">
+                <PageContainer>
                     <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">{mode === "CREATE" ? "Add Email Recipient" : `Edit Email Recipient : ${id}`} </h1>
@@ -173,7 +174,7 @@ export default function EmailAlertSettingEdit() {
 
                     </div>
                     <EmailAlertSettingForm form={form} mode={mode} />
-                </div>
+                </PageContainer>
             )}
         </ZZBYFormWrapper>
     )

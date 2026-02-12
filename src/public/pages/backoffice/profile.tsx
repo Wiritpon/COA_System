@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { client, fetcher } from "../../../client";
 import { UserUpdateDto } from "../../../modules/core/applications/dtos/user.dto";
 import { ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper } from "../../components/ZZBYForm";
+import { PageContainer } from "../../components/PageContainer";
 
 export default function ProfileEdit() {
     const queryKey = ['me']
@@ -44,7 +45,7 @@ export default function ProfileEdit() {
     return (
         <ZZBYFormWrapper formProps={formProps}>
             {(form: any) => (
-                <div className="p-3 max-w-7xl mx-auto">
+                <PageContainer>
                     <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Edit Profile</h1>
@@ -103,7 +104,7 @@ export default function ProfileEdit() {
                             </CardBody>
                         </Card>
                     </div>
-                </div>
+                </PageContainer>
             )}
         </ZZBYFormWrapper>
     )

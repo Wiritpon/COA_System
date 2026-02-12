@@ -6,6 +6,7 @@ import { DEVICE_CONNECTION_STATUS, DEVICE_DANGER_STATUS, DeviceSensorTypeMap } f
 import { formatDistanceToNow } from "date-fns";
 import { DeviceEntity } from "../../../../modules/labmonitor/domains/entities/device.entity";
 import { DeviceSensorDataEntity } from "../../../../modules/labmonitor/domains/entities/device_sensor_data.entity";
+import { PageContainer } from "../../../components/PageContainer";
 
 export default function LabMonitorDashboard() {
     // 1. Fetch Devices for Overview
@@ -51,7 +52,7 @@ export default function LabMonitorDashboard() {
     }
 
     return (
-        <div className="p-4 max-w-7xl mx-auto space-y-6">
+        <PageContainer className="space-y-3">
             <div className="flex justify-between items-end">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Lab Monitor Dashboard</h1>
@@ -185,6 +186,6 @@ export default function LabMonitorDashboard() {
                     </CardBody>
                 </Card>
             </div>
-        </div>
+        </PageContainer>
     );
 }

@@ -6,6 +6,7 @@ import { RoleCreateDto, RoleUpdateDto } from "../../../../../modules/core/applic
 import { RoleWithPermissionsCreateDto, RoleWithPermissionsUpdateDto } from "../../../../../modules/core/applications/dtos/role.aggs.dto";
 import { ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper } from "../../../../components/ZZBYForm";
 import { DeleteDropdownItem } from "../../../../components/Datatables/deleteDropdownItem";
+import { PageContainer } from "../../../../components/PageContainer";
 import { PermissionResponseDto } from "../../../../../modules/core/applications/dtos/permission.dto";
 
 
@@ -196,7 +197,7 @@ export default function RoleEdit() {
     return (
         <ZZBYFormWrapper formProps={formProps}>
             {(form) => (
-                <div className="p-3 max-w-7xl mx-auto">
+                <PageContainer>
                     <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">{mode === "CREATE" ? "Create Role" : `Role Edit : ${id}`} </h1>
@@ -252,7 +253,7 @@ export default function RoleEdit() {
 
                     </div>
                     <RoleForm form={form} mode={mode} />
-                </div>
+                </PageContainer>
             )}
         </ZZBYFormWrapper>
     )

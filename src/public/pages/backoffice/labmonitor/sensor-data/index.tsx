@@ -4,6 +4,7 @@ import { TFilterOperator, TPaginateQueryForm, TSortOrder } from '../../../../../
 import { DeviceSensorDataEntity } from "../../../../../modules/labmonitor/domains/entities/device_sensor_data.entity"
 import { FilterFormDefs } from '../../../../components/Datatables/filterForm'
 import { EntityColumn, GenericDataTable } from '../../../../components/Datatables/zzbyDatatable'
+import { PageContainer } from '../../../../components/PageContainer'
 import { DEVICE_SENSOR_TYPE, DeviceSensorTypeMap } from '../../../../../modules/labmonitor/domains/valueObject'
 import { useNavigate } from 'react-router'
 import { transformFilterFormToQuery } from '../../../../utils/filterUtils'
@@ -112,7 +113,7 @@ export default function DeviceSensorDataIndex() {
 
     const navigate = useNavigate()
     return (
-        <div className="p-3 max-w-7xl mx-auto">
+        <PageContainer>
             <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Processed Sensor Data</h1>
@@ -143,6 +144,6 @@ export default function DeviceSensorDataIndex() {
                     await downloadExcelResponse(response, 'device-sensor-data.xlsx')
                 }}
             />
-        </div>
+        </PageContainer>
     )
 }

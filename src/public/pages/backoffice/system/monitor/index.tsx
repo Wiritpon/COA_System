@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { client } from '../../../../../client'
 import { FiCpu, FiHardDrive, FiServer, FiActivity, FiClock } from 'react-icons/fi'
 import { motion } from 'framer-motion'
+import { PageContainer } from '../../../../components/PageContainer'
 
 export default function SystemMonitorIndex() {
     const { data: status, isLoading, isError } = useQuery({
@@ -55,7 +56,7 @@ export default function SystemMonitorIndex() {
     };
 
     return (
-        <div className="p-3 max-w-7xl mx-auto space-y-6">
+        <PageContainer className="space-y-6">
             <div className="mb-3">
                 <h1 className="text-2xl font-bold text-gray-900 tracking-tight">System Monitor</h1>
                 <Breadcrumbs size="sm" className="mt-1.5">
@@ -222,6 +223,6 @@ export default function SystemMonitorIndex() {
                     </CardBody>
                 </Card>
             </div>
-        </div>
+        </PageContainer>
     )
 }

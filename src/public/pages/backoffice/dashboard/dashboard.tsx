@@ -1,7 +1,9 @@
+import { PageContainer } from "../../../components/PageContainer";
+
 export default function Dashboard() {
     return (
-        <div>
+        <PageContainer>
             <h1>Dashboard</h1>
-        </div>
+        </PageContainer>
     )
 }

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { client, fetcher } from "../../../../client";
 import { ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper } from "../../../components/ZZBYForm";
 import { SMTPDto } from "../../../../modules/config/applications/dtos/smtp.dto";
+import { PageContainer } from "../../../components/PageContainer";
 import { useState } from "react";
 
 export default function SMTPConfig() {
@@ -89,7 +90,7 @@ export default function SMTPConfig() {
     return (
         <ZZBYFormWrapper formProps={formProps}>
             {(form: any) => (
-                <div className="p-3 max-w-7xl mx-auto">
+                <PageContainer>
                     <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">SMTP Configuration</h1>
@@ -193,7 +194,7 @@ export default function SMTPConfig() {
                             </CardBody>
                         </Card>
                     </div>
-                </div>
+                </PageContainer>
             )}
         </ZZBYFormWrapper>
     )

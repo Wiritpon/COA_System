@@ -5,6 +5,7 @@ import { client, fetcher } from "../../../../../client";
 import { UserCreateDtoWithRoles, UserUpdateDtoWithRoles } from "../../../../../modules/core/applications/dtos/user.dto";
 import { ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper, ZZBYRoleCheckboxInput } from "../../../../components/ZZBYForm";
 import { DeleteDropdownItem } from "../../../../components/Datatables/deleteDropdownItem";
+import { PageContainer } from "../../../../components/PageContainer";
 
 
 export interface UserFormProps {
@@ -159,7 +160,7 @@ export default function UserEdit() {
     return (
         <ZZBYFormWrapper formProps={formProps}>
             {(form) => (
-                <div className="p-3 max-w-7xl mx-auto">
+                <PageContainer>
                     <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">{mode === "CREATE" ? "Create User" : `User Edit : ${id}`} </h1>
@@ -218,7 +219,7 @@ export default function UserEdit() {
 
                     </div>
                     <UserForm form={form} mode={mode} />
-                </div>
+                </PageContainer>
             )}
         </ZZBYFormWrapper>
     )

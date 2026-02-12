@@ -4,6 +4,7 @@ import { TFilterOperator, TPaginateQueryForm, TSortOrder } from '../../../../../
 import { EmailAlertSetting } from "../../../../../modules/labmonitor/domains/entities/email_alert_setting.entity"
 import { FilterFormDefs } from '../../../../components/Datatables/filterForm'
 import { EntityColumn, GenericDataTable } from '../../../../components/Datatables/zzbyDatatable'
+import { PageContainer } from '../../../../components/PageContainer'
 import { useNavigate } from 'react-router'
 
 const colDefs: EntityColumn<EmailAlertSetting>[] = [
@@ -52,7 +53,7 @@ const filterForm: FilterFormDefs[] = [
 export default function EmailAlertSettingIndex() {
     const navigate = useNavigate()
     return (
-        <div className="p-3 max-w-7xl mx-auto">
+        <PageContainer>
             <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Email Alert Settings</h1>
@@ -75,6 +76,6 @@ export default function EmailAlertSettingIndex() {
                 defaultFilter={defaultFilter}
                 filterFormDefs={filterForm}
             />
-        </div>
+        </PageContainer>
     )
 }

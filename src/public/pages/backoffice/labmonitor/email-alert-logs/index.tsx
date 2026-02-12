@@ -4,6 +4,7 @@ import { TFilterOperator, TPaginateQueryForm, TSortOrder } from '../../../../../
 import { EmailAlertLogEntity } from "../../../../../modules/labmonitor/domains/entities/email_alert_log.entity"
 import { FilterFormDefs } from '../../../../components/Datatables/filterForm'
 import { EntityColumn, GenericDataTable } from '../../../../components/Datatables/zzbyDatatable'
+import { PageContainer } from '../../../../components/PageContainer'
 import { FiMail, FiInfo } from 'react-icons/fi'
 
 const colDefs: EntityColumn<EmailAlertLogEntity>[] = [
@@ -109,7 +110,7 @@ const filterForm: FilterFormDefs[] = [
 
 export default function EmailAlertLogIndex() {
     return (
-        <div className="p-3 max-w-7xl mx-auto">
+        <PageContainer>
             <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Email Alert History</h1>
@@ -127,6 +128,6 @@ export default function EmailAlertLogIndex() {
                 defaultFilter={defaultFilter}
                 filterFormDefs={filterForm}
             />
-        </div>
+        </PageContainer>
     )
 }

@@ -11,6 +11,7 @@ import { FilterDateRangeInput, FilterFormDefs, FilterTextInput } from '../../../
 import { EntityColumn, GenericDataTable, ZZBYDatatable } from '../../../../components/Datatables/zzbyDatatable'
 import { BaseEntity } from '../../../../../common/domains/baseEntity'
 import { useNavigate } from 'react-router'
+import { PageContainer } from '../../../../components/PageContainer'
 
 
 
@@ -91,7 +92,7 @@ export default function UserIndex() {
 
     const navigate = useNavigate()
     return (
-        <div className="p-3 max-w-7xl mx-auto">
+        <PageContainer>
             <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Users Management</h1>
@@ -111,7 +112,6 @@ export default function UserIndex() {
                 viewRoute="/backoffice/system/users/:id"
                 colDefs={userColDefs} defaultFilter={userDefaultFilter}
                 filterFormDefs={userFilterForm} />
-        </div>
+        </PageContainer>
     )
 }
-

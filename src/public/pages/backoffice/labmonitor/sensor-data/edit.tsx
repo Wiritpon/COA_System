@@ -6,6 +6,7 @@ import { DeviceSensorDataCreateDTO, DeviceSensorDataUpdateDTO } from "../../../.
 import { DEVICE_SENSOR_TYPE } from '../../../../../modules/labmonitor/domains/valueObject'
 import { ZZBYFieldAutocomplete, ZZBYFieldSelect, ZZBYFormFieldInput, ZZBYFormFieldTextarea, ZZBYFormWrapper, ZZBYFormGeneratorWrapperProps, ZZBYFieldAsyncSelect, ZZBYFormFieldDatePicker } from '../../../../components/ZZBYForm'
 import { DeleteDropdownItem } from '../../../../components/Datatables/deleteDropdownItem'
+import { PageContainer } from '../../../../components/PageContainer'
 import { ReactNode } from "react";
 
 export function DeviceSensorDataForm({ form, isEdit }: { form: any, isEdit: boolean }) {
@@ -165,7 +166,7 @@ export default function DeviceSensorDataEdit() {
     return (
         <ZZBYFormWrapper formProps={formProps}>
             {(form) => (
-                <div className="p-3 max-w-7xl mx-auto">
+                <PageContainer>
                     <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
@@ -210,7 +211,7 @@ export default function DeviceSensorDataEdit() {
                     </div>
 
                     <DeviceSensorDataForm form={form} isEdit={isEdit} />
-                </div>
+                </PageContainer>
             )}
         </ZZBYFormWrapper>
     )

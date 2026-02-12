@@ -4,6 +4,7 @@ import { TFilterOperator, TPaginateQueryForm, TSortOrder } from '../../../../../
 import { DeviceEntity } from "../../../../../modules/labmonitor/domains/entities/device.entity"
 import { FilterFormDefs } from '../../../../components/Datatables/filterForm'
 import { EntityColumn, GenericDataTable } from '../../../../components/Datatables/zzbyDatatable'
+import { PageContainer } from '../../../../components/PageContainer'
 import { useNavigate } from 'react-router'
 import { DEVICE_CONNECTION_STATUS, DEVICE_DANGER_STATUS, DEVICE_STATUS } from '../../../../../modules/labmonitor/domains/valueObject'
 
@@ -87,7 +88,7 @@ export default function DeviceIndex() {
 
     const navigate = useNavigate()
     return (
-        <div className="p-3 max-w-7xl mx-auto">
+        <PageContainer>
             <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Devices Management</h1>
@@ -108,6 +109,6 @@ export default function DeviceIndex() {
                 defaultFilter={deviceDefaultFilter}
                 filterFormDefs={deviceFilterForm}
             />
-        </div>
+        </PageContainer>
     )
 }

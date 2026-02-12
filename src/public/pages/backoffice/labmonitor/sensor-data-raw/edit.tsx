@@ -6,6 +6,7 @@ import { DeviceSensorDataRawCreateDTO, DeviceSensorDataRawUpdateDTO } from "../.
 import { PROCESS_STATUS } from '../../../../../modules/labmonitor/domains/valueObject'
 import { DeleteDropdownItem } from '../../../../components/Datatables/deleteDropdownItem'
 import { ZZBYFieldAutocomplete, ZZBYFieldSelect, ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper, ZZBYJsonTextarea } from '../../../../components/ZZBYForm'
+import { PageContainer } from '../../../../components/PageContainer'
 
 import { useField } from '@tanstack/react-form'
 import { useEffect } from "react"
@@ -157,7 +158,7 @@ export default function DeviceSensorDataRawEdit() {
     return (
         <ZZBYFormWrapper formProps={formProps}>
             {(form) => (
-                <div className="p-3 max-w-7xl mx-auto">
+                <PageContainer>
                     <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
@@ -204,7 +205,7 @@ export default function DeviceSensorDataRawEdit() {
                     </div>
 
                     <DeviceSensorDataRawForm form={form} isEdit={isEdit} />
-                </div>
+                </PageContainer>
             )}
         </ZZBYFormWrapper>
     )

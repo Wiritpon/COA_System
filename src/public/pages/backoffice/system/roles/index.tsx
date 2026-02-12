@@ -5,6 +5,7 @@ import { TFilterOperator, TPaginateQueryForm, TSortOrder } from '../../../../../
 import { RoleEntity } from "../../../../../modules/core/domains/entities/role.entity"
 import { FilterFormDefs } from '../../../../components/Datatables/filterForm'
 import { EntityColumn, GenericDataTable } from '../../../../components/Datatables/zzbyDatatable'
+import { PageContainer } from '../../../../components/PageContainer'
 
 export default function RoleIndex() {
 
@@ -73,7 +74,7 @@ export default function RoleIndex() {
 
     const navigate = useNavigate()
     return (
-        <div className="p-3 max-w-7xl mx-auto">
+        <PageContainer>
             <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Roles Management</h1>
@@ -95,6 +96,6 @@ export default function RoleIndex() {
                 defaultFilter={roleDefaultFilter}
                 filterFormDefs={roleFilterForm}
             />
-        </div>
+        </PageContainer>
     )
 }

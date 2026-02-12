@@ -5,6 +5,7 @@ import { client, fetcher } from "../../../../../client";
 import { PermissionCreateDto, PermissionUpdateDto } from "../../../../../modules/core/applications/dtos/permission.dto";
 import { ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper } from "../../../../components/ZZBYForm";
 import { DeleteDropdownItem } from "../../../../components/Datatables/deleteDropdownItem";
+import { PageContainer } from "../../../../components/PageContainer";
 
 
 export interface PermissionFormProps {
@@ -123,7 +124,7 @@ export default function PermissionEdit() {
     return (
         <ZZBYFormWrapper formProps={formProps}>
             {(form) => (
-                <div className="p-3 max-w-7xl mx-auto">
+                <PageContainer>
                     <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Permission View : {name} </h1>
@@ -143,7 +144,7 @@ export default function PermissionEdit() {
 
                     </div>
                     <PermissionForm form={form} mode={mode} />
-                </div>
+                </PageContainer>
             )}
         </ZZBYFormWrapper>
     )

@@ -2,6 +2,7 @@ import { Card, CardBody, CardHeader, Skeleton } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
 import { client } from "../../../../client";
 import { FiUsers, FiShield, FiKey } from "react-icons/fi";
+import { PageContainer } from "../../../components/PageContainer";
 
 export default function SystemIndex() {
     const userCountQuery = useQuery({
@@ -77,7 +78,7 @@ export default function SystemIndex() {
     ];
 
     return (
-        <div className="p-6">
+        <PageContainer>
             <h1 className="text-2xl font-bold mb-6 text-gray-900">System Dashboard</h1>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -106,6 +107,6 @@ export default function SystemIndex() {
                     </Card>
                 ))}
             </div>
-        </div>
+        </PageContainer>
     );
 }
