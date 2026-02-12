@@ -1,4 +1,4 @@
-import { FiUsers, FiLock, FiBox, FiMenu, FiShield, FiKey, FiSettings, FiBarChart2, FiLayers, FiFileText, FiMail } from "react-icons/fi";
+import { FiUsers, FiLock, FiBox, FiMenu, FiShield, FiKey, FiSettings, FiBarChart2, FiMail } from "react-icons/fi";
 import { ModuleMenu } from "../../../common/menu";
 
 
@@ -43,25 +43,6 @@ export default function SystemMenu(): ModuleMenu {
                         name: "SMTP Settings",
                         icon: FiMail,
                         route: "/backoffice/config/smtp"
-                    }
-                ]
-            },
-            {
-                key: "system-tools",
-                name: "System Tools",
-                icon: FiLayers,
-                children: [
-                    {
-                        key: "logs",
-                        name: "System Logs",
-                        icon: FiFileText,
-                        route: "/backoffice/system/logs"
-                    },
-                    {
-                        key: "settings",
-                        name: "Settings",
-                        icon: FiSettings,
-                        route: "/backoffice/system/settings"
                     }
                 ]
             },
