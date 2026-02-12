@@ -5,6 +5,8 @@ export default function ConfigMenu(): ModuleMenu {
     return {
         "key": "config",
         "name": "Configuration",
+        "description": "Global settings, email configurations, and system-wide preferences.",
+        "color": "amber",
         "icon": FiSettings,
         "children": [
             {

@@ -5,6 +5,8 @@ export default function LabMonitorMenu(): ModuleMenu {
     return {
         key: 'labmonitor',
         name: 'Lab Monitor',
+        description: 'Track device status, sensor data, and manage automated alerts.',
+        color: 'blue',
         icon: FiActivity,
         children: [
             {

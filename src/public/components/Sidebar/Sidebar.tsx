@@ -11,6 +11,7 @@ import { useLocation, useNavigate } from "react-router";
 import { moduleMenus } from "../../config/moduleMenus";
 import { useAppModuleStore } from "../../stores/useAppModuleStore";
 import { ModuleMenu } from "../../common/menu";
+import { FaAppStore } from "react-icons/fa";
 
 const sidebarVariants: Variants = {
     open: {
@@ -183,6 +184,21 @@ export default function Sidebar() {
     const { currentModuleKey, setModuleKey } = useAppModuleStore();
     const currentItems = moduleMenus.find(m => m.key === currentModuleKey)?.children || moduleMenus[0].children;
 
+    const renderDropdownMenus = (modules: any) => {
+        let data = modules.map((module: any) => {
+            return <DropdownItem key={module.key} startContent={<module.icon size={20} />}>
+                {module.name}
+            </DropdownItem>
+        })
+
+        let applicationDropdown = (
+            <DropdownItem href="/backoffice" key={"applist"} startContent={<FaAppStore size={20} />}>
+                App List
+            </DropdownItem>
+        )
+
+        return [applicationDropdown, ...data];
+    }
     return (
         <motion.aside
             initial="closed"
@@ -222,18 +238,15 @@ export default function Sidebar() {
                             </AnimatePresence>
                         </div>
                     </DropdownTrigger>
+
                     <DropdownMenu
                         aria-label="Module Actions"
                         onAction={(key) => setModuleKey(key as string)}
                         selectedKeys={new Set([currentModuleKey])}
                         selectionMode="single"
-                        items={moduleMenus}
+                        items={renderDropdownMenus(moduleMenus)}
                     >
-                        {(module) => (
-                            <DropdownItem key={module.key} startContent={<module.icon size={20} />}>
-                                {module.name}
-                            </DropdownItem>
-                        )}
+                        {(module) => module}
                     </DropdownMenu>
                 </Dropdown>
             </div>

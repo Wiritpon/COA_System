@@ -17,7 +17,8 @@ export const useAppModuleStore = create<AppModuleState>()(
             moduleMenus: moduleMenus
         }),
         {
-            name: 'app-module-storage', // name of the item in the storage (must be unique)
+            name: 'app-module-storage',
+            partialize: (state) => ({ currentModuleKey: state.currentModuleKey }),
         }
     )
 )

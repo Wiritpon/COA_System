@@ -3,5 +3,7 @@ export type ModuleMenu = {
     name: string
     icon: React.ComponentType<{ size?: number; className?: string }>
     route?: string
+    description?: string
+    color?: string
     children?: ModuleMenu[]
 }

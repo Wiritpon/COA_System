@@ -4,7 +4,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import DashboardLayout from "./layouts/DashboardLayout";
-import Dashboard from "./pages/backoffice/dashboard/dashboard";
+import ModuleSelection from "./pages/backoffice/ModuleSelection";
 import SystemRoutes from "./pages/backoffice/system/routes";
 import LabMonitorRoutes from "./pages/backoffice/labmonitor/routes";
 import ConfigRoutes from "./pages/backoffice/config/routes";
@@ -27,8 +27,8 @@ function AppContent() {
                         <Route element={<AuthLayout />}>
                             <Route path="/login" element={<Login />} />
                         </Route>
+                        <Route path="backoffice" element={<ModuleSelection />} />
                         <Route path="backoffice" element={<DashboardLayout />}>
-                            <Route index element={<Dashboard />} />
                             <Route path="profile" element={<ProfileEdit />} />
                             {SystemRoutes()}
                             {LabMonitorRoutes()}

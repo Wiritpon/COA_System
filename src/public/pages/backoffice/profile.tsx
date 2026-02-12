@@ -11,18 +11,29 @@ export default function ProfileEdit() {
 
     const meQuery = useQuery({
         queryKey: queryKey,
-        queryFn: () => client.api.me.post(),
+        queryFn: async () => {
+            let data = await client.api.me.post({
+                body: {},
+                headers: {},
+            })
+            if (data.status === 200) {
+                return data.data
+            }
+            throw new Error("Failed to fetch user data")
+        },
     })
 
     if (meQuery.isLoading) {
         return <div className="p-3">Loading...</div>
     }
 
-    if (!meQuery.data?.data?.user) {
+    console.log(meQuery.data)
+
+    if (!meQuery.data?.user) {
         return <div className="p-3">User session not found</div>
     }
 
-    const userData = meQuery.data.data.user as any;
+    const userData = meQuery.data.user as any;
 
     const formProps: ZZBYFormGeneratorWrapperProps<any> = {
         mode: "EDIT",
@@ -33,11 +44,11 @@ export default function ProfileEdit() {
         validators: {
             onSubmit: UserUpdateDto
         },
-        apiSubmit: (value: any) => fetcher("/api/me", {
-            method: "PUT",
-            body: value as any,
-            headers: {}
-        }),
+        apiSubmit: async (value: any) => {
+            let data = await client.api.me.put(value)
+            return data
+
+        },
         entityName: entityName,
         queryKey: queryKey,
     }

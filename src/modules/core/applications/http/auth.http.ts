@@ -28,35 +28,49 @@ export const AuthHttp = new Elysia({
 })
     .use(AuthUseCase)
     .use(AuthMiddleware)
-    .group("", (app) => app
-        .post("/login", async ({ body, Login, cookie: { user_id, username, email, access_token, refresh_token, expires_at } }) => {
-            const result = await Login(body)
+    .post("/login", async ({ body, Login, cookie: { user_id, username, email, access_token, refresh_token, expires_at } }) => {
+        const result = await Login(body)
 
-            access_token.value = result.session.access_token
-            refresh_token.value = result.session.refresh_token
-            user_id.value = result.user.id.toString()
-            username.value = result.user.username
-            email.value = result.user.email
-            expires_at.value = result.session.expires_at.toString()
+        access_token.value = result.session.access_token
+        refresh_token.value = result.session.refresh_token
+        user_id.value = result.user.id.toString()
+        username.value = result.user.username
+        email.value = result.user.email
+        expires_at.value = result.session.expires_at.toString()
 
 
-            return result
-        }, {
-            body: loginDto,
-            permission: ["guest"],
-            response: {
-                200: loginResponseDto,
-                401: z.object({
-                    message: z.string()
-                })
-            }
-        })
-        .post("/logout", async ({ Logout, cookie: { user_id, username, email, access_token, refresh_token, expires_at } }) => {
-            const sessionId = access_token.value
-            if (sessionId && typeof sessionId === 'string') {
-                await Logout({ sessionId })
-            }
+        return result
+    }, {
+        body: loginDto,
+        permission: ["guest"],
+        response: {
+            200: loginResponseDto,
+            401: z.object({
+                message: z.string()
+            })
+        }
+    })
+    .post("/logout", async ({ Logout, cookie: { user_id, username, email, access_token, refresh_token, expires_at } }) => {
+        const sessionId = access_token.value
+        if (sessionId && typeof sessionId === 'string') {
+            await Logout({ sessionId })
+        }
 
+        user_id.remove()
+        username.remove()
+        email.remove()
+        access_token.remove()
+        refresh_token.remove()
+        expires_at.remove()
+
+        return {
+            message: "Logged out successfully"
+        }
+    }, {
+        permission: ["anyone"]
+    })
+    .post('/me', async ({ user, permissions, cookie: { user_id, username, email, access_token, refresh_token, expires_at } }) => {
+        if (!user) {
             user_id.remove()
             username.remove()
             email.remove()
@@ -64,41 +78,24 @@ export const AuthHttp = new Elysia({
             refresh_token.remove()
             expires_at.remove()
 
-            return {
-                message: "Logged out successfully"
-            }
-        }, {
-            permission: ["anyone"]
+            throw new Error("Unauthorized")
+        }
+        return {
+            user,
+            permissions
+        }
+    }, {
+        permission: ["anyone"]
+    })
+    .put('/me', async ({ user, body, UpdateProfile }) => {
+        if (!user) throw new Error("Unauthorized")
+        const result = await UpdateProfile({
+            id: user.id,
+            userUpdateDto: body,
+            userId: user.id
         })
-    ).group("", (app) => app
-        .post('/me', async ({ user, permissions, cookie: { user_id, username, email, access_token, refresh_token, expires_at } }) => {
-            if (!user) {
-                user_id.remove()
-                username.remove()
-                email.remove()
-                access_token.remove()
-                refresh_token.remove()
-                expires_at.remove()
-
-                throw new Error("Unauthorized")
-            }
-            return {
-                user,
-                permissions
-            }
-        }, {
-            permission: ["anyone"]
-        })
-        .put('/me', async ({ user, body, UpdateProfile }) => {
-            if (!user) throw new Error("Unauthorized")
-            const result = await UpdateProfile({
-                id: user.id,
-                userUpdateDto: body,
-                userId: user.id
-            })
-            return result
-        }, {
-            body: UserUpdateDto,
-            permission: ["anyone"]
-        })
-    )
+        return result
+    }, {
+        body: UserUpdateDto,
+        permission: ["anyone"]
+    })

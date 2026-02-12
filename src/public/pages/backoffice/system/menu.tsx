@@ -7,6 +7,8 @@ export default function SystemMenu(): ModuleMenu {
     return {
         "key": "system",
         "name": "System",
+        "description": "Configure users, roles, permissions, and monitor system health.",
+        "color": "purple",
         "icon": FiSettings,
         "children": [
             {
