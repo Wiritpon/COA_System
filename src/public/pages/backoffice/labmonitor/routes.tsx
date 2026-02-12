@@ -8,6 +8,7 @@ import DeviceSensorDataEdit from "./sensor-data/edit";
 import LabMonitorDashboard from "./dashboard";
 import EmailAlertSettingIndex from "./email-alert-settings";
 import EmailAlertSettingEdit from "./email-alert-settings/edit";
+import EmailAlertLogIndex from "./email-alert-logs";
 
 export default function LabMonitorRoutes() {
     return (
@@ -32,6 +33,9 @@ export default function LabMonitorRoutes() {
                 <Route index element={<EmailAlertSettingIndex />} />
                 <Route path="create" element={<EmailAlertSettingEdit />} />
                 <Route path=":id" element={<EmailAlertSettingEdit />} />
+            </Route>
+            <Route path="email-alert-logs">
+                <Route index element={<EmailAlertLogIndex />} />
             </Route>
         </Route>
     )

@@ -1,4 +1,4 @@
-import { FiActivity, FiBox, FiDatabase } from "react-icons/fi";
+import { FiActivity, FiBox, FiDatabase, FiMail } from "react-icons/fi";
 import { ModuleMenu } from "../../../common/menu";
 
 export default function LabMonitorMenu(): ModuleMenu {
@@ -32,10 +32,23 @@ export default function LabMonitorMenu(): ModuleMenu {
                 route: '/backoffice/labmonitor/sensor-data'
             },
             {
-                key: 'email-alert-settings',
-                name: 'Email Alert Settings',
-                icon: FiDatabase,
-                route: '/backoffice/labmonitor/email-alert-settings'
+                key: 'email',
+                name: 'Email Alerts',
+                icon: FiMail,
+                children: [
+                    {
+                        key: 'email-alert-settings',
+                        name: 'Settings',
+                        icon: FiDatabase,
+                        route: '/backoffice/labmonitor/email-alert-settings'
+                    },
+                    {
+                        key: 'email-alert-logs',
+                        name: 'History',
+                        icon: FiActivity,
+                        route: '/backoffice/labmonitor/email-alert-logs'
+                    }
+                ]
             }
         ]
     }

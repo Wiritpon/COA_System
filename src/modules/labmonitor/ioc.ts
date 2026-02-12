@@ -8,6 +8,7 @@ import { DeviceSensorDataPgRepository } from "./persistents/pg/repositories/devi
 import { EmailAlertSettingPgRepository } from "./persistents/pg/repositories/email_alert_setting.pg.repository";
 
 import { EmailRateLimitPgRepository } from "./persistents/pg/repositories/email_rate_limit.pg.repository";
+import { EmailAlertLogPgRepository } from "./persistents/pg/repositories/email_alert_log.pg.repository";
 
 export const LabMonitorIoC = new Elysia()
     .decorate("dbClient", pgClient)
@@ -17,4 +18,5 @@ export const LabMonitorIoC = new Elysia()
     .decorate("deviceSensorDataRawRepository", new DeviceSensorDataRawPgRepository(pgClient))
     .decorate("deviceSensorDataRepository", new DeviceSensorDataPgRepository(pgClient))
     .decorate("emailAlertSettingRepository", new EmailAlertSettingPgRepository(pgClient))
-    .decorate("emailRateLimitRepository", new EmailRateLimitPgRepository(pgClient));
+    .decorate("emailRateLimitRepository", new EmailRateLimitPgRepository(pgClient))
+    .decorate("emailAlertLogRepository", new EmailAlertLogPgRepository(pgClient));

@@ -3,12 +3,16 @@ import { IDeviceRepository } from "../../../domains/repositories/device.reposito
 import { IDeviceSensorRepository } from "../../../domains/repositories/device_sensor.repository";
 import { DeviceEntity } from "../../../domains/entities/device.entity";
 import { DeviceSensorEntity } from "../../../domains/entities/device_sensor.entity";
-import { DEVICE_DANGER_STATUS } from "../../../domains/valueObject";
+import { CreateEmailAlertLog } from "../emailAlertLogs/createEmailAlertLog";
+import { SendEmail } from "../../../../config/applications/usecases/sendEmail";
+import { IConfigRepository } from "../../../../config/domains/repositories/config.repository";
 
 interface SendDeviceAlertEmailDeps {
     emailAlertSettingRepository: IEmailAlertSettingRepository;
     deviceRepository: IDeviceRepository;
     deviceSensorRepository: IDeviceSensorRepository;
+    configRepository: IConfigRepository;
+    createEmailAlertLog: ReturnType<typeof CreateEmailAlertLog>;
 }
 
 interface SendDeviceAlertEmailProps {
@@ -19,6 +23,8 @@ interface SendDeviceAlertEmailProps {
 interface SendDeviceAlertEmailResult {
     emailsSent: number;
     recipients: string[];
+    success?: boolean;
+    error?: string;
 }
 
 /**
@@ -45,14 +51,8 @@ export const SendDeviceAlertEmail = (deps: SendDeviceAlertEmailDeps) =>
 
         const sensorDetails = warningSensors.map(sensor => {
             const issues = [];
-
-            // Check what's wrong with the sensor
-            if (sensor.normalMin !== undefined && sensor.normalMin !== null) {
-                issues.push(`Min: ${sensor.normalMin}`);
-            }
-            if (sensor.normalMax !== undefined && sensor.normalMax !== null) {
-                issues.push(`Max: ${sensor.normalMax}`);
-            }
+            if (sensor.normalMin !== undefined && sensor.normalMin !== null) issues.push(`Min: ${sensor.normalMin}`);
+            if (sensor.normalMax !== undefined && sensor.normalMax !== null) issues.push(`Max: ${sensor.normalMax}`);
 
             return `
         • Sensor: ${sensor.sensor_id}
@@ -84,18 +84,39 @@ Time: ${new Date().toLocaleString('th-TH')}
         // Send emails to all recipients
         const recipients = emailSettings.map(s => s.recipientEmail);
 
-        // TODO: Integrate with actual email service
-        console.log('=== EMAIL ALERT ===');
-        console.log('To:', recipients.join(', '));
-        console.log('Subject:', subject);
-        console.log('Body:', emailBody);
-        console.log('===================');
+        try {
+            const sendEmail = SendEmail({ configRepository: deps.configRepository });
+            const result = await sendEmail({
+                to: recipients,
+                subject: subject,
+                text: emailBody
+            });
 
-        // For now, just log. In production, integrate with email service like:
-        // await emailService.send({ to: recipients, subject, body: emailBody });
+            console.log(`✅ Device alert email sent successfully to ${recipients.length} recipients`);
 
-        return {
-            emailsSent: recipients.length,
-            recipients
-        };
+            // Log after successful sending
+            await deps.createEmailAlertLog({
+                device_id: device.id,
+                device_name: device.name,
+                alert_type: 'device_warning',
+                recipients: recipients.join(', '),
+                subject: subject,
+                content: emailBody,
+                message_id: result.messageId
+            });
+
+            return {
+                emailsSent: recipients.length,
+                recipients,
+                success: true
+            };
+        } catch (error: any) {
+            console.error(`❌ Failed to send device alert email:`, error);
+            return {
+                emailsSent: 0,
+                recipients,
+                success: false,
+                error: error.message
+            };
+        }
     };

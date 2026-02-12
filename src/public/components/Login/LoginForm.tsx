@@ -88,7 +88,9 @@ export default function LoginForm() {
                                 <span>Cannot connect to the server. Please ensure the backend is running.</span>
                                 {healthError && (
                                     <span className="text-xs opacity-80">
-                                        Error: {healthError.message || "Connection Refused"}
+                                        Error: {healthError.message?.toLowerCase().includes("failed to fetch")
+                                            ? "Cannot connect to server"
+                                            : (healthError.message || "Connection Refused")}
                                     </span>
                                 )}
                             </div>
@@ -96,7 +98,9 @@ export default function LoginForm() {
                     )}
                     {formError && (
                         <Alert color="danger">
-                            {formError}
+                            {formError.toLowerCase().includes("failed to fetch")
+                                ? "Cannot connect to server"
+                                : formError}
                         </Alert>
                     )}
                     <form.Field name="email"

@@ -3,9 +3,11 @@ import { IDeviceSensorRepository } from "../../../domains/repositories/device_se
 import { IEmailAlertSettingRepository } from "../../../domains/repositories/email_alert_setting.repository"
 import { DEVICE_DANGER_STATUS } from "../../../domains/valueObject"
 import { SendDeviceSummaryAlertEmail } from "../emailAlerts/sendDeviceSummaryAlertEmail"
-import { CheckEmailRateLimit } from "../emailAlerts/emailRateLimit"
+import { CheckEmailRateLimit } from "../emailRateLimits/checkEmailRateLimit"
 import { IConfigRepository } from "../../../../config/domains/repositories/config.repository"
 import { IEmailRateLimitRepository } from "../../../domains/repositories/email_rate_limit.repository"
+import { IEmailAlertLogRepository } from "../../../domains/repositories/email_alert_log.repository"
+import { CreateEmailAlertLog } from "../emailAlertLogs/createEmailAlertLog"
 
 interface HealthCheckDeps {
     deviceRepository: IDeviceRepository
@@ -13,10 +15,12 @@ interface HealthCheckDeps {
     emailAlertSettingRepository: IEmailAlertSettingRepository
     configRepository: IConfigRepository
     emailRateLimitRepository: IEmailRateLimitRepository
+    emailAlertLogRepository: IEmailAlertLogRepository
 }
 
 interface HealthCheckProps {
-    minutes: number
+    minutes: number;
+    bypassRateLimit?: boolean;
 }
 
 interface HealthCheckResult {
@@ -38,9 +42,12 @@ export const HealthCheck = ({
     deviceSensorRepository,
     emailAlertSettingRepository,
     configRepository,
-    emailRateLimitRepository
+    emailRateLimitRepository,
+    emailAlertLogRepository
 }: HealthCheckDeps) => {
-    return async ({ minutes }: HealthCheckProps): Promise<HealthCheckResult> => {
+    return async ({ minutes, bypassRateLimit }: HealthCheckProps): Promise<HealthCheckResult> => {
+
+        const createEmailAlertLog = CreateEmailAlertLog({ emailAlertLogRepository });
 
         // 1. Check connection status (existing logic)
         const connectionResult = await deviceRepository.healthCheck({ minutes });
@@ -114,23 +121,40 @@ export const HealthCheck = ({
                 warningFingerprint
             });
 
-            if (rateLimitCheck.shouldSend) {
+            const shouldSend = bypassRateLimit || rateLimitCheck.shouldSend;
+            const reason = bypassRateLimit ? 'Manual bypass' : rateLimitCheck.reason;
+
+            if (shouldSend) {
                 // Send summary email for all warning devices
                 const emailResult = await SendDeviceSummaryAlertEmail({
                     emailAlertSettingRepository,
                     deviceRepository,
                     deviceSensorRepository,
-                    configRepository
+                    configRepository,
+                    createEmailAlertLog
                 })({
                     warningDevices
                 });
 
                 emailsSent += emailResult.emailsSent;
 
-                console.log(`✅ Summary email alert sent for ${warningDevices.length} warning devices: ${rateLimitCheck.reason}`);
+                console.log(`✅ Summary email alert sent for ${warningDevices.length} warning devices: ${reason}`);
+
+                // If we bypassed rate limit, we should still update the rate limit state
+                // so that the next regular check knows we just sent one.
+                if (bypassRateLimit && !rateLimitCheck.shouldSend) {
+                    await emailRateLimitRepository.upsert({
+                        entity: {
+                            device_id: 0,
+                            last_sent_at: new Date(),
+                            sent_count: 1, // Or increment if we want to be precise, but 1 is fine for reset
+                            warning_fingerprint: warningFingerprint
+                        }
+                    });
+                }
             } else {
                 emailsSkipped++;
-                console.log(`⏭️  Summary email alert skipped for ${warningDevices.length} warning devices: ${rateLimitCheck.reason}`);
+                console.log(`⏭️  Summary email alert skipped for ${warningDevices.length} warning devices: ${reason}`);
             }
         } else {
             // Clear rate limit when no warnings

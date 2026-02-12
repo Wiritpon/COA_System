@@ -1,10 +1,13 @@
-import { BaseEntity, TimestampEntity } from "../../../../common/domains/baseEntity";
+import { BaseEntity } from "../../../../common/domains/baseEntity";
 
 export type EmailAlertLogEntity = {
     id: number;
     device_id: number;
     device_name: string;
-    alert_type: string; // 'device_warning', 'sensor_warning'
-    last_sent_at: Date;
-    sent_count: number;
-} & TimestampEntity;
+    alert_type: string; // 'device_warning', 'summary_warning'
+    recipients: string;
+    subject: string;
+    content: string | null;
+    message_id: string | null;
+    sent_at: Date;
+} & BaseEntity;

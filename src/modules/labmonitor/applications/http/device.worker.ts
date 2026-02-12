@@ -16,7 +16,8 @@ const healthCheck = HealthCheck({
     deviceSensorRepository: LabMonitorIoC.decorator.deviceSensorRepository,
     emailAlertSettingRepository: LabMonitorIoC.decorator.emailAlertSettingRepository,
     configRepository: ConfigIoC.decorator.configRepository,
-    emailRateLimitRepository: LabMonitorIoC.decorator.emailRateLimitRepository
+    emailRateLimitRepository: LabMonitorIoC.decorator.emailRateLimitRepository,
+    emailAlertLogRepository: LabMonitorIoC.decorator.emailAlertLogRepository
 })
 
 export const DeviceCron = new Elysia()
