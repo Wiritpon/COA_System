@@ -21,6 +21,7 @@ export type DeviceSensorDataRawResponseDTO = z.infer<typeof DeviceSensorDataRawR
 
 export const DeviceSensorDataRawCreateDTO = z.object({
     device_name: z.string(),
+    device_token: z.string().optional(),
     values: z.preprocess((val) => {
         if (typeof val === 'string') {
             try {

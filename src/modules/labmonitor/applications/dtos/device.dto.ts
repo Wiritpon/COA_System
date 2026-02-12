@@ -11,6 +11,7 @@ export const DeviceResponseDTO = z.object({
     status: z.enum(DEVICE_STATUS),
     last_seen: z.date().nullable().optional(),
     raw_id: z.number().nullable().optional(),
+    token: z.string().nullable().optional(),
     deletedAt: z.date().nullable(),
     createdBy: z.number().nullable(),
     updatedBy: z.number().nullable(),
@@ -30,6 +31,7 @@ export const DeviceCreateDTO = z.object({
     status: z.enum(DEVICE_STATUS).default(DEVICE_STATUS.ACTIVE),
     last_seen: z.string().nullable().optional(),
     raw_id: z.number().nullable().optional(),
+    token: z.string().nullable().optional(),
 })
 
 export type DeviceCreateDTO = z.infer<typeof DeviceCreateDTO>

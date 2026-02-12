@@ -173,6 +173,7 @@ export const UpdateDevice: TUsecase<UpdateDeviceDeps, UpdateDeviceProps, DeviceA
                 ...validated,
                 last_seen: validated.last_seen ? new Date(validated.last_seen) : undefined,
                 raw_id: validated.raw_id ? Number(validated.raw_id) : undefined,
+                token: validated.token,
             },
             userId: props.userId,
             transaction: tx

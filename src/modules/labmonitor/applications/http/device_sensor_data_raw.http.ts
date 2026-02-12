@@ -39,8 +39,8 @@ export const DeviceSensorDataRawHttp = new Elysia({
         tags: ['api.device-sensor-data-raw']
     }
 })
-    .use(AuthMiddleware)
     .use(DeviceSensorDataRawUsecase)
+    .use(AuthMiddleware)
     .group("/device-sensor-data-raw", (app) => app
         .get("", ({ query, paginateDeviceSensorDataRaw }) => paginateDeviceSensorDataRaw({
             page: query.page,
@@ -72,7 +72,7 @@ export const DeviceSensorDataRawHttp = new Elysia({
             return result
         }, {
             body: DeviceSensorDataRawCreateDTO,
-            permission: ["guest"]
+            permission: ["labmonitor:ingest"]
         })
         .get("/:id", ({ params, getDeviceSensorDataRaw }) => getDeviceSensorDataRaw({
             id: Number(params.id)

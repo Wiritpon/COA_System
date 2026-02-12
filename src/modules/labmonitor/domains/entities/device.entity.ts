@@ -10,6 +10,7 @@ export type DeviceEntity = JustEntity & {
     status: DEVICE_STATUS;
     last_seen?: Date | null;
     raw_id?: number | null;
+    token?: string | null;
 } & BaseEntity & TimestampEntity & AuditEntity & SoftDeleteEntity
 
 

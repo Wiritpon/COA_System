@@ -30,6 +30,7 @@ export const CreateDevice: TUsecase<CreateDeviceDeps, CreateDeviceProps, DeviceA
                 status: validated.status as any,
                 last_seen: (validated.last_seen ?? null) as any,
                 raw_id: (validated.raw_id ?? null) as any,
+                token: (validated.token ?? null) as any,
             },
             userId: props.userId,
             transaction: tx

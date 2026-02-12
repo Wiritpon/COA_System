@@ -12,6 +12,7 @@ export const devices = pgTable('devices', {
     status: status_enum().default(DEVICE_STATUS.INACTIVE).notNull(),
     last_seen: timestamp({ withTimezone: true }),
     raw_id: integer('raw_id'),
+    token: varchar('token'),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
     deletedAt: timestamp("deleted_at"),

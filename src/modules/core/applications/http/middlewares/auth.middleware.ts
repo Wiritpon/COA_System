@@ -13,11 +13,33 @@ export const AuthMiddleware = new Elysia({
     .use(CoreIoC)
     .resolve({ as: 'global' }, async ({
         cookie: { access_token, refresh_token, user_id, username, email, expires_at },
+        headers,
         sessionRepository,
         userRepository,
         roleUserRepository,
-        permissionRoleRepository
+        permissionRoleRepository,
+        ...rest
     }) => {
+        // --- Device Token Auth ---
+        const deviceToken = headers['x-device-token'] as string;
+        if (deviceToken) {
+            const deviceRepository = (rest as any).deviceRepository;
+            if (deviceRepository) {
+                const device = await deviceRepository.findByToken({ token: deviceToken });
+                if (device) {
+                    return {
+                        user: {
+                            id: undefined,
+                            username: device.name,
+                            email: `device_${device.id}@internal.system`,
+                        },
+                        permissions: ['labmonitor:ingest']
+                    };
+                }
+            }
+        }
+
+        // --- Standard Session Auth ---
         let token = access_token?.value;
         let session = null;
 

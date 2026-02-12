@@ -19,6 +19,11 @@ export class DevicePgRepository extends GenericPgTransactionalRepository<DeviceE
 
         return rowToEntity<DeviceEntity>(result[0])
     }
+    async findByToken({ token, transaction }: { token: string, transaction?: AnyPgTransaction }): Promise<DeviceEntity | null> {
+        let result = await this.db.select().from(devices).where(eq(devices.token, token)).limit(1)
+
+        return result[0] ? rowToEntity<DeviceEntity>(result[0]) : null
+    }
     async healthCheck({ minutes }: { minutes: number }) {
         const list_devices = await this.db.select().from(devices).where(and(isNull(devices.deletedAt), ne(devices.connection_status, DEVICE_CONNECTION_STATUS.OFFLINE)));
         // console.log(list_devices)

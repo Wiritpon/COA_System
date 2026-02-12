@@ -45,6 +45,14 @@ export const CreateDeviceSensorDataRaw: TUsecase<CreateDeviceSensorDataRawDeps, 
             }]);
         }
 
+        if (device.token && device.token !== validated.device_token) {
+            throw new BusinessValidationError([{
+                path: ['device_token'],
+                message: `Invalid device token for device "${validated.device_name}"`,
+                code: 'custom'
+            }]);
+        }
+
         const result = await deps.deviceSensorDataRawRepository.create({
             entity: {
                 ...validated,
