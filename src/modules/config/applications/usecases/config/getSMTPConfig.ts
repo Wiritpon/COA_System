@@ -1,7 +1,6 @@
-import { IConfigRepository } from "../../domains/repositories/config.repository";
-import { SMTPResponseDto } from "../dtos/smtp.dto";
-import { z } from "zod";
-import { createGuard, UsecaseContext } from "../../../../common/utils/guard";
+import { IConfigRepository } from "../../../domains/repositories/config.repository";
+import { SMTPResponseDto } from "../../dtos/smtp.dto";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 interface GetSMTPConfigDeps {
     configRepository: IConfigRepository;

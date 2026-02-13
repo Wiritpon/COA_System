@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { IConfigRepository } from "../../domains/repositories/config.repository";
-import { ConfigTypeEnum } from "../../domains/valueObjects/config.type";
-import { SMTPUpdateDto } from "../dtos/smtp.dto";
-import { ConfigResponseDto } from "../dtos/config.dto";
-import { createGuard, UsecaseContext } from "../../../../common/utils/guard";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
+import { IConfigRepository } from "../../../domains/repositories/config.repository";
+import { ConfigTypeEnum } from "../../../domains/valueObjects/config.type";
+import { SMTPUpdateDto } from "../../dtos/smtp.dto";
+import { ConfigResponseDto } from "../../dtos/config.dto";
 
 interface SaveSMTPConfigDeps {
     configRepository: IConfigRepository;

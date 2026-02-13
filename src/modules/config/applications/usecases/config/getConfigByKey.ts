@@ -1,7 +1,6 @@
-import { IConfigRepository } from "../../domains/repositories/config.repository";
-import { ConfigResponseDto } from "../dtos/config.dto";
-import { ConfigTypeEnum } from "../../domains/valueObjects/config.type";
-import { createGuard, UsecaseContext } from "../../../../common/utils/guard";
+import { IConfigRepository } from "../../../domains/repositories/config.repository";
+import { ConfigResponseDto } from "../../dtos/config.dto";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 interface GetConfigByKeyDeps {
     configRepository: IConfigRepository;

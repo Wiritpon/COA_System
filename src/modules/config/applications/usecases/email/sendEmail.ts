@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
-import { IConfigRepository } from "../../domains/repositories/config.repository";
-import { GetSMTPConfig } from "./getSMTPConfig";
+import { IConfigRepository } from "../../../domains/repositories/config.repository";
+import { GetSMTPConfig } from "../config/getSMTPConfig";
 
 interface SendEmailDeps {
     configRepository: IConfigRepository;
@@ -18,7 +18,7 @@ interface SendEmailProps {
  */
 export const SendEmail = ({ configRepository }: SendEmailDeps) => async ({ to, subject, text, html }: SendEmailProps) => {
     const getSMTP = GetSMTPConfig({ configRepository });
-    const smtpSettings = await getSMTP({ maskPassword: false });
+    const smtpSettings = await getSMTP({ maskPassword: false, context: { user: null, permissions: ["system-config:read"] } });
 
     if (!smtpSettings) {
         throw new Error("SMTP settings not found. Please configure SMTP first.");

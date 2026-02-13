@@ -1,10 +1,10 @@
 import { addToast, BreadcrumbItem, Breadcrumbs, Button, Card, CardBody, CardHeader, Checkbox, Input } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
-import { client, fetcher } from "../../../../client";
-import { ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper } from "../../../components/ZZBYForm";
-import { SMTPUpdateDto } from "../../../../modules/config/applications/dtos/smtp.dto";
-import { PageContainer } from "../../../components/PageContainer";
 import { useState } from "react";
+import { client, fetcher } from "../../../../../client";
+import { SMTPUpdateDto } from "../../../../../modules/config/applications/dtos/smtp.dto";
+import { ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper } from "../../../../components/ZZBYForm";
+import { PageContainer } from "../../../../components/PageContainer";
 
 export default function SMTPConfig() {
     const queryKey = ['smtp-config']

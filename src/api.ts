@@ -1,19 +1,12 @@
-import { Elysia, status } from "elysia";
-import { RoleHttp } from "./modules/core/applications/http/role.http";
-import { UserHttp } from "./modules/core/applications/http/user.http";
-import { AuthHttp } from "./modules/core/applications/http/auth.http";
-import { PermissionHttp } from "./modules/core/applications/http/permission.http";
+import { Elysia } from "elysia";
 import { BusinessValidationError, ForbiddenError, UnauthorizedError } from "./common/errors";
-import { DeviceHttp } from "./modules/labmonitor/applications/http/device.http";
-import { DeviceSensorDataRawHttp } from "./modules/labmonitor/applications/http/device_sensor_data_raw.http";
-import { DeviceSensorDataHttp } from "./modules/labmonitor/applications/http/device_sensor_data.http";
-import { ConfigHttp } from "./modules/config/applications/http/config.http";
-import { EmailAlertSettingHttp } from "./modules/labmonitor/applications/http/email_alert_setting.http";
-import { EmailAlertLogHttp } from "./modules/labmonitor/applications/http/email_alert_log.http";
 import { LogMiddleware } from "./common/utils/logger";
-import { SystemHttp } from "./modules/system/applications/http/system.http";
 import { AIHttp } from "./modules/ai/applications/http/ai.http";
+import { ConfigModule } from "./modules/config/module.http";
+import { CoreModule } from "./modules/core/module.http";
 import { IS_DEV } from "./server_config";
+import { LabmonitorModule } from "./modules/labmonitor/module.http";
+import { ConfigIoC } from "./modules/config/ioc";
 
 const api = new Elysia({
     prefix: "/api",
@@ -56,17 +49,9 @@ const api = new Elysia({
             }
         }
     })
-    .use(RoleHttp)
-    .use(UserHttp)
-    .use(AuthHttp)
-    .use(PermissionHttp)
-    .use(DeviceHttp)
-    .use(DeviceSensorDataRawHttp)
-    .use(DeviceSensorDataHttp)
-    .use(ConfigHttp)
-    .use(EmailAlertSettingHttp)
-    .use(EmailAlertLogHttp)
-    .use(SystemHttp)
+    .use(ConfigModule)
+    .use(CoreModule)
+    .use(LabmonitorModule)
     .use(AIHttp)
     .get("/health", () => {
         return {
@@ -77,6 +62,14 @@ const api = new Elysia({
         log: false
     })
     .get("", () => "hello world")
+    .onStart(() => {
+        console.log("API started");
+        //deactivate all modules
+        ConfigIoC.decorator.deactivateAllModulesUsecase({}).then(() => {
+            ConfigIoC.decorator.syncModulesUsecase({ keys: ["core", "labmonitor", "ai"] });
+        });
+
+    })
 
 export default api
 

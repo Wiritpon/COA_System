@@ -50,10 +50,16 @@ export default function SystemMenu(): ModuleMenu {
                         key: "smtp",
                         name: "SMTP Settings",
                         icon: FiMail,
-                        route: "/backoffice/config/smtp"
+                        route: "/backoffice/system/config/smtp"
+                    },
+                    {
+                        key: "modules",
+                        name: "Modules",
+                        icon: FiBox,
+                        route: "/backoffice/system/config/modules"
                     }
                 ]
-            },
+            }
         ]
     }
 }

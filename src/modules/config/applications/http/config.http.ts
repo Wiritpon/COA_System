@@ -1,10 +1,11 @@
 import { Elysia, t } from "elysia";
 import { ConfigIoC } from "../../ioc";
-import { SaveConfig } from "../usecases/saveConfig";
-import { GetConfigByKey } from "../usecases/getConfigByKey";
-import { SaveSMTPConfig } from "../usecases/saveSMTPConfig";
-import { GetSMTPConfig } from "../usecases/getSMTPConfig";
-import { SendTestEmail } from "../usecases/sendTestEmail";
+import { SaveConfig } from "../usecases/config/saveConfig";
+import { GetConfigByKey } from "../usecases/config/getConfigByKey";
+import { SaveSMTPConfig } from "../usecases/config/saveSMTPConfig";
+import { GetSMTPConfig } from "../usecases/config/getSMTPConfig";
+import { GetActiveModulesUsecase } from "../usecases/module/getActiveModules";
+import { SendTestEmail } from "../usecases/email/sendTestEmail";
 import { ConfigCreateDto } from "../dtos/config.dto";
 import { SMTPUpdateDto } from "../dtos/smtp.dto";
 import { AuthMiddleware } from "../../../core/applications/http/middlewares/auth.middleware";
@@ -24,6 +25,9 @@ export const ConfigUseCase = new Elysia()
     .decorate("getSMTPConfig", GetSMTPConfig({
         configRepository: ConfigIoC.decorator.configRepository
     }))
+    .decorate("getActiveModules", GetActiveModulesUsecase({
+        moduleRepository: ConfigIoC.decorator.moduleRepository
+    }))
     .decorate("sendTestEmail", SendTestEmail({
         configRepository: ConfigIoC.decorator.configRepository
     }));
@@ -36,6 +40,11 @@ export const ConfigHttp = new Elysia({
     .use(ConfigUseCase)
     .group("/configs", (app) => app
         .use(AuthMiddleware)
+        .get("/modules/active", async ({ getActiveModules, user, permissions }) => {
+            return await getActiveModules({});
+        }, {
+            permission: ["anyone"]
+        })
         .post("", async ({ body, saveConfig, user, permissions }) => {
             logger.info({ action: 'save_config', config_key: body.key, performed_by: user?.email }, `Saving system config for key: ${body.key}`);
             const result = await saveConfig({

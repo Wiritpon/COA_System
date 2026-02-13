@@ -1,7 +1,7 @@
 import nodemailer from "nodemailer";
-import { IConfigRepository } from "../../domains/repositories/config.repository";
-import { GetSMTPConfig } from "./getSMTPConfig";
-import { createGuard, UsecaseContext } from "../../../../common/utils/guard";
+import { IConfigRepository } from "../../../domains/repositories/config.repository";
+import { GetSMTPConfig } from "../config/getSMTPConfig";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 interface SendTestEmailDeps {
     configRepository: IConfigRepository;

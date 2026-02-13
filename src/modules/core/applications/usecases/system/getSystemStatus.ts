@@ -1,6 +1,6 @@
 import * as os from 'node:os';
-import { TUsecase } from "../../../../common/types";
-import { SystemStatusEntity } from "../../domains/entities/system_status.entity";
+import { TUsecase } from "../../../../../common/types";
+import { SystemStatusEntity } from '../../../domains/entities/system_status.entity';
 
 export const GetSystemStatus: TUsecase<{}, {}, SystemStatusEntity> = () => async () => {
     const totalMem = os.totalmem();

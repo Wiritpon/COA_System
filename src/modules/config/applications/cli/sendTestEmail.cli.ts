@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import * as p from '@clack/prompts';
-import { SendTestEmail } from '../usecases/sendTestEmail';
+import { SendTestEmail } from '../usecases/email/sendTestEmail';
 import { ConfigIoC } from '../../ioc';
 
 export async function main() {
@@ -28,7 +28,13 @@ export async function main() {
     s.start('Sending test email...');
 
     try {
-        const result = await sendTestEmail({ to: to as string });
+        const result = await sendTestEmail({
+            to: to as string,
+            context: {
+                user: null,
+                permissions: ["system-config:read"]
+            }
+        });
         s.stop('Test email sent successfully!');
         p.note(`Message ID: ${result.messageId}\nResponse: ${result.response}`, 'Success');
     } catch (error: any) {

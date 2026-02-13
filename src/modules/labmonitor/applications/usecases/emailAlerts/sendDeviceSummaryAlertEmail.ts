@@ -4,7 +4,7 @@ import { IDeviceSensorRepository } from "../../../domains/repositories/device_se
 import { DeviceEntity } from "../../../domains/entities/device.entity";
 import { DeviceSensorEntity } from "../../../domains/entities/device_sensor.entity";
 import { IConfigRepository } from "../../../../config/domains/repositories/config.repository";
-import { SendEmail } from "../../../../config/applications/usecases/sendEmail";
+import { SendEmail } from "../../../../config/applications/usecases/email/sendEmail";
 import { CreateEmailAlertLog } from "../emailAlertLogs/createEmailAlertLog";
 
 interface SendDeviceSummaryAlertEmailDeps {

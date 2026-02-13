@@ -1,6 +1,6 @@
-import { IConfigRepository } from "../../domains/repositories/config.repository";
-import { ConfigCreateDto, ConfigResponseDto } from "../dtos/config.dto";
-import { createGuard, UsecaseContext } from "../../../../common/utils/guard";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
+import { IConfigRepository } from "../../../domains/repositories/config.repository";
+import { ConfigCreateDto, ConfigResponseDto } from "../../dtos/config.dto";
 
 interface SaveConfigDeps {
     configRepository: IConfigRepository;

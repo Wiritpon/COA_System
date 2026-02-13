@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GetSystemStatus } from "../../../system/applications/usecases/getSystemStatus";
+import { GetSystemStatus } from "../../../core/applications/usecases/system/getSystemStatus";
 import { createTool } from "./tool.helper";
 import { UsecaseContext } from "../../../../common/utils/guard";
 
