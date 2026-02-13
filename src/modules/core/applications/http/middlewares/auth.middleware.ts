@@ -18,6 +18,7 @@ export const AuthMiddleware = new Elysia({
         userRepository,
         roleUserRepository,
         permissionRoleRepository,
+        roleModuleRepository,
         ...rest
     }) => {
         // --- Device Token Auth ---
@@ -113,12 +114,18 @@ export const AuthMiddleware = new Elysia({
         const permissionPromises = roles.map((role: any) => permissionRoleRepository.findPermissionsByRoleId({ role_id: role.id }));
         const permissionSets = await Promise.all(permissionPromises);
 
+        const modulePromises = roles.map((role: any) => roleModuleRepository.getModulesByRoleId({ roleId: role.id }));
+        const moduleSets = await Promise.all(modulePromises);
+
         // Flatten permissions and remove duplicates
         const permissions = Array.from(new Set(permissionSets.flat().map((p: any) => p.name)));
+        const modules = Array.from(new Set(moduleSets.flat().map((m: any) => m.key)));
 
         return {
             user,
-            permissions
+            permissions,
+            roles: roles.map((r: any) => r.name),
+            modules
         };
     })
     .macro({

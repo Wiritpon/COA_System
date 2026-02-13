@@ -75,7 +75,7 @@ export const AuthHttp = new Elysia({
     }, {
         permission: ["anyone"]
     })
-    .post('/me', async ({ user, permissions, cookie: { user_id, username, email, access_token, refresh_token, expires_at } }) => {
+    .post('/me', async ({ user, permissions, roles, modules, cookie: { user_id, username, email, access_token, refresh_token, expires_at } }) => {
         if (!user) {
             user_id.remove()
             username.remove()
@@ -88,7 +88,9 @@ export const AuthHttp = new Elysia({
         }
         return {
             user,
-            permissions
+            permissions,
+            roles,
+            modules,
         }
     }, {
         permission: ["anyone"]
