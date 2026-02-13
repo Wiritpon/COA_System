@@ -5,6 +5,7 @@ import { IDeviceSensorRepository } from "../../../domains/repositories/device_se
 import { DeviceResponseDTO } from "../../dtos/device.dto";
 import { DeviceAggsCreateDTO, DeviceAggsResponseDTO } from "../../dtos/device.dto.aggs";
 import { DEVICE_METADATA_TYPE } from "../../../domains/valueObject";
+import { Guard, UsecaseContext } from "../../../../../common/utils/guard";
 
 interface CreateDeviceDeps {
     deviceRepository: IDeviceRepository
@@ -14,10 +15,13 @@ interface CreateDeviceDeps {
 
 interface CreateDeviceProps {
     dto: DeviceAggsCreateDTO
-    userId?: number
+    context: UsecaseContext
 }
 
 export const CreateDevice: TUsecase<CreateDeviceDeps, CreateDeviceProps, DeviceAggsResponseDTO> = (deps: CreateDeviceDeps) => async (props: CreateDeviceProps) => {
+    const guard = new Guard(props.context);
+    guard.ensure("labmonitor:write");
+
     const validated = await DeviceAggsCreateDTO.parseAsync(props.dto);
 
     return deps.deviceRepository.transaction(async (tx) => {
@@ -32,7 +36,7 @@ export const CreateDevice: TUsecase<CreateDeviceDeps, CreateDeviceProps, DeviceA
                 raw_id: (validated.raw_id ?? null) as any,
                 token: (validated.token ?? null) as any,
             },
-            userId: props.userId,
+            userId: guard.user?.id,
             transaction: tx
         });
 
@@ -48,7 +52,7 @@ export const CreateDevice: TUsecase<CreateDeviceDeps, CreateDeviceProps, DeviceA
                         value: env.value
                     },
                     transaction: tx,
-                    userId: props.userId
+                    userId: guard.user?.id
                 });
                 createdEnvs.push(createdEnv);
             }
@@ -68,7 +72,7 @@ export const CreateDevice: TUsecase<CreateDeviceDeps, CreateDeviceProps, DeviceA
                         normalMax: sensor.normalMax ?? undefined,
                     },
                     transaction: tx,
-                    userId: props.userId
+                    userId: guard.user?.id
                 });
                 createdSensors.push(createdSensor);
             }

@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { GetSystemStatus } from "../../../system/applications/usecases/getSystemStatus";
 import { createTool } from "./tool.helper";
+import { UsecaseContext } from "../../../../common/utils/guard";
 
-export const createSystemTools = (deps: {}, userId?: number) => {
+export const createSystemTools = (deps: {}, context: UsecaseContext) => {
     return {
         get_system_status: createTool({
             description: "ดึงข้อมูลสถานะของระบบ เช่น ข้อมูล CPU, Memory, OS และ Uptime ของเซิร์ฟเวอร์",

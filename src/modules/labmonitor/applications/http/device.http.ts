@@ -36,17 +36,17 @@ export const DeviceHttp = new Elysia({
             body: PaginateQueryDto,
             permission: ["labmonitor:read"]
         })
-        .post("", async ({ createDevice, body, user }) => {
+        .post("", async ({ createDevice, body, user, permissions }) => {
             logger.info({ action: 'create_device', device_name: body.name, performed_by: user?.email }, `Creating device ${body.name}`);
             const result = await createDevice({
                 dto: body,
-                userId: user?.id
+                context: { user, permissions: permissions as any || [] }
             })
             logger.info({ action: 'create_device_success', device_name: body.name, result_id: result.id }, `Device ${body.name} created successfully`);
             return result
         }, {
             body: DeviceAggsCreateDTO,
-            permission: ["labmonitor:write"]
+            permission: ["anyone"]
         })
         .get("/:id", ({ getDevice, params }) => getDevice({
             id: Number(params.id)

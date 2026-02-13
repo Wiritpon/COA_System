@@ -6,6 +6,7 @@ import { IDeviceRepository } from "../../../labmonitor/domains/repositories/devi
 import { DeviceCreateDTO, DeviceResponseDTO } from "../../../labmonitor/applications/dtos/device.dto";
 import { CreateDevice } from "../../../labmonitor/applications/usecases/devices/createDevice";
 import { DeviceAggsCreateDTO } from "../../../labmonitor/applications/dtos/device.dto.aggs";
+import { UsecaseContext } from "../../../../common/utils/guard";
 
 
 
@@ -14,7 +15,7 @@ export interface IDeviceTools {
     createDeviceUseCase: ReturnType<typeof CreateDevice>;
 }
 
-export const createDeviceTools = (deps: IDeviceTools, userId?: number) => {
+export const createDeviceTools = (deps: IDeviceTools, context: UsecaseContext) => {
     const deviceRepository = deps.deviceRepository;
 
     return {
@@ -34,17 +35,16 @@ export const createDeviceTools = (deps: IDeviceTools, userId?: number) => {
             execute: async (props) => {
                 logger.info({
                     msg: "AI creating device",
-                    userId,
+                    userId: context.user?.id,
                     device: props.dto.name
                 })
-                // @ts-ignore
                 const device = await deps.createDeviceUseCase({
                     dto: props.dto,
-                    userId: userId
+                    context: context
                 })
                 logger.info({
                     msg: "AI created device success",
-                    userId,
+                    userId: context.user?.id,
                     deviceId: device.id
                 })
                 return device;

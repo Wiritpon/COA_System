@@ -11,11 +11,11 @@ const google = createGoogleGenerativeAI({
 export const AIHttp = new Elysia({ prefix: "/ai" })
     .use(AIIoC)
     .use(AuthMiddleware)
-    .post("/chat", async ({ aiService, body, user }) => {
+    .post("/chat", async ({ aiService, body, user, permissions }) => {
         const { messages } = body;
 
 
-        const result = await aiService.streamChat(messages, user?.id);
+        const result = await aiService.streamChat(messages, { user, permissions: permissions as any || [] });
         return result.toUIMessageStreamResponse();
     }, {
         body: z.object({

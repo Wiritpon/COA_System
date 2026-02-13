@@ -2,9 +2,9 @@ import { z } from "zod";
 import pgClient from "../../../../common/persistents/pgClient";
 import { UserPgRepository } from "../../../core/persistents/pg/repositories/user.pg.repository";
 import { createTool } from "./tool.helper";
+import { UsecaseContext } from "../../../../common/utils/guard";
 
-
-export const createCoreTools = (deps: {}, userId?: number) => {
+export const createCoreTools = (deps: {}, context: UsecaseContext) => {
     const userRepository = new UserPgRepository(pgClient);
 
     return {

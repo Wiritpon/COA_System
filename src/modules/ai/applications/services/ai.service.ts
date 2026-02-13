@@ -5,6 +5,7 @@ import { createCoreTools } from "../tools/core.tools";
 import { createDeviceTools } from "../tools/device.tools";
 import { IDeviceRepository } from "../../../labmonitor/domains/repositories/device.repository";
 import { CreateDevice } from "../../../labmonitor/applications/usecases/devices/createDevice";
+import { UsecaseContext } from "../../../../common/utils/guard";
 
 const google = createGoogleGenerativeAI({
     apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
@@ -30,7 +31,7 @@ class AIServiceClass {
 
     constructor(private readonly deps: AIServiceDeps) { }
 
-    async streamChat(messages: any[], userId?: number) {
+    async streamChat(messages: any[], context: UsecaseContext) {
 
         const result = await streamText({
             model: this.model,
@@ -38,12 +39,12 @@ class AIServiceClass {
             messages: await convertToModelMessages(messages),
             stopWhen: stepCountIs(10),
             tools: {
-                ...createSystemTools({}, userId),
-                ...createCoreTools({}, userId),
+                ...createSystemTools({}, context),
+                ...createCoreTools({}, context),
                 ...createDeviceTools({
                     deviceRepository: this.deps.deviceRepository,
                     createDeviceUseCase: this.deps.createDeviceUseCase,
-                }, userId),
+                }, context),
             },
             onStepFinish: ({ text, toolCalls, toolResults }) => {
                 console.log('Agent step logic:', text, toolCalls, toolResults);

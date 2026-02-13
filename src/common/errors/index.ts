@@ -6,3 +6,17 @@ export class BusinessValidationError extends Error {
         this.name = "BusinessValidationError";
     }
 }
+
+export class UnauthorizedError extends Error {
+    constructor(message: string = "Unauthorized") {
+        super(message);
+        this.name = "UnauthorizedError";
+    }
+}
+
+export class ForbiddenError extends Error {
+    constructor(message: string = "Forbidden: You do not have permission") {
+        super(message);
+        this.name = "ForbiddenError";
+    }
+}
