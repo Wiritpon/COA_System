@@ -1,6 +1,7 @@
 import { TUsecase } from "../../../../../common/types";
 import { IEmailAlertSettingRepository } from "../../../domains/repositories/email_alert_setting.repository";
 import { EmailAlertSettingUpdateDto, EmailAlertSettingResponseDto } from "../../dtos/email_alert_setting.dto";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 import { BusinessValidationError } from "../../../../../common/errors";
 
 interface UpdateEmailAlertSettingDeps {
@@ -10,10 +11,12 @@ interface UpdateEmailAlertSettingDeps {
 interface UpdateEmailAlertSettingProps {
     id: number
     dto: EmailAlertSettingUpdateDto
-    userId?: number
+    context: UsecaseContext
 }
 
 export const UpdateEmailAlertSetting: TUsecase<UpdateEmailAlertSettingDeps, UpdateEmailAlertSettingProps, EmailAlertSettingResponseDto> = (deps) => async (props) => {
+    const guard = createGuard(props.context);
+    guard.ensure("labmonitor:update");
     const validated = await EmailAlertSettingUpdateDto.parseAsync(props.dto);
 
     const emailAlertSetting = await deps.emailAlertSettingRepository.findById({ id: props.id });
@@ -32,7 +35,7 @@ export const UpdateEmailAlertSetting: TUsecase<UpdateEmailAlertSettingDeps, Upda
         entity: {
             recipientEmail: validated.recipientEmail
         },
-        userId: props.userId
+        userId: guard.user?.id
     });
 
     return EmailAlertSettingResponseDto.parse(result);

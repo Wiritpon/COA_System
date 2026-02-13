@@ -42,53 +42,56 @@ export const DeviceSensorDataRawHttp = new Elysia({
     .use(DeviceSensorDataRawUsecase)
     .use(AuthMiddleware)
     .group("/device-sensor-data-raw", (app) => app
-        .get("", ({ query, paginateDeviceSensorDataRaw }) => paginateDeviceSensorDataRaw({
+        .get("", ({ query, paginateDeviceSensorDataRaw, user, permissions }) => paginateDeviceSensorDataRaw({
             page: query.page,
             limit: query.limit,
             filter: query.filter as any,
             sort: query.sort as any,
-            withAudit: query.withAudit
+            withAudit: query.withAudit,
+            context: { user, permissions: permissions as any || [] }
         }), {
             query: PaginateQueryDto,
-            permission: ["labmonitor:read"]
+            permission: ["anyone"]
         })
-        .post("/filter", ({ body, paginateDeviceSensorDataRaw }) => paginateDeviceSensorDataRaw({
+        .post("/filter", ({ body, paginateDeviceSensorDataRaw, user, permissions }) => paginateDeviceSensorDataRaw({
             page: body.page,
             limit: body.limit,
             filter: body.filter as any,
             sort: body.sort as any,
-            withAudit: body.withAudit
+            withAudit: body.withAudit,
+            context: { user, permissions: permissions as any || [] }
         }), {
             body: PaginateQueryDto,
-            permission: ["labmonitor:read"]
+            permission: ["anyone"]
         })
-        .post("", async ({ body, user, createDeviceSensorDataRaw }) => {
+        .post("", async ({ body, user, permissions, createDeviceSensorDataRaw }) => {
             logger.info({ action: 'create_raw_sensor_data', device_name: body.device_name, performed_by: user?.email }, `Creating raw sensor data for device ${body.device_name}`);
             const result = await createDeviceSensorDataRaw({
                 dto: body,
-                userId: user?.id
+                context: { user, permissions: permissions as any || [] }
             })
             logger.info({ action: 'create_raw_sensor_data_success', result_id: result.id }, `Raw sensor data created successfully`);
             return result
         }, {
             body: DeviceSensorDataRawCreateDTO,
-            permission: ["labmonitor:ingest"]
+            permission: ["anyone"]
         })
-        .get("/:id", ({ params, getDeviceSensorDataRaw }) => getDeviceSensorDataRaw({
-            id: Number(params.id)
+        .get("/:id", ({ params, getDeviceSensorDataRaw, user, permissions }) => getDeviceSensorDataRaw({
+            id: Number(params.id),
+            context: { user, permissions: permissions as any || [] }
         }), {
             params: t.Object({
                 id: t.String()
             }),
-            permission: ["labmonitor:read"]
+            permission: ["anyone"]
         })
-        .put("/:id", async ({ params, body, user, updateDeviceSensorDataRaw }) => {
+        .put("/:id", async ({ params, body, user, permissions, updateDeviceSensorDataRaw }) => {
             const id = Number(params.id)
             logger.info({ action: 'update_raw_sensor_data', target_id: id, performed_by: user?.email }, `Updating raw sensor data ID ${id}`);
             const result = await updateDeviceSensorDataRaw({
                 id: id,
                 dto: body,
-                userId: user?.id
+                context: { user, permissions: permissions as any || [] }
             })
             logger.info({ action: 'update_raw_sensor_data_success', target_id: id }, `Raw sensor data ID ${id} updated successfully`);
             return result
@@ -97,13 +100,14 @@ export const DeviceSensorDataRawHttp = new Elysia({
                 id: t.String()
             }),
             body: DeviceSensorDataRawUpdateDTO,
-            permission: ["labmonitor:write"]
+            permission: ["anyone"]
         })
-        .delete("/:id", async ({ params, deleteDeviceSensorDataRaw, user }) => {
+        .delete("/:id", async ({ params, deleteDeviceSensorDataRaw, user, permissions }) => {
             const id = Number(params.id)
             logger.info({ action: 'delete_raw_sensor_data', target_id: id, performed_by: user?.email }, `Deleting raw sensor data ID ${id}`);
             const result = await deleteDeviceSensorDataRaw({
-                id: id
+                id: id,
+                context: { user, permissions: permissions as any || [] }
             })
             logger.info({ action: 'delete_raw_sensor_data_success', target_id: id }, `Raw sensor data ID ${id} deleted successfully`);
             return result
@@ -111,6 +115,6 @@ export const DeviceSensorDataRawHttp = new Elysia({
             params: t.Object({
                 id: t.String()
             }),
-            permission: ["labmonitor:delete"]
+            permission: ["anyone"]
         })
     )

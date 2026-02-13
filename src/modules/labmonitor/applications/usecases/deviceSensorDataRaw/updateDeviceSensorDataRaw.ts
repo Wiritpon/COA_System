@@ -2,6 +2,7 @@ import { BusinessValidationError } from "../../../../../common/errors";
 import { TUsecase } from "../../../../../common/types";
 import { IDeviceSensorDataRawRepository } from "../../../domains/repositories/device_sensor_data_raw.repository";
 import { DeviceSensorDataRawResponseDTO, DeviceSensorDataRawUpdateDTO } from "../../dtos/device_sensor_data_raw.dto";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 import { IDeviceRepository } from "../../../domains/repositories/device.repository";
 
@@ -13,10 +14,12 @@ interface UpdateDeviceSensorDataRawDeps {
 interface UpdateDeviceSensorDataRawProps {
     id: number
     dto: DeviceSensorDataRawUpdateDTO
-    userId?: number
+    context: UsecaseContext
 }
 
 export const UpdateDeviceSensorDataRaw: TUsecase<UpdateDeviceSensorDataRawDeps, UpdateDeviceSensorDataRawProps, DeviceSensorDataRawResponseDTO> = (deps: UpdateDeviceSensorDataRawDeps) => async (props: UpdateDeviceSensorDataRawProps) => {
+    const guard = createGuard(props.context);
+    guard.ensure("labmonitor:write");
     const validated = await DeviceSensorDataRawUpdateDTO.parseAsync(props.dto);
 
     const existing = await deps.deviceSensorDataRawRepository.findById({ id: props.id });
@@ -56,7 +59,7 @@ export const UpdateDeviceSensorDataRaw: TUsecase<UpdateDeviceSensorDataRawDeps, 
             ...validated,
             ...(deviceId !== undefined ? { device_id: deviceId } : {})
         },
-        userId: props.userId
+        userId: guard.user?.id
     });
 
     return DeviceSensorDataRawResponseDTO.parse(result);

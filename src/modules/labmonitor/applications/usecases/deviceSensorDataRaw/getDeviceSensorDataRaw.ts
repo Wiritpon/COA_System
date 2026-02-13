@@ -2,6 +2,7 @@ import { BusinessValidationError } from "../../../../../common/errors";
 import { TUsecase } from "../../../../../common/types";
 import { IDeviceSensorDataRawRepository } from "../../../domains/repositories/device_sensor_data_raw.repository";
 import { DeviceSensorDataRawResponseDTO } from "../../dtos/device_sensor_data_raw.dto";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 interface GetDeviceSensorDataRawDeps {
     deviceSensorDataRawRepository: IDeviceSensorDataRawRepository
@@ -9,9 +10,12 @@ interface GetDeviceSensorDataRawDeps {
 
 interface GetDeviceSensorDataRawProps {
     id: number
+    context: UsecaseContext
 }
 
 export const GetDeviceSensorDataRaw: TUsecase<GetDeviceSensorDataRawDeps, GetDeviceSensorDataRawProps, DeviceSensorDataRawResponseDTO> = (deps: GetDeviceSensorDataRawDeps) => async (props: GetDeviceSensorDataRawProps) => {
+    const guard = createGuard(props.context);
+    guard.ensure("labmonitor:read");
     const result = await deps.deviceSensorDataRawRepository.findById({ id: props.id });
 
     if (!result) {

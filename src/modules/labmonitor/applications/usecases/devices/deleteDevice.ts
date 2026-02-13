@@ -1,5 +1,6 @@
 import { TUsecase } from "../../../../../common/types";
 import { IDeviceRepository } from "../../../domains/repositories/device.repository";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 import { DeviceResponseDTO } from "../../dtos/device.dto";
 import { BusinessValidationError } from "../../../../../common/errors";
 
@@ -9,9 +10,12 @@ interface DeleteDeviceDeps {
 
 interface DeleteDeviceProps {
     id: number
+    context: UsecaseContext
 }
 
 export const DeleteDevice: TUsecase<DeleteDeviceDeps, DeleteDeviceProps, DeviceResponseDTO> = (deps: DeleteDeviceDeps) => async (props: DeleteDeviceProps) => {
+    const guard = createGuard(props.context);
+    guard.ensure("labmonitor:delete");
     const existingDevice = await deps.deviceRepository.findById({ id: props.id });
     if (!existingDevice) {
         throw new BusinessValidationError([{

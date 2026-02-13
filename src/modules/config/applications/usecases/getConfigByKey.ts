@@ -1,6 +1,7 @@
 import { IConfigRepository } from "../../domains/repositories/config.repository";
 import { ConfigResponseDto } from "../dtos/config.dto";
 import { ConfigTypeEnum } from "../../domains/valueObjects/config.type";
+import { createGuard, UsecaseContext } from "../../../../common/utils/guard";
 
 interface GetConfigByKeyDeps {
     configRepository: IConfigRepository;
@@ -8,9 +9,13 @@ interface GetConfigByKeyDeps {
 
 interface GetConfigByKeyProps {
     key: string;
+    context: UsecaseContext;
 }
 
-export const GetConfigByKey = ({ configRepository }: GetConfigByKeyDeps) => async ({ key }: GetConfigByKeyProps) => {
+export const GetConfigByKey = ({ configRepository }: GetConfigByKeyDeps) => async (props: GetConfigByKeyProps) => {
+    const { key, context } = props;
+    const guard = createGuard(props.context);
+    guard.ensure("system-config:read");
     const config = await configRepository.findByKey({ key });
 
     if (!config) {

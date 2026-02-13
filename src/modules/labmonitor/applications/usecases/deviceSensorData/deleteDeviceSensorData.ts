@@ -2,6 +2,7 @@ import { BusinessValidationError } from "../../../../../common/errors";
 import { TUsecase } from "../../../../../common/types";
 import { IDeviceSensorDataRepository } from "../../../domains/repositories/device_sensor_data.repository";
 import { DeviceSensorDataResponseDTO } from "../../dtos/device_sensor_data.dto";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 interface DeleteDeviceSensorDataDeps {
     deviceSensorDataRepository: IDeviceSensorDataRepository
@@ -9,9 +10,12 @@ interface DeleteDeviceSensorDataDeps {
 
 interface DeleteDeviceSensorDataProps {
     id: number
+    context: UsecaseContext
 }
 
 export const DeleteDeviceSensorData: TUsecase<DeleteDeviceSensorDataDeps, DeleteDeviceSensorDataProps, DeviceSensorDataResponseDTO> = (deps: DeleteDeviceSensorDataDeps) => async (props: DeleteDeviceSensorDataProps) => {
+    const guard = createGuard(props.context);
+    guard.ensure("labmonitor:delete");
     const existing = await deps.deviceSensorDataRepository.findById({ id: props.id });
     if (!existing) {
         throw new BusinessValidationError([{

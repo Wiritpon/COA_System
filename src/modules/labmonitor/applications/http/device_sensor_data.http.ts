@@ -37,63 +37,67 @@ export const DeviceSensorDataHttp = new Elysia({
     .use(AuthMiddleware)
     .use(DeviceSensorDataUsecase)
     .group("/device-sensor-data", (app) => app
-        .post("/filter", ({ body, paginateData }) => paginateData({
+        .post("/filter", ({ body, paginateData, user, permissions }) => paginateData({
             page: body.page,
             limit: body.limit,
             filter: body.filter as any,
             sort: body.sort as any,
-            withAudit: body.withAudit
+            withAudit: body.withAudit,
+            context: { user, permissions: permissions as any || [] }
         }), {
             body: PaginateQueryDto,
-            permission: ["labmonitor:read"]
+            permission: ["anyone"]
         })
-        .post("", ({ body, user, paginateData }) => paginateData({
+        .post("", ({ body, user, permissions, paginateData }) => paginateData({
             page: body.page,
             limit: body.limit,
             filter: body.filter as any,
             sort: body.sort as any,
-            withAudit: body.withAudit
+            withAudit: body.withAudit,
+            context: { user, permissions: permissions as any || [] }
         }), {
             body: PaginateQueryDto,
-            permission: ["labmonitor:read"]
+            permission: ["anyone"]
         })
-        .post("export", ({ body, user, excelExport }) => excelExport({
+        .post("export", ({ body, user, permissions, excelExport }) => excelExport({
             page: body.page,
             limit: -1,
             filter: body.filter as any,
             sort: body.sort as any,
-            withAudit: body.withAudit
+            withAudit: body.withAudit,
+            context: { user, permissions: permissions as any || [] }
         }), {
             body: PaginateQueryDto,
-            permission: ["labmonitor:read"]
+            permission: ["anyone"]
         })
-        .post("", async ({ body, user, createData }) => {
+        .post("", async ({ body, user, permissions, createData }) => {
             logger.info({ action: 'create_sensor_data', device_name: body.device_name, sensor_id: body.sensor_id, performed_by: user?.email }, `Creating sensor data for ${body.device_name}`);
             const result = await createData({
                 dto: body,
-                userId: user?.id
+                context: { user, permissions: permissions as any || [] }
             })
             logger.info({ action: 'create_sensor_data_success', result_id: result.id }, `Sensor data created successfully`);
             return result
         }, {
             body: DeviceSensorDataCreateDTO,
-            permission: ["labmonitor:write"]
+            permission: ["anyone"]
         })
-        .get("/:id", ({ params, getData }) => getData({
-            id: Number(params.id)
+        .get("/:id", ({ params, getData, user, permissions }) => getData({
+            id: Number(params.id),
+            context: { user, permissions: permissions as any || [] }
         }), {
             params: t.Object({
                 id: t.String()
             }),
-            permission: ["labmonitor:read"]
+            permission: ["anyone"]
         })
-        .put("/:id", async ({ params, body, user, updateData }) => {
+        .put("/:id", async ({ params, body, user, permissions, updateData }) => {
             const id = Number(params.id)
             logger.info({ action: 'update_sensor_data', target_id: id, performed_by: user?.email }, `Updating sensor data ID ${id}`);
             const result = await updateData({
                 id: id,
                 dto: body,
-                userId: user?.id
+                context: { user, permissions: permissions as any || [] }
             })
             logger.info({ action: 'update_sensor_data_success', target_id: id }, `Sensor data ID ${id} updated successfully`);
             return result
@@ -102,13 +106,14 @@ export const DeviceSensorDataHttp = new Elysia({
                 id: t.String()
             }),
             body: DeviceSensorDataUpdateDTO,
-            permission: ["labmonitor:write"]
+            permission: ["anyone"]
         })
-        .delete("/:id", async ({ params, deleteData, user }) => {
+        .delete("/:id", async ({ params, deleteData, user, permissions }) => {
             const id = Number(params.id)
             logger.info({ action: 'delete_sensor_data', target_id: id, performed_by: user?.email }, `Deleting sensor data ID ${id}`);
             const result = await deleteData({
-                id: id
+                id: id,
+                context: { user, permissions: permissions as any || [] }
             })
             logger.info({ action: 'delete_sensor_data_success', target_id: id }, `Sensor data ID ${id} deleted successfully`);
             return result
@@ -116,6 +121,6 @@ export const DeviceSensorDataHttp = new Elysia({
             params: t.Object({
                 id: t.String()
             }),
-            permission: ["labmonitor:delete"]
+            permission: ["anyone"]
         })
     )

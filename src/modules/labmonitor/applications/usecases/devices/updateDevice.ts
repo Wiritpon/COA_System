@@ -8,6 +8,7 @@ import { IDeviceSensorRepository } from "../../../domains/repositories/device_se
 import z from "zod";
 import { DEVICE_METADATA_TYPE } from "../../../domains/valueObject";
 import { AnyPgTransaction } from "../../../../../common/persistents/types";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 interface UpdateDeviceDeps {
     deviceRepository: IDeviceRepository
@@ -18,10 +19,12 @@ interface UpdateDeviceDeps {
 interface UpdateDeviceProps {
     id: number
     dto: DeviceAggsUpdateDTO
-    userId?: number
+    context: UsecaseContext
 }
 
 export const UpdateDevice: TUsecase<UpdateDeviceDeps, UpdateDeviceProps, DeviceAggsResponseDTO> = (deps: UpdateDeviceDeps) => async (props: UpdateDeviceProps) => {
+    const guard = createGuard(props.context);
+    guard.ensure("labmonitor:write");
 
     const syncDeviceEnvs = async (deviceId: number, envs: DeviceAggsUpdateDTO['device_envs'], transaction?: AnyPgTransaction) => {
 
@@ -175,7 +178,7 @@ export const UpdateDevice: TUsecase<UpdateDeviceDeps, UpdateDeviceProps, DeviceA
                 raw_id: validated.raw_id ? Number(validated.raw_id) : undefined,
                 token: validated.token,
             },
-            userId: props.userId,
+            userId: guard.user?.id,
             transaction: tx
         });
 

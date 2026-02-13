@@ -3,6 +3,7 @@ import { IConfigRepository } from "../../domains/repositories/config.repository"
 import { ConfigTypeEnum } from "../../domains/valueObjects/config.type";
 import { SMTPUpdateDto } from "../dtos/smtp.dto";
 import { ConfigResponseDto } from "../dtos/config.dto";
+import { createGuard, UsecaseContext } from "../../../../common/utils/guard";
 
 interface SaveSMTPConfigDeps {
     configRepository: IConfigRepository;
@@ -10,10 +11,13 @@ interface SaveSMTPConfigDeps {
 
 interface SaveSMTPConfigProps {
     dto: z.infer<typeof SMTPUpdateDto>;
-    userId?: number;
+    context: UsecaseContext;
 }
 
-export const SaveSMTPConfig = ({ configRepository }: SaveSMTPConfigDeps) => async ({ dto, userId }: SaveSMTPConfigProps) => {
+export const SaveSMTPConfig = ({ configRepository }: SaveSMTPConfigDeps) => async (props: SaveSMTPConfigProps) => {
+    const { dto, context } = props;
+    const guard = createGuard(props.context);
+    guard.ensure("system-config:write");
     const key = "SMTP";
 
     // Check if SMTP config already exists
@@ -49,7 +53,7 @@ export const SaveSMTPConfig = ({ configRepository }: SaveSMTPConfigDeps) => asyn
                 type: ConfigTypeEnum.OBJECT,
                 value: value
             },
-            userId
+            userId: guard.user?.id
         });
         return ConfigResponseDto.parse(updated);
     } else {
@@ -60,7 +64,7 @@ export const SaveSMTPConfig = ({ configRepository }: SaveSMTPConfigDeps) => asyn
                 type: ConfigTypeEnum.OBJECT,
                 value: value
             },
-            userId
+            userId: guard.user?.id
         });
         return ConfigResponseDto.parse(created);
     }

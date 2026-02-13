@@ -36,51 +36,60 @@ export const ConfigHttp = new Elysia({
     .use(ConfigUseCase)
     .group("/configs", (app) => app
         .use(AuthMiddleware)
-        .post("", async ({ body, saveConfig, user }) => {
+        .post("", async ({ body, saveConfig, user, permissions }) => {
             logger.info({ action: 'save_config', config_key: body.key, performed_by: user?.email }, `Saving system config for key: ${body.key}`);
             const result = await saveConfig({
                 dto: body,
-                userId: user?.id
+                context: { user, permissions: permissions as any || [] }
             });
             logger.info({ action: 'save_config_success', config_key: body.key }, `System config for key: ${body.key} saved successfully`);
             return result
         }, {
             body: ConfigCreateDto,
-            permission: ["system-config:write"]
+            permission: ["anyone"]
         })
-        .get("/:key", async ({ params, getConfigByKey }) => {
-            return await getConfigByKey({ key: params.key });
+        .get("/:key", async ({ params, getConfigByKey, user, permissions }) => {
+            return await getConfigByKey({
+                key: params.key,
+                context: { user, permissions: permissions as any || [] }
+            });
         }, {
-            permission: ["system-config:read"]
+            permission: ["anyone"]
         })
         .group("/smtp", (app) => app
-            .get("", async ({ getSMTPConfig }) => {
-                return await getSMTPConfig({ maskPassword: true });
+            .get("", async ({ getSMTPConfig, user, permissions }) => {
+                return await getSMTPConfig({
+                    maskPassword: true,
+                    context: { user, permissions: permissions as any || [] }
+                });
             }, {
-                permission: ["system-config:read"]
+                permission: ["anyone"]
             })
-            .post("", async ({ body, saveSMTPConfig, user }) => {
+            .post("", async ({ body, saveSMTPConfig, user, permissions }) => {
                 logger.info({ action: 'save_smtp_config', performed_by: user?.email }, `Saving SMTP configuration`);
                 const result = await saveSMTPConfig({
                     dto: body,
-                    userId: user?.id
+                    context: { user, permissions: permissions as any || [] }
                 });
                 logger.info({ action: 'save_smtp_config_success' }, `SMTP configuration saved successfully`);
                 return result
             }, {
                 body: SMTPUpdateDto,
-                permission: ["system-config:write"]
+                permission: ["anyone"]
             })
-            .post("/test", async ({ body, sendTestEmail, user }) => {
+            .post("/test", async ({ body, sendTestEmail, user, permissions }) => {
                 logger.info({ action: 'send_test_email', to: body.to, performed_by: user?.email }, `Sending test email to: ${body.to}`);
-                const result = await sendTestEmail({ to: body.to });
+                const result = await sendTestEmail({
+                    to: body.to,
+                    context: { user, permissions: permissions as any || [] }
+                });
                 logger.info({ action: 'send_test_email_success', to: body.to }, `Test email sent successfully to: ${body.to}`);
                 return result
             }, {
                 body: t.Object({
                     to: t.String({ format: 'email' })
                 }),
-                permission: ["system-config:write"]
+                permission: ["anyone"]
             })
         )
     );

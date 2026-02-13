@@ -5,7 +5,7 @@ import { IDeviceSensorRepository } from "../../../domains/repositories/device_se
 import { DeviceResponseDTO } from "../../dtos/device.dto";
 import { DeviceAggsCreateDTO, DeviceAggsResponseDTO } from "../../dtos/device.dto.aggs";
 import { DEVICE_METADATA_TYPE } from "../../../domains/valueObject";
-import { Guard, UsecaseContext } from "../../../../../common/utils/guard";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 interface CreateDeviceDeps {
     deviceRepository: IDeviceRepository
@@ -19,7 +19,7 @@ interface CreateDeviceProps {
 }
 
 export const CreateDevice: TUsecase<CreateDeviceDeps, CreateDeviceProps, DeviceAggsResponseDTO> = (deps: CreateDeviceDeps) => async (props: CreateDeviceProps) => {
-    const guard = new Guard(props.context);
+    const guard = createGuard(props.context);
     guard.ensure("labmonitor:write");
 
     const validated = await DeviceAggsCreateDTO.parseAsync(props.dto);

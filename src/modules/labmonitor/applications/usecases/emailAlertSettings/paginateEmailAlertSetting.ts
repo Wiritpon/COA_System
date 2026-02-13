@@ -1,15 +1,19 @@
 import { TPaginateQuery, TPaginateResult, TUsecase } from "../../../../../common/types";
 import { IEmailAlertSettingRepository } from "../../../domains/repositories/email_alert_setting.repository";
 import { EmailAlertSettingResponseDto } from "../../dtos/email_alert_setting.dto";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 interface PaginateEmailAlertSettingDeps {
     emailAlertSettingRepository: IEmailAlertSettingRepository
 }
 
 interface PaginateEmailAlertSettingProps extends TPaginateQuery<EmailAlertSettingResponseDto> {
+    context: UsecaseContext
 }
 
 export const PaginateEmailAlertSetting: TUsecase<PaginateEmailAlertSettingDeps, PaginateEmailAlertSettingProps, TPaginateResult<EmailAlertSettingResponseDto>> = (deps) => async (props) => {
+    const guard = createGuard(props.context);
+    guard.ensure("labmonitor:read");
     let { page, limit, filter, sort, withAudit } = props;
     page = page || 1;
     limit = limit || 20;

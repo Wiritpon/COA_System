@@ -1,5 +1,6 @@
 import { IConfigRepository } from "../../domains/repositories/config.repository";
 import { ConfigCreateDto, ConfigResponseDto } from "../dtos/config.dto";
+import { createGuard, UsecaseContext } from "../../../../common/utils/guard";
 
 interface SaveConfigDeps {
     configRepository: IConfigRepository;
@@ -7,10 +8,13 @@ interface SaveConfigDeps {
 
 interface SaveConfigProps {
     dto: ConfigCreateDto;
-    userId?: number;
+    context: UsecaseContext;
 }
 
-export const SaveConfig = ({ configRepository }: SaveConfigDeps) => async ({ dto, userId }: SaveConfigProps) => {
+export const SaveConfig = ({ configRepository }: SaveConfigDeps) => async (props: SaveConfigProps) => {
+    const { dto, context } = props;
+    const guard = createGuard(props.context);
+    guard.ensure("system-config:write");
     // Check if key already exists
     const existing = await configRepository.findByKey({ key: dto.key });
 
@@ -24,7 +28,7 @@ export const SaveConfig = ({ configRepository }: SaveConfigDeps) => async ({ dto
                 type: dto.type,
                 value: value
             },
-            userId
+            userId: guard.user?.id
         });
         return ConfigResponseDto.parse(updated);
     } else {
@@ -35,7 +39,7 @@ export const SaveConfig = ({ configRepository }: SaveConfigDeps) => async ({ dto
                 type: dto.type,
                 value: value
             },
-            userId
+            userId: guard.user?.id
         });
         return ConfigResponseDto.parse(created);
     }

@@ -12,6 +12,7 @@ import { UpdateLastSeenUseCase } from "../devices/updateLastSeen";
 import { ProcessSensorData } from "../deviceSensorData/proessDeviceSensorData";
 import { CalculateSensorDangerStatus } from "../deviceSensorData/checkSensorThreshold";
 import { UpdateSensorStatus } from "../deviceSensorData/updateSensorStatus";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 interface CreateDeviceSensorDataRawDeps {
     deviceSensorDataRawRepository: IDeviceSensorDataRawRepository
@@ -23,10 +24,12 @@ interface CreateDeviceSensorDataRawDeps {
 
 interface CreateDeviceSensorDataRawProps {
     dto: DeviceSensorDataRawCreateDTO
-    userId?: number
+    context: UsecaseContext
 }
 
 export const CreateDeviceSensorDataRaw: TUsecase<CreateDeviceSensorDataRawDeps, CreateDeviceSensorDataRawProps, DeviceSensorDataRawResponseDTO> = (deps: CreateDeviceSensorDataRawDeps) => async (props: CreateDeviceSensorDataRawProps) => {
+    const guard = createGuard(props.context);
+    guard.ensure("labmonitor:ingest");
 
     return await deps.deviceRepository.transaction(async (tx) => {
         const validated = props.dto;
@@ -59,7 +62,7 @@ export const CreateDeviceSensorDataRaw: TUsecase<CreateDeviceSensorDataRawDeps, 
                 process_status: PROCESS_STATUS.PENDING,
                 device_id: device.id
             },
-            userId: props.userId,
+            userId: guard.user?.id,
             transaction: tx
         });
 
@@ -70,7 +73,7 @@ export const CreateDeviceSensorDataRaw: TUsecase<CreateDeviceSensorDataRawDeps, 
 
         UpdateLastSeenUseCase({
             deviceRepository: deps.deviceRepository
-        })({ device_id: device.id, userId: props.userId })
+        })({ device_id: device.id, userId: guard.user?.id })
 
         return DeviceSensorDataRawResponseDTO.parse(result);
     })

@@ -1,6 +1,7 @@
 import { IConfigRepository } from "../../domains/repositories/config.repository";
 import { SMTPResponseDto } from "../dtos/smtp.dto";
 import { z } from "zod";
+import { createGuard, UsecaseContext } from "../../../../common/utils/guard";
 
 interface GetSMTPConfigDeps {
     configRepository: IConfigRepository;
@@ -8,9 +9,13 @@ interface GetSMTPConfigDeps {
 
 interface GetSMTPConfigProps {
     maskPassword: boolean;
+    context: UsecaseContext;
 }
 
-export const GetSMTPConfig = ({ configRepository }: GetSMTPConfigDeps) => async ({ maskPassword = true }: GetSMTPConfigProps) => {
+export const GetSMTPConfig = ({ configRepository }: GetSMTPConfigDeps) => async (props: GetSMTPConfigProps) => {
+    const { maskPassword = true, context } = props;
+    const guard = createGuard(props.context);
+    guard.ensure("system-config:read");
     const key = "SMTP";
     const config = await configRepository.findByKey({ key });
 

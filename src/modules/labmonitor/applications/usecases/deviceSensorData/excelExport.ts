@@ -4,16 +4,19 @@ import { DeviceSensorDataEntity } from "../../../domains/entities/device_sensor_
 import { BusinessValidationError } from "../../../../../common/errors";
 import z from "zod";
 import * as XLSX from 'xlsx';
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 
 interface DeviceSensorDataExcelExportDeps {
     deviceSensorDataRepository: IDeviceSensorDataRepository;
 }
 interface DeviceSensorDataExcelExportProps extends TPaginateQuery<DeviceSensorDataEntity> {
-
+    context: UsecaseContext
 }
 
 export const DeviceSensorDataExcelExport = (deps: DeviceSensorDataExcelExportDeps) => async (props: DeviceSensorDataExcelExportProps) => {
+    const guard = createGuard(props.context);
+    guard.ensure("labmonitor:read");
 
     const { data } = await deps.deviceSensorDataRepository.paginate({ query: props });
 

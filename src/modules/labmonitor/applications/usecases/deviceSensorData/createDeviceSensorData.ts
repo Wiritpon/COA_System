@@ -10,6 +10,7 @@ import { BusinessValidationError } from "../../../../../common/errors";
 import { DeviceEntity } from "../../../domains/entities/device.entity";
 import { CalculateSensorDangerStatus } from "./checkSensorThreshold";
 import { UpdateSensorStatus } from "./updateSensorStatus";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 interface CreateDeviceSensorDataDeps {
     deviceSensorDataRepository: IDeviceSensorDataRepository
@@ -20,10 +21,12 @@ interface CreateDeviceSensorDataDeps {
 
 interface CreateDeviceSensorDataProps {
     dto: DeviceSensorDataCreateDTO
-    userId?: number
+    context: UsecaseContext
 }
 
 export const CreateDeviceSensorData: TUsecase<CreateDeviceSensorDataDeps, CreateDeviceSensorDataProps, DeviceSensorDataResponseDTO> = (deps: CreateDeviceSensorDataDeps) => async (props: CreateDeviceSensorDataProps) => {
+    const guard = createGuard(props.context);
+    guard.ensure("labmonitor:write");
 
     const deivce = await deps.deviceRepository.findByName({ name: props.dto.device_name })
     if (!deivce) {
@@ -62,7 +65,7 @@ export const CreateDeviceSensorData: TUsecase<CreateDeviceSensorDataDeps, Create
             raw_id: props.dto.raw_id ? props.dto.raw_id : undefined,
             dangerStatus: dangerStatus,
         },
-        userId: props.userId
+        userId: guard.user?.id
     });
 
     // Update sensor danger_status
@@ -71,7 +74,7 @@ export const CreateDeviceSensorData: TUsecase<CreateDeviceSensorDataDeps, Create
         deviceId: deivce.id,
         sensorId: props.dto.sensor_id,
         dangerStatus: dangerStatus,
-        userId: props.userId
+        userId: guard.user?.id
     });
 
     return DeviceSensorDataResponseDTO.parse({

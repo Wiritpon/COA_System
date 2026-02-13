@@ -18,14 +18,15 @@ export const EmailAlertLogHttp = new Elysia({
     .use(AuthMiddleware)
     .use(EmailAlertLogUsecase)
     .group("/email-alert-logs", (app) => app
-        .post("/filter", ({ body, paginateLogs }) => paginateLogs({
+        .post("/filter", ({ body, paginateLogs, user, permissions }) => paginateLogs({
             page: body.page,
             limit: body.limit,
             filter: body.filter as any,
             sort: body.sort as any,
-            withAudit: body.withAudit
+            withAudit: body.withAudit,
+            context: { user, permissions: permissions as any || [] }
         }), {
             body: PaginateQueryDto,
-            permission: ["labmonitor:read"]
+            permission: ["anyone"]
         })
     );

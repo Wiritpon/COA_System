@@ -6,6 +6,7 @@ import { DeviceSensorDataResponseDTO, DeviceSensorDataUpdateDTO } from "../../dt
 import { ProcessSensorData, ProcessSensorNeedEnv } from "./proessDeviceSensorData";
 import { IDeviceEnvRepository } from "../../../domains/repositories/device_env.repository";
 import { DeviceEnvEntity } from "../../../domains/entities/device_env.entity";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 interface UpdateDeviceSensorDataDeps {
     deviceRepository: IDeviceRepository
@@ -16,10 +17,12 @@ interface UpdateDeviceSensorDataDeps {
 interface UpdateDeviceSensorDataProps {
     id: number
     dto: DeviceSensorDataUpdateDTO
-    userId?: number
+    context: UsecaseContext
 }
 
 export const UpdateDeviceSensorData: TUsecase<UpdateDeviceSensorDataDeps, UpdateDeviceSensorDataProps, DeviceSensorDataResponseDTO> = (deps: UpdateDeviceSensorDataDeps) => async (props: UpdateDeviceSensorDataProps) => {
+    const guard = createGuard(props.context);
+    guard.ensure("labmonitor:write");
     const validated = await DeviceSensorDataUpdateDTO.parseAsync(props.dto);
 
     const existing = await deps.deviceSensorDataRepository.findById({ id: props.id });
@@ -60,7 +63,7 @@ export const UpdateDeviceSensorData: TUsecase<UpdateDeviceSensorDataDeps, Update
             sensor_timestamp: validated.sensor_timestamp ? new Date(validated.sensor_timestamp) : undefined,
             raw_id: validated.raw_id ? validated.raw_id : undefined,
         },
-        userId: props.userId
+        userId: guard.user?.id
     });
 
 
