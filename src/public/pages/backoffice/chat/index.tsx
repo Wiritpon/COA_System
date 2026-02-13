@@ -65,26 +65,27 @@ export default function ChatPage() {
                         return (
                             <div
                                 key={`${message.id}-${index}`}
-                                className={`flex w-full ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                                className={`flex w-full  ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                             >
-                                <div className={`flex max-w-[80%] md:max-w-[70%] gap-2 ${message.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
-                                    {/* Avatar */}
-                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${message.role === 'user'
-                                        ? 'bg-indigo-100 text-indigo-600 border border-indigo-200'
-                                        : 'bg-emerald-100 text-emerald-600 border border-emerald-200'
-                                        }`}>
-                                        <span className="text-xs font-bold">{message.role === 'user' ? 'U' : 'AI'}</span>
+                                <div className={`flex flex max-w-[80%] md:max-w-[70%] gap-2 ${message.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
+                                    <div className={`flex max-w-[80%] md:max-w-[70%] gap-2`}>
+                                        {/* Avatar */}
+                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${message.role === 'user'
+                                            ? 'bg-indigo-100 text-indigo-600 border border-indigo-200'
+                                            : 'bg-emerald-100 text-emerald-600 border border-emerald-200'
+                                            }`}>
+                                            <span className="text-xs font-bold">{message.role === 'user' ? 'U' : 'AI'}</span>
+                                        </div>
                                     </div>
-                                </div>
 
-                                < div
-                                    className={`p-3.5 px-5 rounded-2xl shadow-sm text-sm leading-relaxed ${message.role === 'user'
-                                        ? 'bg-indigo-600 text-white rounded-tr-none'
-                                        : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-tl-none'
-                                        }`}
-                                >
-                                    {part.type == 'text' && <span>{part.text}</span>}
-                                    {part.type == 'tool-get_system_status' && <SystemStatusCard data={part.output} />}
+                                    <div
+                                        className={`p-3.5 px-5 rounded-2xl shadow-sm text-sm leading-relaxed ${message.role === 'user'
+                                            ? 'bg-indigo-600 text-white rounded-tr-none'
+                                            : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-tl-none'
+                                            }`}>
+                                        {part.type == 'text' && <span>{part.text}</span>}
+                                        {part.type == 'tool-get_system_status' && <SystemStatusCard data={part.output} />}
+                                    </div>
                                 </div>
                             </div>
                         )
