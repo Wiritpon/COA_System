@@ -1,43 +1,10 @@
 import { Elysia, t } from "elysia";
 import { PaginateQueryDto } from "../../../../common/types";
+import { logger } from "../../../../common/utils/logger";
 import { AuthMiddleware } from "../../../core/applications/http/middlewares/auth.middleware";
 import { LabMonitorIoC } from "../../ioc";
 import { DeviceAggsCreateDTO, DeviceAggsUpdateDTO } from "../dtos/device.dto.aggs";
-import { CreateDevice } from "../usecases/devices/createDevice";
-import { DeleteDevice } from "../usecases/devices/deleteDevice";
-import { GetDevice } from "../usecases/devices/getDevice";
-import { PaginateDevice } from "../usecases/devices/paginateDevice";
-import { UpdateDevice } from "../usecases/devices/updateDevice";
-import { GetDeviceSensorByDeviceName } from "../usecases/devices/getDeviceSensorByDevice";
-import cron from "@elysiajs/cron";
-import cronstrue from "cronstrue";
-import { logger } from "../../../../common/utils/logger";
-
-
-const DeviceUseCase = new Elysia()
-    .use(LabMonitorIoC)
-    .decorate("paginateDevice", PaginateDevice({ deviceRepository: LabMonitorIoC.decorator.deviceRepository }))
-    .decorate("createDevice", CreateDevice({
-        deviceRepository: LabMonitorIoC.decorator.deviceRepository,
-        deviceEnvRepository: LabMonitorIoC.decorator.deviceEnvRepository,
-        deviceSensorRepository: LabMonitorIoC.decorator.deviceSensorRepository
-    }))
-    .decorate("getDevice", GetDevice(
-        {
-            deviceRepository: LabMonitorIoC.decorator.deviceRepository,
-            deviceEnvRepository: LabMonitorIoC.decorator.deviceEnvRepository,
-            deviceSensorRepository: LabMonitorIoC.decorator.deviceSensorRepository
-        }))
-    .decorate("updateDevice", UpdateDevice({
-        deviceRepository: LabMonitorIoC.decorator.deviceRepository,
-        deviceEnvRepository: LabMonitorIoC.decorator.deviceEnvRepository,
-        deviceSensorRepository: LabMonitorIoC.decorator.deviceSensorRepository
-    }))
-    .decorate("deleteDevice", DeleteDevice({ deviceRepository: LabMonitorIoC.decorator.deviceRepository }))
-    .decorate("getDeviceSensorByDevice", GetDeviceSensorByDeviceName({
-        deviceRepository: LabMonitorIoC.decorator.deviceRepository,
-        deviceSensorRepository: LabMonitorIoC.decorator.deviceSensorRepository
-    }))
+import { DeviceUseCase } from "./device.usecase.http";
 
 
 export const DeviceHttp = new Elysia({

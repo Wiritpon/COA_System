@@ -4,7 +4,7 @@ import { UserPgRepository } from "../../../core/persistents/pg/repositories/user
 import { createTool } from "./tool.helper";
 
 
-export const createCoreTools = (deps: {}) => {
+export const createCoreTools = (deps: {}, userId?: number) => {
     const userRepository = new UserPgRepository(pgClient);
 
     return {

@@ -4,6 +4,7 @@ import { createSystemTools } from "../tools/system.tools";
 import { createCoreTools } from "../tools/core.tools";
 import { createDeviceTools } from "../tools/device.tools";
 import { IDeviceRepository } from "../../../labmonitor/domains/repositories/device.repository";
+import { CreateDevice } from "../../../labmonitor/applications/usecases/devices/createDevice";
 
 const google = createGoogleGenerativeAI({
     apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
@@ -16,13 +17,20 @@ const systemPrompt = `คุณคือผู้ช่วย AI อัจฉร
 - หากข้อมูลมีจำนวนมาก ให้สรุปประเด็นสำคัญ
 - หากคุณไม่มั่นใจ ให้บอกว่าขอไปตรวจสอบข้อมูลก่อน หรือแจ้งว่าไม่มีเครื่องมือสำหรับข้อมูลนั้น`;
 
+interface AIServiceDeps {
+    deviceRepository: IDeviceRepository;
+    createDeviceUseCase: ReturnType<typeof CreateDevice>;
+}
+
 class AIServiceClass {
     private model = google(process.env.AI_MODEL!);
     private systemPrompt = systemPrompt;
 
-    constructor(private readonly deviceRepository: IDeviceRepository) { }
 
-    async streamChat(messages: any[]) {
+
+    constructor(private readonly deps: AIServiceDeps) { }
+
+    async streamChat(messages: any[], userId?: number) {
 
         const result = await streamText({
             model: this.model,
@@ -30,11 +38,12 @@ class AIServiceClass {
             messages: await convertToModelMessages(messages),
             stopWhen: stepCountIs(10),
             tools: {
-                ...createSystemTools({}),
-                ...createCoreTools({}),
+                ...createSystemTools({}, userId),
+                ...createCoreTools({}, userId),
                 ...createDeviceTools({
-                    deviceRepository: this.deviceRepository,
-                }),
+                    deviceRepository: this.deps.deviceRepository,
+                    createDeviceUseCase: this.deps.createDeviceUseCase,
+                }, userId),
             },
             onStepFinish: ({ text, toolCalls, toolResults }) => {
                 console.log('Agent step logic:', text, toolCalls, toolResults);
@@ -44,9 +53,4 @@ class AIServiceClass {
         return result;
     }
 }
-interface AIServiceDeps {
-    deviceRepository: IDeviceRepository;
-}
-export const AIService = (deps: AIServiceDeps) => new AIServiceClass(
-    deps.deviceRepository
-);
+export const AIService = (deps: AIServiceDeps) => new AIServiceClass(deps);

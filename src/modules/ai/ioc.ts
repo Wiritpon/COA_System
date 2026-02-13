@@ -2,9 +2,11 @@ import Elysia from "elysia";
 import { AIService } from "./applications/services/ai.service";
 
 import { LabMonitorIoC } from "../labmonitor/ioc";
+import { DeviceUseCase } from "../labmonitor/applications/http/device.usecase.http";
 
 export const AIIoC = new Elysia({ name: "AIIoC" })
     .use(LabMonitorIoC)
     .decorate("aiService", AIService({
         deviceRepository: LabMonitorIoC.decorator.deviceRepository,
+        createDeviceUseCase: DeviceUseCase.decorator.createDevice,
     }));

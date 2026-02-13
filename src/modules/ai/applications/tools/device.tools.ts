@@ -1,17 +1,19 @@
 import { z } from "zod";
-import pgClient from "../../../../common/persistents/pgClient";
-import { DevicePgRepository } from "../../../labmonitor/persistents/pg/repositories/device.pg.repository";
+
 import { createTool } from "./tool.helper";
 import { IDeviceRepository } from "../../../labmonitor/domains/repositories/device.repository";
-import { DeviceResponseDTO } from "../../../labmonitor/applications/dtos/device.dto";
+import { DeviceCreateDTO, DeviceResponseDTO } from "../../../labmonitor/applications/dtos/device.dto";
+import { CreateDevice } from "../../../labmonitor/applications/usecases/devices/createDevice";
+import { DeviceAggsCreateDTO } from "../../../labmonitor/applications/dtos/device.dto.aggs";
 
 
 
 export interface IDeviceTools {
     deviceRepository: IDeviceRepository;
+    createDeviceUseCase: ReturnType<typeof CreateDevice>;
 }
 
-export const createDeviceTools = (deps: IDeviceTools) => {
+export const createDeviceTools = (deps: IDeviceTools, userId?: number) => {
     const deviceRepository = deps.deviceRepository;
 
     return {
@@ -22,6 +24,20 @@ export const createDeviceTools = (deps: IDeviceTools) => {
                 const devices = await deviceRepository.findAll();
                 return devices.map((d: any) => (DeviceResponseDTO.parse(d)));
             },
+        }),
+        create_device: createTool({
+            description: "สร้างอุปกรณ์ใหม่ในระบบ (Create Device)",
+            parameters: z.object({
+                dto: DeviceAggsCreateDTO
+            }),
+            execute: async (props) => {
+                // @ts-ignore
+                const device = await deps.createDeviceUseCase({
+                    dto: props.dto,
+                    userId: userId
+                })
+                return device;
+            }
         }),
     };
 };

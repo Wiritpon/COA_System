@@ -3,17 +3,19 @@ import { AIIoC } from "../../ioc";
 import z from "zod";
 import { convertToModelMessages, streamText } from "ai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { AuthMiddleware } from "../../../core/applications/http/middlewares/auth.middleware";
 
 const google = createGoogleGenerativeAI({
     apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
 })
 export const AIHttp = new Elysia({ prefix: "/ai" })
     .use(AIIoC)
-    .post("/chat", async ({ aiService, body }) => {
+    .use(AuthMiddleware)
+    .post("/chat", async ({ aiService, body, user }) => {
         const { messages } = body;
 
 
-        const result = await aiService.streamChat(messages);
+        const result = await aiService.streamChat(messages, user?.id);
         return result.toUIMessageStreamResponse();
     }, {
         body: z.object({
