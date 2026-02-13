@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { logger } from "../../../../common/utils/logger";
 
 import { createTool } from "./tool.helper";
 import { IDeviceRepository } from "../../../labmonitor/domains/repositories/device.repository";
@@ -31,10 +32,20 @@ export const createDeviceTools = (deps: IDeviceTools, userId?: number) => {
                 dto: DeviceAggsCreateDTO
             }),
             execute: async (props) => {
+                logger.info({
+                    msg: "AI creating device",
+                    userId,
+                    device: props.dto.name
+                })
                 // @ts-ignore
                 const device = await deps.createDeviceUseCase({
                     dto: props.dto,
                     userId: userId
+                })
+                logger.info({
+                    msg: "AI created device success",
+                    userId,
+                    deviceId: device.id
                 })
                 return device;
             }
