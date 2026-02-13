@@ -1,4 +1,4 @@
-import os from 'node:os';
+import * as os from 'node:os';
 import { TUsecase } from "../../../../common/types";
 import { SystemStatusEntity } from "../../domains/entities/system_status.entity";
 

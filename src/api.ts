@@ -12,6 +12,7 @@ import { EmailAlertSettingHttp } from "./modules/labmonitor/applications/http/em
 import { EmailAlertLogHttp } from "./modules/labmonitor/applications/http/email_alert_log.http";
 import { LogMiddleware } from "./common/utils/logger";
 import { SystemHttp } from "./modules/system/applications/http/system.http";
+import { AIHttp } from "./modules/ai/applications/http/ai.http";
 import { IS_DEV } from "./server_config";
 
 const api = new Elysia({
@@ -48,6 +49,7 @@ const api = new Elysia({
     .use(EmailAlertSettingHttp)
     .use(EmailAlertLogHttp)
     .use(SystemHttp)
+    .use(AIHttp)
     .get("/health", () => {
         return {
             status: "online",

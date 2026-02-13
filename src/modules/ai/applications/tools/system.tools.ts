@@ -1,0 +1,16 @@
+import { z } from "zod";
+import { GetSystemStatus } from "../../../system/applications/usecases/getSystemStatus";
+import { createTool } from "./tool.helper";
+
+export const createSystemTools = (deps: {}) => {
+    return {
+        get_system_status: createTool({
+            description: "ดึงข้อมูลสถานะของระบบ เช่น ข้อมูล CPU, Memory, OS และ Uptime ของเซิร์ฟเวอร์",
+            parameters: z.object({}),
+            execute: async () => {
+                const run = GetSystemStatus({});
+                return await run({});
+            },
+        }),
+    };
+};

@@ -4,6 +4,7 @@ import { SidebarProvider } from "../providers/SidebarProvider";
 
 import { NavbarComponent } from "../components/Navbar";
 import Sidebar from "../components/Sidebar/Sidebar";
+import ChatWidget from "../components/ChatWidget/ChatWidget";
 
 
 function DashboardLayoutContent() {
@@ -18,6 +19,7 @@ function DashboardLayoutContent() {
                     <Outlet />
                 </div>
             </div>
+            <ChatWidget />
         </div>
     )
 }
