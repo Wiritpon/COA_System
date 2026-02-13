@@ -8,6 +8,7 @@ import ModuleSelection from "./pages/backoffice/ModuleSelection";
 import SystemRoutes from "./pages/backoffice/system/routes";
 import LabMonitorRoutes from "./pages/backoffice/labmonitor/routes";
 import MyWorkspaceRoutes from "./pages/backoffice/myworkspace/routes";
+import ChatRoutes from "./pages/backoffice/chat/routes";
 import ConfigRoutes from "./pages/backoffice/config/routes";
 import ProfileEdit from "./pages/backoffice/profile";
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
@@ -40,6 +41,7 @@ function AppContent() {
                                 {SystemRoutes()}
                                 {LabMonitorRoutes()}
                                 {ConfigRoutes()}
+                                {ChatRoutes()}
                             </Route>
                         </Route>
                     </Routes>
