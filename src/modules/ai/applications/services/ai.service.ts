@@ -28,6 +28,7 @@ class AIServiceClass {
             model: this.model,
             system: this.systemPrompt,
             messages: await convertToModelMessages(messages),
+            stopWhen: stepCountIs(10),
             tools: {
                 ...createSystemTools({}),
                 ...createCoreTools({}),
@@ -35,6 +36,9 @@ class AIServiceClass {
                     deviceRepository: this.deviceRepository,
                 }),
             },
+            onStepFinish: ({ text, toolCalls, toolResults }) => {
+                console.log('Agent step logic:', text, toolCalls, toolResults);
+            }
         });
 
         return result;
