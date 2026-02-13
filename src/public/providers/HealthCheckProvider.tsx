@@ -5,7 +5,6 @@ import { client } from "../../client";
 interface HealthStatus {
     isOnline: boolean;
     isLoading: boolean;
-    timestamp?: string;
     error?: any;
 }
 
@@ -19,20 +18,24 @@ export const HealthCheckProvider: React.FC<{ children: React.ReactNode }> = ({ c
             if (error) throw error;
             return data;
         },
-        refetchInterval: 10000, // Check every 10 seconds for better responsiveness
+        refetchInterval: 10000, // Check every 10 seconds
         retry: 3,
         refetchOnWindowFocus: true,
-        refetchIntervalInBackground: true,
+        refetchIntervalInBackground: false, // Don't poll when tab is inactive to save resources
     });
 
-    const isOnline = !!data && typeof data === 'object' && 'status' in data && data.status === "online";
+    const isOnline = !!data && typeof data === 'object' && 'status' in data && (data as any).status === "online";
 
-    const status: HealthStatus = {
+    // Optimization: We only include isOnline, isLoading, and error in the status.
+    // By excluding isFetching from the memo dependencies, we ensure that background
+    // polls (which toggle isFetching) do not trigger re-renders of all context consumers
+    // unless the actual server status or error state changes.
+    // This fixes the "[Violation] 'setTimeout' handler took 186ms" caused by excessive re-renders.
+    const status = React.useMemo<HealthStatus>(() => ({
         isOnline: isOnline && !isError,
-        isLoading: isLoading || (isFetching && !data),
-        timestamp: (data as any)?.timestamp,
+        isLoading: isLoading,
         error: isError ? error : undefined,
-    };
+    }), [isOnline, isError, isLoading, error]);
 
     return (
         <HealthCheckContext.Provider value={status}>
