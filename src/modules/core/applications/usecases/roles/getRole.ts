@@ -2,6 +2,7 @@ import { IPermissionRoleRepository } from "../../../domains/repositories/permiss
 import { IRoleRepository } from "../../../domains/repositories/role.repository"
 import { RoleWithPermissionsEntityToResponseDto } from "../../dtos/role.aggs.dto"
 import { RoleResponseDto } from "../../dtos/role.dto"
+import { IRoleModuleRepository } from "../../../domains/repositories/role_module.repository"
 
 interface GetRoleDeps {
     roleRepository: IRoleRepository
@@ -21,6 +22,7 @@ export const GetRole = ({ roleRepository }: GetRoleDeps) => async ({ id }: GetRo
 interface GetRoleWithPermissionsDeps {
     roleRepository: IRoleRepository
     permissionRoleRepository: IPermissionRoleRepository
+    roleModuleRepository: IRoleModuleRepository
 }
 interface GetRoleWithPermissionsProps {
     id: number
@@ -28,11 +30,12 @@ interface GetRoleWithPermissionsProps {
 
 
 
-export const GetRoleWithPermissions = ({ roleRepository, permissionRoleRepository }: GetRoleWithPermissionsDeps) => async ({ id }: GetRoleWithPermissionsProps) => {
+export const GetRoleWithPermissions = ({ roleRepository, permissionRoleRepository, roleModuleRepository }: GetRoleWithPermissionsDeps) => async ({ id }: GetRoleWithPermissionsProps) => {
     const role = await roleRepository.findById({ id })
     if (!role) {
         throw new Error("Role not found")
     }
     const permissions = await permissionRoleRepository.findPermissionsByRoleId({ role_id: id })
-    return RoleWithPermissionsEntityToResponseDto(role, permissions)
+    const modules = await roleModuleRepository.getModulesByRoleId({ roleId: id })
+    return RoleWithPermissionsEntityToResponseDto(role, permissions, modules)
 }

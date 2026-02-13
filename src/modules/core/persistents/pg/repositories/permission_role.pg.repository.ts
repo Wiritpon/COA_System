@@ -13,7 +13,7 @@ export class PermissionRolePgRepository implements IPermissionRoleRepository {
         const { id, permissions, transaction } = props;
         const client = transaction || this.db;
         await client.delete(permissionRoleTable).where(eq(permissionRoleTable.role_id, id));
-        if (permissions) {
+        if (permissions && permissions.length > 0) {
             await client.insert(permissionRoleTable).values(permissions.map(permission => ({
                 permission_name: permission,
                 role_id: id,

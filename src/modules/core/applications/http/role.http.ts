@@ -19,10 +19,22 @@ export const RoleUseCase = new Elysia()
     .decorate("initializeRoles", InitializeRoles({ roleRepository: CoreIoC.decorator.roleRepository }))
     .decorate("getRoles", GetRoles({ roleRepository: CoreIoC.decorator.roleRepository }))
     .decorate("paginateRole", PaginateRole({ roleRepository: CoreIoC.decorator.roleRepository }))
-    .decorate("createRole", CreateRoleWithPermissions({ roleRepository: CoreIoC.decorator.roleRepository, permissionRoleRepository: CoreIoC.decorator.permissionRoleRepository }))
-    .decorate("updateRole", UpdateRoleWithPermissions({ roleRepository: CoreIoC.decorator.roleRepository, permissionRoleRepository: CoreIoC.decorator.permissionRoleRepository }))
+    .decorate("createRole", CreateRoleWithPermissions({
+        roleRepository: CoreIoC.decorator.roleRepository,
+        permissionRoleRepository: CoreIoC.decorator.permissionRoleRepository,
+        roleModuleRepository: CoreIoC.decorator.roleModuleRepository
+    }))
+    .decorate("updateRole", UpdateRoleWithPermissions({
+        roleRepository: CoreIoC.decorator.roleRepository,
+        permissionRoleRepository: CoreIoC.decorator.permissionRoleRepository,
+        roleModuleRepository: CoreIoC.decorator.roleModuleRepository
+    }))
     .decorate("deleteRole", DeleteRole({ roleRepository: CoreIoC.decorator.roleRepository }))
-    .decorate("getRole", GetRoleWithPermissions({ roleRepository: CoreIoC.decorator.roleRepository, permissionRoleRepository: CoreIoC.decorator.permissionRoleRepository }))
+    .decorate("getRole", GetRoleWithPermissions({
+        roleRepository: CoreIoC.decorator.roleRepository,
+        permissionRoleRepository: CoreIoC.decorator.permissionRoleRepository,
+        roleModuleRepository: CoreIoC.decorator.roleModuleRepository
+    }))
 
 RoleUseCase.decorator.initializeRoles()
 

@@ -5,6 +5,8 @@ import { BusinessValidationError } from "../../../../../common/errors";
 import { IPermissionRoleRepository } from "../../../domains/repositories/permission_role.repository";
 import { RoleWithPermissionsCreateDto, RoleWithPermissionsEntityToResponseDto } from "../../dtos/role.aggs.dto";
 import { PermissionEntity } from "../../../domains/entities/permission.entity";
+import { IRoleModuleRepository } from "../../../domains/repositories/role_module.repository";
+import { ModuleEntity } from "../../../../config/domains/entities/module.enity";
 
 interface CreateRoleDeps {
     roleRepository: IRoleRepository
@@ -39,6 +41,7 @@ export const CreateRole = ({ roleRepository }: CreateRoleDeps) => async ({ dto, 
 interface CreateRoleWithPermissionsDeps {
     roleRepository: IRoleRepository
     permissionRoleRepository: IPermissionRoleRepository
+    roleModuleRepository: IRoleModuleRepository
 }
 
 interface CreateRoleWithPermissionsProps {
@@ -46,7 +49,7 @@ interface CreateRoleWithPermissionsProps {
     userId?: number
 }
 
-export const CreateRoleWithPermissions = ({ roleRepository, permissionRoleRepository }: CreateRoleWithPermissionsDeps) => async ({ dto, userId }: CreateRoleWithPermissionsProps) => {
+export const CreateRoleWithPermissions = ({ roleRepository, permissionRoleRepository, roleModuleRepository }: CreateRoleWithPermissionsDeps) => async ({ dto, userId }: CreateRoleWithPermissionsProps) => {
 
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
@@ -66,9 +69,14 @@ export const CreateRoleWithPermissions = ({ roleRepository, permissionRoleReposi
             permission = await permissionRoleRepository.syncPermissions({ id: role.id, permissions: dto.permissions, transaction })
         }
 
+        // Handle modules
+        await roleModuleRepository.syncModules({ roleId: role.id, moduleKeys: dto.modules, transaction });
+        const modules = await roleModuleRepository.getModulesByRoleId({ roleId: role.id, transaction });
+
         return RoleWithPermissionsEntityToResponseDto(
             role,
-            permission
+            permission,
+            modules,
         )
     })
 }

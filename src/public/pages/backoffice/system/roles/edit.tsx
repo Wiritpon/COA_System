@@ -8,6 +8,7 @@ import { ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper } fr
 import { DeleteDropdownItem } from "../../../../components/Datatables/deleteDropdownItem";
 import { PageContainer } from "../../../../components/PageContainer";
 import { PermissionResponseDto } from "../../../../../modules/core/applications/dtos/permission.dto";
+import { ModuleResponseDto } from "../../../../../modules/config/applications/dtos/module.dto";
 
 
 export interface RoleFormProps {
@@ -33,6 +34,11 @@ export function RoleForm({ form, mode }: RoleFormProps) {
             }, {} as Record<string, PermissionResponseDto[]>)
             return grouped
         }),
+    })
+
+    const moduleQuery = useQuery({
+        queryKey: ['modules'],
+        queryFn: () => client.api.configs.modules.active.get().then(r => r.data || [])
     })
 
 
@@ -107,6 +113,47 @@ export function RoleForm({ form, mode }: RoleFormProps) {
                     </div>
                 </div>
             </Tab>
+            <Tab key={'modules'} title="Module Permissions" >
+                <div className='grid grid-cols-1 gap-3'>
+                    <Card>
+                        <CardHeader>
+                            Module Access
+                        </CardHeader>
+                        <CardBody>
+                            <form.Field name="modules">
+                                {(field: any) => {
+                                    const currentModules: string[] = field.state.value || [];
+                                    return (
+                                        <CheckboxGroup
+                                            label="Select Accessible Modules"
+                                            value={currentModules}
+                                            onValueChange={(values) => field.handleChange(values)}
+                                            orientation="horizontal"
+                                        >
+                                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+                                                {moduleQuery.data?.map((module: ModuleResponseDto) => (
+                                                    <div key={module.key} className="border p-4 rounded-lg flex items-center gap-3 hover:bg-default-100 transition-colors">
+                                                        <Checkbox
+                                                            value={module.key}
+                                                            size="lg"
+                                                            name={module.key}
+                                                        >
+                                                            <div className="flex flex-col">
+                                                                <span className="font-semibold">{module.name}</span>
+                                                                <span className="text-tiny text-default-500">{module.description || "No description"}</span>
+                                                            </div>
+                                                        </Checkbox>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </CheckboxGroup>
+                                    )
+                                }}
+                            </form.Field>
+                        </CardBody>
+                    </Card>
+                </div>
+            </Tab>
         </Tabs >
     )
 }
@@ -155,6 +202,7 @@ export default function RoleEdit() {
                 name: roleData.name,
                 description: roleData.description,
                 permissions: roleData.permissions || [],
+                modules: roleData.modules || [],
             },
             validators: {
                 onSubmit: validatorsOnSubmit
@@ -178,6 +226,7 @@ export default function RoleEdit() {
                 name: '',
                 description: '',
                 permissions: [],
+                modules: [],
             },
             validators: {
                 onSubmit: validatorsOnSubmit

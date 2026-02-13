@@ -5,6 +5,8 @@ import { BusinessValidationError } from "../../../../../common/errors";
 import { IPermissionRoleRepository } from "../../../domains/repositories/permission_role.repository";
 import { RoleWithPermissionsEntityToResponseDto, RoleWithPermissionsUpdateDto } from "../../dtos/role.aggs.dto";
 import { AnyTransaction } from "../../../../../common/persistents/types";
+import { IRoleModuleRepository } from "../../../domains/repositories/role_module.repository";
+import { PermissionEntity } from "../../../domains/entities/permission.entity";
 
 interface UpdateRoleDeps {
     roleRepository: IRoleRepository
@@ -43,6 +45,7 @@ export const UpdateRole = ({ roleRepository }: UpdateRoleDeps) => async ({ id, d
 interface UpdateRoleWithPermissionsDeps {
     roleRepository: IRoleRepository
     permissionRoleRepository: IPermissionRoleRepository
+    roleModuleRepository: IRoleModuleRepository
 }
 
 interface UpdateRoleWithPermissionsProps {
@@ -51,7 +54,7 @@ interface UpdateRoleWithPermissionsProps {
     userId?: number
 }
 
-export const UpdateRoleWithPermissions = ({ roleRepository, permissionRoleRepository }: UpdateRoleWithPermissionsDeps) => async ({ id, dto, userId }: UpdateRoleWithPermissionsProps) => {
+export const UpdateRoleWithPermissions = ({ roleRepository, permissionRoleRepository, roleModuleRepository }: UpdateRoleWithPermissionsDeps) => async ({ id, dto, userId }: UpdateRoleWithPermissionsProps) => {
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
     const validateGuard = async (transaction: AnyTransaction) => {
@@ -69,11 +72,24 @@ export const UpdateRoleWithPermissions = ({ roleRepository, permissionRoleReposi
     return await roleRepository.transaction(async (transaction) => {
         await validateGuard(transaction)
         const role = await roleRepository.update({ id, entity: dto, transaction, userId })
-        const permission = await permissionRoleRepository.syncPermissions({ id, permissions: dto.permissions, transaction })
+
+        let permission: PermissionEntity[] = []
+        if (dto.permissions) {
+            permission = await permissionRoleRepository.syncPermissions({ id, permissions: dto.permissions, transaction })
+        } else {
+            permission = await permissionRoleRepository.findPermissionsByRoleId({ role_id: id, transaction })
+        }
+
+        // Handle modules
+        if (dto.modules) {
+            await roleModuleRepository.syncModules({ roleId: id, moduleKeys: dto.modules, transaction });
+        }
+        const modules = await roleModuleRepository.getModulesByRoleId({ roleId: id, transaction });
 
         return RoleWithPermissionsEntityToResponseDto(
             role,
-            permission
+            permission,
+            modules
         )
     })
 }
