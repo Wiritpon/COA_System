@@ -6,7 +6,15 @@ export default function ChatMenu(): ModuleMenu {
         key: "chat",
         name: "AI Chat",
         icon: FiMessageSquare,
-        route: "/backoffice/chat",
-        description: "Chat with AI Assistant"
+        description: "Chat with AI Assistant",
+        children: [
+            {
+                key: "chat",
+                name: "Chat",
+                icon: FiMessageSquare,
+                route: "/backoffice/chat",
+                description: "Chat with AI Assistant"
+            }
+        ]
     }
 }
