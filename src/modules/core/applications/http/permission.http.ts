@@ -1,14 +1,14 @@
 import { Elysia } from "elysia";
-import { CoreIoC } from "../../ioc";
-import { GetPermissions } from "../usecases/permissions/getPermissions";
-import { PaginatePermission } from "../usecases/permissions/paginatePermission";
 import { PaginateQueryDto, TPaginateQuery } from "../../../../common/types";
 import { PermissionEntity } from "../../domains/entities/permission.entity";
+import { CorePermissions } from "../../domains/permissions";
+import { CoreIoC } from "../../ioc";
 import { CreatePermission } from "../usecases/permissions/createPermission";
-import { UpdatePermission } from "../usecases/permissions/updatePermission";
 import { DeletePermission } from "../usecases/permissions/deletePermission";
 import { GetPermission } from "../usecases/permissions/getPermission";
-import { PermissionCreateDto, PermissionUpdateDto } from "../dtos/permission.dto";
+import { GetPermissions } from "../usecases/permissions/getPermissions";
+import { PaginatePermission } from "../usecases/permissions/paginatePermission";
+import { UpdatePermission } from "../usecases/permissions/updatePermission";
 import { AuthMiddleware } from "./middlewares/auth.middleware";
 
 
@@ -30,7 +30,7 @@ export const PermissionHttp = new Elysia({
     .use(AuthMiddleware)
     .group("/permissions", (app) => app
         .get("", ({ getPermissions }) => getPermissions({}), {
-            permission: ["permissions:read"]
+            permission: [CorePermissions.PermissionsRead]
         })
         .post("/filter", async ({ body, paginatePermission }) => {
             const query = PaginateQueryDto.parse(body) as TPaginateQuery<PermissionEntity>
@@ -39,33 +39,33 @@ export const PermissionHttp = new Elysia({
 
         }, {
             body: PaginateQueryDto,
-            permission: ["permissions:read"]
+            permission: [CorePermissions.PermissionsRead]
         })
         .get(":name", async ({ params, getPermission }) => {
             const name = params.name
             return await getPermission({ name })
         }, {
-            permission: ["permissions:read"]
+            permission: [CorePermissions.PermissionsRead]
         })
         /*
                 .post("", async ({ body, createPermission, user }) => {
                     return await createPermission({ dto: body, userId: user?.id })
                 }, {
                     body: PermissionCreateDto,
-                    permission: ["permissions:create"]
+                    permission: [CorePermissions.PermissionsCreate]
                 })
                 .put(":name", async ({ params, body, updatePermission, user }) => {
                     const name = params.name
                     return await updatePermission({ name, dto: body, userId: user?.id })
                 }, {
                     body: PermissionUpdateDto,
-                    permission: ["permissions:update"]
+                    permission: [CorePermissions.PermissionsUpdate]
                 })
                 .delete(":name", async ({ params, deletePermission }) => {
                     const name = params.name
                     return await deletePermission({ name })
                 }, {
-                    permission: ["permissions:delete"]
+                    permission: [CorePermissions.PermissionsDelete]
                 })
         */
     )

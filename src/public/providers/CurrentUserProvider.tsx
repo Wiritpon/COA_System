@@ -10,6 +10,7 @@ interface CurrentUserContextType {
     modules: readonly string[];
     isLoading: boolean;
     refetch: () => void;
+    checkPermission: (required: string | string[]) => boolean;
 }
 
 const CurrentUserContext = createContext<CurrentUserContextType | undefined>(undefined);
@@ -28,13 +29,31 @@ export function CurrentUserProvider({ children }: { children: React.ReactNode })
         retry: false
     });
 
+    const user = (data?.user && 'id' in data.user && typeof data.user.id === 'number') ? data.user as unknown as UserEntity : null;
+    const permissions = (data?.permissions || []) as string[];
+    const roles = data?.roles || [];
+    const modules = data?.modules || [];
+
+    const checkPermission = (required: string | string[]) => {
+        const requiredList = Array.isArray(required) ? required : [required];
+        if (requiredList.includes('anyone')) return true;
+        if (requiredList.includes('guest')) return true;
+
+        if (!user) return false;
+
+        if (user.username === 'superadmin') return true;
+
+        return requiredList.some(p => permissions.includes(p as any));
+    }
+
     const value = {
-        user: (data?.user && 'id' in data.user && typeof data.user.id === 'number') ? data.user as unknown as UserEntity : null,
-        permissions: data?.permissions || [],
-        roles: data?.roles || [],
-        modules: data?.modules || [],
+        user,
+        permissions,
+        roles,
+        modules,
         isLoading,
-        refetch
+        refetch,
+        checkPermission
     };
 
     return (

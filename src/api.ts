@@ -68,14 +68,14 @@ const api = new Elysia({
         //deactivate all modules
         ConfigIoC.decorator.deactivateAllModulesUsecase({
             context: {
-                user: null,
+                user: { id: 1, username: "superadmin", email: "" },
                 permissions: [ConfigPermissions.ModuleWrite]
             }
         }).then(() => {
             ConfigIoC.decorator.syncModulesUsecase({
                 keys: ["core", "labmonitor", "ai"], context: {
                     permissions: [ConfigPermissions.ModuleWrite],
-                    user: null,
+                    user: { id: 1, username: "superadmin", email: "" },
 
                 }
             });

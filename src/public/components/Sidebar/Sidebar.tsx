@@ -6,7 +6,7 @@ import {
     FiChevronRight
 } from "react-icons/fi";
 import { useLocation, useNavigate } from "react-router";
-import { filterMenu } from "../../common/menu";
+import { filterMenu, filterMenuByModule } from "../../common/menu";
 import { moduleMenus } from "../../config/moduleMenus";
 import { useCurrentUser } from "../../providers/CurrentUserProvider";
 import { useSidebar } from "../../providers/SidebarProvider";
@@ -184,11 +184,15 @@ export default function Sidebar() {
     const { isOpen, toggle } = useSidebar();
     const navigate = useNavigate();
     const { currentModuleKey, setModuleKey } = useAppModuleStore();
-    const { permissions, roles } = useCurrentUser();
-
-    const filteredModuleMenus = moduleMenus
+    const { permissions, roles, modules } = useCurrentUser();
+    // console.log("moduleMenus", moduleMenus)
+    let filteredModuleMenus = moduleMenus
         .map(m => filterMenu(m, permissions, roles))
         .filter((m): m is ModuleMenu => m !== null);
+
+    // console.log("filteredModuleMenus", filteredModuleMenus);
+    filteredModuleMenus = filterMenuByModule(filteredModuleMenus, roles, modules);
+    // console.log("filteredModuleMenus", filteredModuleMenus);
 
     const activeModule = filteredModuleMenus.find(m => m.key === currentModuleKey) || filteredModuleMenus[0];
     const currentItems = activeModule?.children || [];

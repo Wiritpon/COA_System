@@ -3,11 +3,20 @@ import { useQuery } from "@tanstack/react-query";
 import { client } from "../../../../client";
 import { FiUsers, FiShield, FiKey } from "react-icons/fi";
 import { PageContainer } from "../../../components/PageContainer";
+import ConfigPermissions from "../../../../modules/config/domains/permissions/config.permissions";
+import { CorePermissions } from "../../../../modules/core/domains/permissions";
+import { useCurrentUser } from "../../../providers/CurrentUserProvider";
 
 export default function SystemIndex() {
+    const { checkPermission } = useCurrentUser();
+
+
     const userCountQuery = useQuery({
         queryKey: ["users", "count"],
         queryFn: async () => {
+            //check permission
+            if (!checkPermission(CorePermissions.UsersRead)) return 0;
+
             const res = await client.api.users.filter.post({
                 page: 1,
                 limit: 1,
@@ -23,6 +32,9 @@ export default function SystemIndex() {
     const roleCountQuery = useQuery({
         queryKey: ["roles", "count"],
         queryFn: async () => {
+            //check permission
+            if (!checkPermission(CorePermissions.RolesRead)) return 0;
+
             const res = await client.api.roles.filter.post({
                 page: 1,
                 limit: 1,
@@ -38,6 +50,9 @@ export default function SystemIndex() {
     const permissionCountQuery = useQuery({
         queryKey: ["permissions", "count"],
         queryFn: async () => {
+            //check permission
+            if (!checkPermission(CorePermissions.PermissionsRead)) return 0;
+
             const res = await client.api.permissions.filter.post({
                 page: 1,
                 limit: 1,
@@ -58,6 +73,7 @@ export default function SystemIndex() {
             description: "Registered in system",
             icon: FiUsers,
             color: "primary",
+            permissions: [CorePermissions.UsersRead]
         },
         {
             label: "Total Roles",
@@ -66,6 +82,7 @@ export default function SystemIndex() {
             description: "Access groups defined",
             icon: FiShield,
             color: "secondary",
+            permissions: [CorePermissions.UsersRead]
         },
         {
             label: "Total Permissions",
@@ -74,15 +91,19 @@ export default function SystemIndex() {
             description: "Individual access keys",
             icon: FiKey,
             color: "warning",
+            permissions: [CorePermissions.UsersRead]
         },
     ];
+
+    const filteredStats = stats.filter(stat => stat.permissions.every(p => checkPermission(p)));
 
     return (
         <PageContainer>
             <h1 className="text-2xl font-bold mb-6 text-gray-900">System Dashboard</h1>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {stats.map((stat, index) => (
+
+                {filteredStats.map((stat, index) => (
                     <Card key={index} className="hover:scale-[1.02] transition-transform duration-200 shadow-sm border-none bg-white/50 backdrop-blur-md">
                         <CardHeader className="flex gap-4 px-6 pt-6">
                             <div className={`p-3 bg-${stat.color}/10 rounded-xl`}>

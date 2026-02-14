@@ -24,12 +24,29 @@ export async function main() {
             for (const file of files) {
                 const filePath = path.join(permissionsDir, file);
                 console.log(`Loading ${filePath}`);
-                const perms = require(filePath).default;
+                let perms = require(filePath).default;
+
+                if (!perms) {
+                    // Try to find any export that looks like permissions
+                    const exports = require(filePath);
+                    const keys = Object.keys(exports);
+                    for (const key of keys) {
+                        if (key.endsWith('.permissions.ts')) {
+                            perms = exports[key];
+                            break;
+                        }
+                    }
+                }
+
                 if (Array.isArray(perms)) {
                     console.log(`Added ${perms.length} permissions`);
                     allPermissions.push(...perms);
+                } else if (typeof perms === 'object' && perms !== null) {
+                    const values = Object.values(perms) as string[];
+                    console.log(`Added ${values.length} permissions from object`);
+                    allPermissions.push(...values);
                 } else {
-                    console.log(`No default export array found in ${file}`);
+                    console.log(`No default export array or object found in ${file}`);
                 }
             }
         }

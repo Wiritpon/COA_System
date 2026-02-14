@@ -11,4 +11,8 @@ export const CorePermissions = {
     RolesRead: 'roles:read',
     RolesUpdate: 'roles:update',
     RolesDelete: 'roles:delete',
+    PermissionsCreate: 'permissions:create',
+    PermissionsRead: 'permissions:read',
+    PermissionsUpdate: 'permissions:update',
+    PermissionsDelete: 'permissions:delete',
 }

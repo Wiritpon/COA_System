@@ -15,6 +15,7 @@ export default function MyWorkspaceMenu(): ModuleMenu {
                 icon: FiUser,
                 route: "/backoffice/myworkspace/profile"
             }
-        ]
+        ],
+        permissions: ['self'],
     }
 }
