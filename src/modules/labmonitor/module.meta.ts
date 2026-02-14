@@ -1,8 +1,20 @@
 import { FiActivity, FiBox, FiDatabase, FiMail } from "react-icons/fi";
-import { ModuleMenu } from "../../../../modules/config/domains/entities/menu.entity";
+import { IModuleMeta } from "../config/domains/entities/module.meta";
+import { LabmonitorPermissions } from "./domains/permissions";
 
-export default function LabMonitorMenu(): ModuleMenu {
-    return {
+/**
+ * Metadata for the Lab Monitor module.
+ * Centralizes configuration for registry and UI.
+ */
+export const LabMonitorMeta: IModuleMeta = {
+    key: 'labmonitor',
+    name: 'Lab Monitor',
+    description: 'Track device status, sensor data, and manage automated alerts.',
+    version: '1.0.0',
+    author: 'System',
+    icon: FiActivity,
+    permissions: LabmonitorPermissions,
+    menu: () => ({
         key: 'labmonitor',
         name: 'Lab Monitor',
         description: 'Track device status, sensor data, and manage automated alerts.',
@@ -53,5 +65,5 @@ export default function LabMonitorMenu(): ModuleMenu {
                 ]
             }
         ]
-    }
-}
+    })
+};

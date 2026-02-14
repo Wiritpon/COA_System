@@ -1,13 +1,13 @@
 import { ModuleMenu } from "../../modules/config/domains/entities/menu.entity";
-import ChatMenu from "../pages/backoffice/chat/menu";
-import LabMonitorMenu from "../pages/backoffice/labmonitor/menu";
-import MyWorkspaceMenu from "../pages/backoffice/myworkspace/menu";
-import SystemMenu from "../pages/backoffice/system/menu";
+import { AIMeta } from "../../modules/ai/module.meta";
+import { ConfigMeta } from "../../modules/config/module.meta";
+import { CoreMeta } from "../../modules/core/module.meta";
+import { LabMonitorMeta } from "../../modules/labmonitor/module.meta";
 
 
 export const moduleMenus: ModuleMenu[] = [
-    MyWorkspaceMenu(),
-    LabMonitorMenu(),
-    SystemMenu(),
-    ChatMenu(),
+    CoreMeta.menu(),
+    LabMonitorMeta.menu(),
+    ConfigMeta.menu(),
+    AIMeta.menu(),
 ]

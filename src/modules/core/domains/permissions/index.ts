@@ -15,4 +15,5 @@ export const CorePermissions = {
     PermissionsRead: 'permissions:read',
     PermissionsUpdate: 'permissions:update',
     PermissionsDelete: 'permissions:delete',
+    SystemRead: 'system:read',
 }
