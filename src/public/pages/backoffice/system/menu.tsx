@@ -1,6 +1,5 @@
 import { FiUsers, FiLock, FiBox, FiMenu, FiShield, FiKey, FiSettings, FiBarChart2, FiMail, FiActivity } from "react-icons/fi";
-import { ModuleMenu } from "../../../common/menu";
-
+import { ModuleMenu } from "../../../../modules/config/domains/entities/menu.entity";
 
 
 export default function SystemMenu(): ModuleMenu {
@@ -21,25 +20,29 @@ export default function SystemMenu(): ModuleMenu {
                 key: "monitor",
                 name: "System Monitor",
                 icon: FiActivity,
-                route: "/backoffice/system/monitor"
+                route: "/backoffice/system/monitor",
+                permissions: ["system:read"]
             },
             {
                 key: "users",
                 name: "Users",
                 icon: FiUsers,
-                route: "/backoffice/system/users"
+                route: "/backoffice/system/users",
+                permissions: ["users:read"]
             },
             {
                 key: "roles",
                 name: "Roles",
                 icon: FiShield,
-                route: "/backoffice/system/roles"
+                route: "/backoffice/system/roles",
+                permissions: ["roles:read"]
             },
             {
                 key: "permissions",
                 name: "Permissions",
                 icon: FiKey,
-                route: "/backoffice/system/permissions"
+                route: "/backoffice/system/permissions",
+                permissions: ["permissions:read"]
             },
             {
                 key: "configuration",
@@ -50,13 +53,15 @@ export default function SystemMenu(): ModuleMenu {
                         key: "smtp",
                         name: "SMTP Settings",
                         icon: FiMail,
-                        route: "/backoffice/system/config/smtp"
+                        route: "/backoffice/system/config/smtp",
+                        permissions: ["system-config:read"]
                     },
                     {
                         key: "modules",
                         name: "Modules",
                         icon: FiBox,
-                        route: "/backoffice/system/config/modules"
+                        route: "/backoffice/system/config/modules",
+                        permissions: ["system-module:read"]
                     }
                 ]
             }

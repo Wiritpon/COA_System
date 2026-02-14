@@ -1,5 +1,5 @@
 import { FiMessageSquare } from "react-icons/fi";
-import { ModuleMenu } from "../../../common/menu";
+import { ModuleMenu } from "../../../../modules/config/domains/entities/menu.entity";
 
 export default function ChatMenu(): ModuleMenu {
     return {

@@ -13,6 +13,7 @@ import ProfileEdit from "./pages/backoffice/profile";
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
 import { HealthCheckProvider } from "./providers/HealthCheckProvider";
 import AppLayout from "./layouts/AppLayout";
+import { CurrentUserProvider } from "./providers/CurrentUserProvider";
 
 const queryClient = new QueryClient();
 
@@ -24,25 +25,27 @@ function AppContent() {
             <ToastProvider />
             <QueryClientProvider client={queryClient}>
                 <HealthCheckProvider>
-                    <Routes>
-                        <Route path="/" element={<Home />} />
-                        <Route element={<AuthLayout />}>
-                            <Route path="/login" element={<Login />} />
-                        </Route>
-                        <Route path="backoffice">
-                            <Route element={<AppLayout />}>
-                                <Route path="" index element={<ModuleSelection />} />
+                    <CurrentUserProvider>
+                        <Routes>
+                            <Route path="/" element={<Home />} />
+                            <Route element={<AuthLayout />}>
+                                <Route path="/login" element={<Login />} />
                             </Route>
+                            <Route path="backoffice">
+                                <Route element={<AppLayout />}>
+                                    <Route path="" index element={<ModuleSelection />} />
+                                </Route>
 
-                            <Route element={<DashboardLayout />}>
-                                <Route path="profile" element={<ProfileEdit />} />
-                                {MyWorkspaceRoutes()}
-                                {SystemRoutes()}
-                                {LabMonitorRoutes()}
-                                {ChatRoutes()}
+                                <Route element={<DashboardLayout />}>
+                                    <Route path="profile" element={<ProfileEdit />} />
+                                    {MyWorkspaceRoutes()}
+                                    {SystemRoutes()}
+                                    {LabMonitorRoutes()}
+                                    {ChatRoutes()}
+                                </Route>
                             </Route>
-                        </Route>
-                    </Routes>
+                        </Routes>
+                    </CurrentUserProvider>
                 </HealthCheckProvider>
             </QueryClientProvider>
         </HeroUIProvider >

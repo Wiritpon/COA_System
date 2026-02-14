@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { moduleMenus } from '../config/moduleMenus'
-import { ModuleMenu } from '../common/menu'
+import { ModuleMenu } from '../../modules/config/domains/entities/menu.entity'
 
 interface AppModuleState {
     currentModuleKey: string

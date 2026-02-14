@@ -1,19 +1,17 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence, Variants } from "framer-motion";
+import { Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Tooltip } from "@heroui/react";
+import { AnimatePresence, motion, Variants } from "framer-motion";
+import { useEffect, useState } from "react";
 import {
-    FiHome, FiLayout, FiSettings, FiChevronsLeft, FiChevronsRight, FiCommand,
-    FiChevronDown, FiLayers, FiActivity, FiBox,
-    FiBarChart2, FiUsers, FiLock, FiFileText, FiChevronRight,
-    FiMenu,
-    FiSidebar
+    FiChevronDown,
+    FiChevronRight
 } from "react-icons/fi";
-import { Button, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, Tooltip } from "@heroui/react";
-import { useSidebar } from "../../providers/SidebarProvider";
 import { useLocation, useNavigate } from "react-router";
+import { filterMenu } from "../../common/menu";
 import { moduleMenus } from "../../config/moduleMenus";
+import { useCurrentUser } from "../../providers/CurrentUserProvider";
+import { useSidebar } from "../../providers/SidebarProvider";
 import { useAppModuleStore } from "../../stores/useAppModuleStore";
-import { ModuleMenu } from "../../common/menu";
-import { FaAppStore, FaChevronRight, FaHamburger } from "react-icons/fa";
+import { ModuleMenu } from "../../../modules/config/domains/entities/menu.entity";
 
 const sidebarVariants: Variants = {
     open: {
@@ -186,18 +184,15 @@ export default function Sidebar() {
     const { isOpen, toggle } = useSidebar();
     const navigate = useNavigate();
     const { currentModuleKey, setModuleKey } = useAppModuleStore();
-    const currentItems = moduleMenus.find(m => m.key === currentModuleKey)?.children || moduleMenus[0].children;
+    const { permissions, roles } = useCurrentUser();
 
-    const renderDropdownMenus = (modules: any) => {
-        let data = modules.map((module: any) => {
-            return <DropdownItem key={module.key} startContent={<module.icon size={20} />}>
-                {module.name}
-            </DropdownItem>
-        })
+    const filteredModuleMenus = moduleMenus
+        .map(m => filterMenu(m, permissions, roles))
+        .filter((m): m is ModuleMenu => m !== null);
 
+    const activeModule = filteredModuleMenus.find(m => m.key === currentModuleKey) || filteredModuleMenus[0];
+    const currentItems = activeModule?.children || [];
 
-        return [...data];
-    }
     return (
         <motion.aside
             initial="closed"
@@ -213,7 +208,7 @@ export default function Sidebar() {
                             <div className="text-blue-600 flex-shrink-0">
                                 {
                                     (() => {
-                                        const Icon = moduleMenus.find(m => m.key === currentModuleKey)?.icon;
+                                        const Icon = activeModule?.icon;
                                         return Icon ? <Icon size={20} /> : null;
                                     })()
                                 }
@@ -227,7 +222,7 @@ export default function Sidebar() {
                                         className="flex items-center flex-1 ml-3 overflow-hidden"
                                     >
                                         <span className="font-bold text-lg whitespace-nowrap flex-1 text-left">
-                                            {moduleMenus.find(m => m.key === currentModuleKey)?.name}
+                                            {activeModule?.name || "Select Module"}
                                         </span>
                                         <div className="text-gray-400">
                                             <FiChevronDown size={16} />
@@ -241,7 +236,7 @@ export default function Sidebar() {
                     <DropdownMenu
                         aria-label="Module Actions"
                         onAction={(key) => {
-                            const mod = moduleMenus.find(m => m.key === key);
+                            const mod = filteredModuleMenus.find(m => m.key === key);
                             if (mod) {
                                 const targetPath = mod.children?.[0]?.route || mod.route || "/backoffice";
                                 setModuleKey(mod.key);
@@ -250,9 +245,13 @@ export default function Sidebar() {
                         }}
                         selectedKeys={new Set([currentModuleKey])}
                         selectionMode="single"
-                        items={renderDropdownMenus(moduleMenus)}
+                        items={filteredModuleMenus}
                     >
-                        {(module) => module}
+                        {(module: ModuleMenu) => (
+                            <DropdownItem key={module.key} startContent={<module.icon size={20} />}>
+                                {module.name}
+                            </DropdownItem>
+                        )}
                     </DropdownMenu>
                 </Dropdown>
             </div>
@@ -260,7 +259,7 @@ export default function Sidebar() {
             <div className="flex flex-col flex-1 py-3 px-1 overflow-y-auto no-scrollbar">
                 <nav className="w-full">
                     <ul className="flex flex-col gap-0 p-0 list-none">
-                        {currentItems && currentItems.map((item) => (
+                        {currentItems.map((item) => (
                             <SidebarItem key={item.key} item={item} isOpen={isOpen} />
                         ))}
                     </ul>

@@ -1,5 +1,5 @@
 import { FiActivity, FiBox, FiDatabase, FiMail } from "react-icons/fi";
-import { ModuleMenu } from "../../../common/menu";
+import { ModuleMenu } from "../../../../modules/config/domains/entities/menu.entity";
 
 export default function LabMonitorMenu(): ModuleMenu {
     return {

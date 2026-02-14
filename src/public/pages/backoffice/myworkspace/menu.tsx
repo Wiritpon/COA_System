@@ -1,5 +1,5 @@
-import { FiUser, FiSettings, FiGrid } from "react-icons/fi";
-import { ModuleMenu } from "../../../common/menu";
+import { FiGrid, FiUser } from "react-icons/fi";
+import { ModuleMenu } from "../../../../modules/config/domains/entities/menu.entity";
 
 export default function MyWorkspaceMenu(): ModuleMenu {
     return {
