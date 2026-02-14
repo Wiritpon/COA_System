@@ -34,6 +34,13 @@ export const SocialAuthHttp = new Elysia({
         path: '/'
     }
 })
+    .get("/providers", async () => {
+        const providers = await socialProviderRepo.findAllActive();
+        return providers.map(p => ({
+            provider: p.provider,
+            name: p.name
+        }));
+    })
     .get("/:provider/login", async ({ params: { provider }, set, cookie: { oauth_state, oauth_code_verifier } }) => {
         const state = generateState();
         const codeVerifier = generateCodeVerifier();

@@ -1,5 +1,6 @@
 import { ISocialProviderRepository } from "../../persistents/pg/repositories/social_provider.pg.repository";
 import { SocialProviderEntity } from "../../domains/entities/social_provider.entity";
+import { TPaginateQuery } from "../../../../common/types";
 
 export const CreateSocialProvider = (socialProviderRepo: ISocialProviderRepository) => async (provider: SocialProviderEntity) => {
     return await socialProviderRepo.create(provider);
@@ -23,4 +24,8 @@ export const GetActiveSocialProviders = (socialProviderRepo: ISocialProviderRepo
 
 export const GetAllSocialProviders = (socialProviderRepo: ISocialProviderRepository) => async () => {
     return await socialProviderRepo.findAll();
+};
+
+export const PaginateSocialProviders = (socialProviderRepo: ISocialProviderRepository) => async (query: TPaginateQuery<SocialProviderEntity>) => {
+    return await socialProviderRepo.paginate(query);
 };

@@ -1,7 +1,8 @@
 import { Elysia, t } from "elysia";
-import { CreateSocialProvider, DeleteSocialProvider, GetActiveSocialProviders, GetAllSocialProviders, GetSocialProvider, UpdateSocialProvider } from "../usecases/social_provider.usecase";
+import { CreateSocialProvider, DeleteSocialProvider, GetActiveSocialProviders, GetAllSocialProviders, GetSocialProvider, PaginateSocialProviders, UpdateSocialProvider } from "../usecases/social_provider.usecase";
 import { ConfigIoC } from "../../ioc";
 import { SocialProviderEntity } from "../../domains/entities/social_provider.entity";
+import { PaginateQueryDto } from "../../../../common/types";
 
 // Setup Dependencies
 const socialProviderRepo = ConfigIoC.decorator.socialProviderRepository as any; // Cast to any or helper type if needed to avoid deep type issues temporarily
@@ -10,30 +11,30 @@ const updateProvider = UpdateSocialProvider(socialProviderRepo);
 const deleteProvider = DeleteSocialProvider(socialProviderRepo);
 const getProvider = GetSocialProvider(socialProviderRepo);
 const getAllProviders = GetAllSocialProviders(socialProviderRepo);
+const paginateProviders = PaginateSocialProviders(socialProviderRepo);
 
 export const socialProviderHttp = new Elysia({ prefix: "/config/social-providers" })
     .get("/", async () => {
-        const providers = await getAllProviders();
-        return {
-            status: 200,
-            data: providers
-        }
+        return await getAllProviders();
     })
-    .get("/:id", async ({ params: { id } }) => {
+    .post("/filter", async ({ body }) => {
+        const result = await paginateProviders(body as any);
+        return result;
+    }, {
+        body: PaginateQueryDto
+    })
+    .get("/:id", async ({ params: { id }, set }) => {
         const provider = await getProvider(parseInt(id));
-        if (!provider) return { status: 404, message: "Provider not found" };
-        return {
-            status: 200,
-            data: provider
+        if (!provider) {
+            set.status = 404;
+            return "Provider not found";
         }
+        return provider;
     })
-    .post("/", async ({ body }) => {
+    .post("/", async ({ body, set }) => {
         const newProvider = await createProvider(body as SocialProviderEntity);
-        return {
-            status: 201,
-            data: newProvider,
-            message: "Provider created successfully"
-        }
+        set.status = 201;
+        return newProvider;
     }, {
         body: t.Object({
             provider: t.String(),
@@ -47,11 +48,7 @@ export const socialProviderHttp = new Elysia({ prefix: "/config/social-providers
     })
     .put("/:id", async ({ params: { id }, body }) => {
         const updated = await updateProvider({ ...body, id: parseInt(id) } as SocialProviderEntity);
-        return {
-            status: 200,
-            data: updated,
-            message: "Provider updated successfully"
-        }
+        return updated;
     }, {
         body: t.Object({
             provider: t.Optional(t.String()),
@@ -65,8 +62,5 @@ export const socialProviderHttp = new Elysia({ prefix: "/config/social-providers
     })
     .delete("/:id", async ({ params: { id } }) => {
         await deleteProvider(parseInt(id));
-        return {
-            status: 200,
-            message: "Provider deleted successfully"
-        }
+        return { message: "Provider deleted successfully" };
     });

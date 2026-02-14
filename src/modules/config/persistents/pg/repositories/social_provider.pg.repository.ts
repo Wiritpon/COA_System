@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm";
 import { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import { SocialProviderEntity } from "../../../domains/entities/social_provider.entity";
 import { socialProvidersTable } from "../schema/social_provider.pg.schema";
+import { TPaginateQuery, TPaginateResult } from "../../../../../common/types";
+import { pgPaginateFunction } from "../../../../../common/repositories/generic.pg.repository";
 
 export interface ISocialProviderRepository {
     create(provider: SocialProviderEntity): Promise<SocialProviderEntity | null>;
@@ -11,6 +13,7 @@ export interface ISocialProviderRepository {
     findByProvider(provider: string): Promise<SocialProviderEntity | null>;
     findAllActive(): Promise<SocialProviderEntity[]>;
     findAll(): Promise<SocialProviderEntity[]>;
+    paginate(query: TPaginateQuery<SocialProviderEntity>): Promise<TPaginateResult<SocialProviderEntity>>;
 }
 
 export const SocialProviderPgRepository = (db: PostgresJsDatabase): ISocialProviderRepository => {
@@ -53,6 +56,9 @@ export const SocialProviderPgRepository = (db: PostgresJsDatabase): ISocialProvi
         async findAll() {
             const result = await db.select().from(socialProvidersTable);
             return result as SocialProviderEntity[];
+        },
+        async paginate(query: TPaginateQuery<SocialProviderEntity>) {
+            return pgPaginateFunction(db, socialProvidersTable, query);
         }
     };
 };

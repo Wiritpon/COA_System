@@ -1,72 +1,64 @@
-import { BreadcrumbItem, Breadcrumbs, Button, Chip, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow, Tooltip, User } from "@heroui/react";
-import { useQuery } from "@tanstack/react-query";
+import { BreadcrumbItem, Breadcrumbs, Button, Chip, Tooltip } from "@heroui/react";
 import { useNavigate } from "react-router";
 import { client } from "../../../../../client";
 import { PageContainer } from "../../../../components/PageContainer";
 import { SocialProviderEntity } from "../../../../../modules/config/domains/entities/social_provider.entity";
-
-const columns = [
-    { name: "PROVIDER", uid: "provider" },
-    { name: "NAME", uid: "name" },
-    { name: "CLIENT ID", uid: "clientId" },
-    { name: "STATUS", uid: "status" },
-    { name: "ACTIONS", uid: "actions" },
-];
+import { EntityColumn, GenericDataTable } from "../../../../components/Datatables/zzbyDatatable";
+import { FilterFormDefs } from "../../../../components/Datatables/filterForm";
+import { TFilterOperator, TPaginateQueryForm, TSortOrder } from "../../../../../common/types";
 
 export default function SocialProviderIndex() {
     const navigate = useNavigate();
 
-    const { data, isLoading } = useQuery({
-        queryKey: ["social-providers"],
-        queryFn: async () => {
-            const res = await client.api.config["social-providers"].get();
-            if (res.error) throw res.error;
-            return res.data;
-        }
-    });
+    const providerColDefs: EntityColumn<SocialProviderEntity>[] = [
+        {
+            key: "provider",
+            header: "Provider",
+            meta: { isTitle: true },
+            cell: (info) => <span className="font-bold text-sm capitalize">{info.getValue()}</span>,
+        },
+        {
+            key: "name",
+            header: "Name",
+            cell: (info) => <span className="text-sm">{info.getValue()}</span>,
+        },
+        {
+            key: "clientId",
+            header: "Client ID",
+            cell: (info) => <span className="text-sm text-default-400 font-mono">{info.getValue()}</span>,
+        },
+        {
+            key: "isActive",
+            header: "Status",
+            cell: (info) => (
+                <Chip className="capitalize" color={info.getValue() ? "success" : "danger"} size="sm" variant="flat">
+                    {info.getValue() ? "Active" : "Inactive"}
+                </Chip>
+            ),
+        },
+    ];
 
-    const renderCell = (provider: SocialProviderEntity, columnKey: React.Key) => {
-        const cellValue = provider[columnKey as keyof SocialProviderEntity];
-
-        switch (columnKey) {
-            case "provider":
-                return (
-                    <div className="flex flex-col">
-                        <p className="text-bold text-sm capitalize">{provider.provider}</p>
-                    </div>
-                );
-            case "name":
-                return (
-                    <div className="flex flex-col">
-                        <p className="text-bold text-sm capitalize">{provider.name}</p>
-                    </div>
-                );
-            case "clientId":
-                return (
-                    <div className="flex flex-col">
-                        <p className="text-bold text-sm text-default-400">{provider.clientId}</p>
-                    </div>
-                );
-            case "status":
-                return (
-                    <Chip className="capitalize" color={provider.isActive ? "success" : "danger"} size="sm" variant="flat">
-                        {provider.isActive ? "Active" : "Inactive"}
-                    </Chip>
-                );
-            case "actions":
-                return (
-                    <div className="relative flex items-center gap-2">
-                        <Tooltip content="Edit provider">
-                            <span className="text-lg text-default-400 cursor-pointer active:opacity-50" onClick={() => navigate(`/backoffice/system/config/social-providers/${provider.id}`)}>
-                                <i className="fa-solid fa-pen-to-square"></i> Edit
-                            </span>
-                        </Tooltip>
-                    </div>
-                );
-            default:
-                return cellValue as React.ReactNode;
-        }
+    const defaultFilter: TPaginateQueryForm<SocialProviderEntity> = {
+        page: 1,
+        limit: 20,
+        withAudit: true,
+        filter: {
+            keyword: {
+                key: 'provider|name' as keyof SocialProviderEntity,
+                operator: 'ilike' as TFilterOperator,
+                value: ''
+            },
+        },
+        sort: [{ key: 'id', order: 'asc' as TSortOrder }]
     };
+
+    const filterForm: FilterFormDefs[] = [
+        {
+            widget: 'text',
+            label: 'Search Provider',
+            name: 'keyword'
+        }
+    ];
 
     return (
         <PageContainer>
@@ -83,22 +75,14 @@ export default function SocialProviderIndex() {
                 </Button>
             </div>
 
-            <Table aria-label="Example table with custom cells">
-                <TableHeader columns={columns}>
-                    {(column) => (
-                        <TableColumn key={column.uid} align={column.uid === "actions" ? "center" : "start"}>
-                            {column.name}
-                        </TableColumn>
-                    )}
-                </TableHeader>
-                <TableBody items={data?.data || []} emptyContent={"No rows to display."} isLoading={isLoading}>
-                    {(item: SocialProviderEntity) => (
-                        <TableRow key={item.id}>
-                            {(columnKey) => <TableCell>{renderCell(item, columnKey)}</TableCell>}
-                        </TableRow>
-                    )}
-                </TableBody>
-            </Table>
+            <GenericDataTable<SocialProviderEntity>
+                queryKey={['social-providers']}
+                queryFn={client.api.config["social-providers"].filter.post}
+                viewRoute="/backoffice/system/config/social-providers/:id"
+                colDefs={providerColDefs}
+                defaultFilter={defaultFilter}
+                filterFormDefs={filterForm}
+            />
         </PageContainer>
     );
 }

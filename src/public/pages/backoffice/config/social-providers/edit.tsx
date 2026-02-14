@@ -145,7 +145,7 @@ export default function SocialProviderEdit() {
             throw itemQuery.error;
         }
 
-        if (!itemQuery.data?.data) {
+        if (!itemQuery.data) {
             return (
                 <div className="p-3">
                     <div className="mb-4">Provider not found</div>
@@ -156,7 +156,7 @@ export default function SocialProviderEdit() {
             );
         }
 
-        const providerData = itemQuery.data.data as SocialProviderEntity;
+        const providerData = itemQuery.data as SocialProviderEntity;
 
         formProps = {
             mode: mode,
@@ -165,17 +165,22 @@ export default function SocialProviderEdit() {
                 // We don't strictly use the DTO validators here because of 'scopes' transformation
                 // But we can validate the other fields if needed. For now, rely on form validation.
             },
-            apiSubmit: (value: any) => {
+            apiSubmit: async (value: any) => {
                 const payload = {
                     ...value,
                     scopes: value.scopes.split(',').map((s: string) => s.trim()).filter(Boolean),
                     id: parseInt(id)
                 };
-                return fetcher("/api/config/social-providers/:id", {
+                const res = await fetcher("/api/config/social-providers/:id", {
                     method: "PUT",
                     body: payload,
                     params: { id: id! },
                 });
+                return {
+                    status: res.status,
+                    data: res.data,
+                    error: res.error
+                }
             },
             entityName: entityName,
             queryKey: queryKey,
@@ -189,15 +194,20 @@ export default function SocialProviderEdit() {
             validators: {
                 // Relaxed validation on frontend for scopes string -> array
             },
-            apiSubmit: (value: any) => {
+            apiSubmit: async (value: any) => {
                 const payload = {
                     ...value,
                     scopes: value.scopes.split(',').map((s: string) => s.trim()).filter(Boolean)
                 };
-                return fetcher("/api/config/social-providers", {
+                const res = await fetcher("/api/config/social-providers", {
                     method: "POST",
                     body: payload,
                 });
+                return {
+                    status: res.status,
+                    data: res.data,
+                    error: res.error
+                }
             },
             entityName: entityName,
             queryKey: queryKey,
@@ -213,7 +223,7 @@ export default function SocialProviderEdit() {
                 <PageContainer>
                     <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
                         <div>
-                            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">{mode === "CREATE" ? "Create Provider" : `Edit Provider: ${itemQuery.data?.data?.provider}`} </h1>
+                            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">{mode === "CREATE" ? "Create Provider" : `Edit Provider: ${(itemQuery.data as SocialProviderEntity)?.provider}`} </h1>
                             <Breadcrumbs size="sm" className="mt-1.5">
                                 <BreadcrumbItem href="/backoffice/system">System</BreadcrumbItem>
                                 <BreadcrumbItem href="/backoffice/system/config/social-providers">Social Providers</BreadcrumbItem>
