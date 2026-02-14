@@ -1,43 +1,65 @@
 import { ModuleMenu } from "../../modules/config/domains/entities/menu.entity";
+
 /**
- * Filter a menu item and its children based on permissions and roles.
+ * Filter visible menus based on user permissions, roles, and enabled modules.
+ * This function handles both top-level module visibility and recursive permission checks.
  */
-export function filterMenu(menu: ModuleMenu, permissions: readonly string[], roles: readonly string[]): ModuleMenu | null {
-    const isSuperAdmin = roles.includes("superadmin");
+export function filterVisibleMenus(
+    menus: ModuleMenu[],
+    userPermissions: readonly string[],
+    userRoles: readonly string[],
+    enabledModules: readonly string[]
+): ModuleMenu[] {
+    const isSuperAdmin = userRoles.includes("superadmin") || userRoles.includes("admin");
 
-    // Check permissions defined on the menu item
-    // If menu.permissions is undefined/empty, we assume it DOES NOT require permission (open to all), 
-    // UNLESS logic dictates otherwise. Here: undefined = open.
-    const hasPermission = !menu.permissions || menu.permissions.length === 0 || menu.permissions.includes("self") || menu.permissions.some(p => permissions.includes(p));
-    const hasRole = !menu.roles || menu.roles.length === 0 || menu.roles.some(r => roles.includes(r));
+    // Helper to check if a root-level module is enabled for the user
+    const isRootModuleEnabled = (menu: ModuleMenu) => {
+        if (isSuperAdmin) return true;
+        // Always allow if 'self' permission is present (e.g. My Workspace)
+        if (menu.permissions?.includes("self")) return true;
+        // Check if module key is in user's enabled modules list
+        return enabledModules.includes(menu.key);
+    };
 
-    // If not superadmin and fails permission checks
-    if (!isSuperAdmin && (!hasPermission || !hasRole)) {
-        return null;
-    }
+    // Recursive function to filter menu items based on permissions and roles
+    const filterItem = (menu: ModuleMenu): ModuleMenu | null => {
+        // 1. Permission Check
+        const hasPermission =
+            !menu.permissions ||
+            menu.permissions.length === 0 ||
+            menu.permissions.includes("self") ||
+            (isSuperAdmin ? true : menu.permissions.some(p => userPermissions.includes(p)));
 
-    // Process children recursively
-    if (menu.children) {
-        const filteredChildren = menu.children
-            .map(c => filterMenu(c, permissions, roles))
-            .filter((c): c is ModuleMenu => c !== null);
+        // 2. Role Check
+        const hasRole =
+            !menu.roles ||
+            menu.roles.length === 0 ||
+            (isSuperAdmin ? true : menu.roles.some(r => userRoles.includes(r)));
 
-        // If the menu item has NO route and NO children left, it should be hidden
-        // This handles empty groupings
-        if (!menu.route && filteredChildren.length === 0) {
+        if (!hasPermission || !hasRole) {
             return null;
         }
 
-        return { ...menu, children: filteredChildren };
-    }
+        // 3. Process Children Recursively
+        if (menu.children) {
+            const filteredChildren = menu.children
+                .map(child => filterItem(child))
+                .filter((child): child is ModuleMenu => child !== null);
 
-    return menu;
-}
+            // If a parent item has no route and no visible children, hide it
+            // (e.g. a category with all items hidden)
+            if (!menu.route && filteredChildren.length === 0) {
+                return null;
+            }
 
-export function filterMenuByModule(menu: ModuleMenu[], roles: readonly string[], modules: readonly string[]): ModuleMenu[] {
-    if (roles.includes("superadmin") || roles.includes("admin")) {
+            return { ...menu, children: filteredChildren };
+        }
+
         return menu;
-    }
-    let filterMenus = menu.filter(m => m.permissions?.includes("self") || modules.includes(m.key));
-    return filterMenus;
+    };
+
+    return menus
+        .filter(menu => isRootModuleEnabled(menu)) // First filter root modules
+        .map(menu => filterItem(menu))             // Then filter contents recursively
+        .filter((menu): menu is ModuleMenu => menu !== null);
 }
