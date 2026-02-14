@@ -5,15 +5,18 @@ import Login from "./pages/Login";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import DashboardLayout from "./layouts/DashboardLayout";
 import ModuleSelection from "./pages/backoffice/ModuleSelection";
-import SystemRoutes from "./pages/backoffice/system/routes";
-import LabMonitorRoutes from "./pages/backoffice/labmonitor/routes";
-import MyWorkspaceRoutes from "./pages/backoffice/myworkspace/routes";
-import ChatRoutes from "./pages/backoffice/chat/routes";
-import ProfileEdit from "./pages/backoffice/profile";
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
 import { HealthCheckProvider } from "./providers/HealthCheckProvider";
 import AppLayout from "./layouts/AppLayout";
 import { CurrentUserProvider } from "./providers/CurrentUserProvider";
+
+// Import Module Metas
+import { CoreMeta } from "../modules/core/module.meta";
+import { ConfigMeta } from "../modules/config/module.meta";
+import { LabMonitorMeta } from "../modules/labmonitor/module.meta";
+import { AIMeta } from "../modules/ai/module.meta";
+
+import ProfileEdit from "./pages/backoffice/profile";
 
 const queryClient = new QueryClient();
 
@@ -38,10 +41,10 @@ function AppContent() {
 
                                 <Route element={<DashboardLayout />}>
                                     <Route path="profile" element={<ProfileEdit />} />
-                                    {MyWorkspaceRoutes()}
-                                    {SystemRoutes()}
-                                    {LabMonitorRoutes()}
-                                    {ChatRoutes()}
+                                    {CoreMeta.routes && CoreMeta.routes()}
+                                    {ConfigMeta.routes && ConfigMeta.routes()}
+                                    {LabMonitorMeta.routes && LabMonitorMeta.routes()}
+                                    {AIMeta.routes && AIMeta.routes()}
                                 </Route>
                             </Route>
                         </Routes>

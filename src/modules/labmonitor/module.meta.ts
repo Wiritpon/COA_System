@@ -1,6 +1,7 @@
 import { FiActivity, FiBox, FiDatabase, FiMail } from "react-icons/fi";
 import { IModuleMeta } from "../config/domains/entities/module.meta";
 import { LabmonitorPermissions } from "./domains/permissions";
+import LabMonitorRoutes from "../../public/pages/backoffice/labmonitor/routes";
 
 /**
  * Metadata for the Lab Monitor module.
@@ -65,5 +66,6 @@ export const LabMonitorMeta: IModuleMeta = {
                 ]
             }
         ]
-    })
+    }),
+    routes: LabMonitorRoutes
 };

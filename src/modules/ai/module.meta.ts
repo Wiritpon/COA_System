@@ -1,5 +1,6 @@
 import { FiMessageSquare } from "react-icons/fi";
 import { IModuleMeta } from "../config/domains/entities/module.meta";
+import ChatRoutes from "../../public/pages/backoffice/chat/routes";
 
 export const AIMeta: IModuleMeta = {
     key: "chat",
@@ -21,5 +22,6 @@ export const AIMeta: IModuleMeta = {
                 description: "Chat with AI Assistant"
             }
         ]
-    })
+    }),
+    routes: ChatRoutes
 };

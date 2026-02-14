@@ -2,6 +2,7 @@ import { FiActivity, FiBarChart2, FiBox, FiKey, FiMail, FiSettings, FiShield, Fi
 import ConfigPermissions from "./domains/permissions/config.permissions";
 import { IModuleMeta } from "./domains/entities/module.meta";
 import { CorePermissions } from "../core/domains/permissions";
+import SystemRoutes from "../../public/pages/backoffice/system/routes";
 
 /**
  * Metadata for the Config/System module.
@@ -83,5 +84,6 @@ export const ConfigMeta: IModuleMeta = {
                 ]
             }
         ]
-    })
+    }),
+    routes: SystemRoutes
 };

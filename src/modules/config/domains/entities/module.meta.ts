@@ -1,4 +1,5 @@
 import { ModuleMenu } from "./menu.entity";
+import React from "react";
 
 /**
  * Module metadata definition for module registry.
@@ -29,9 +30,15 @@ export interface IModuleMeta {
      */
     permissions?: Record<string, string>;
 
-    /** 
+    /**
      * Function to return the menu structure for this module.
      * This decouples the menu definition slightly, allowing for dynamic generation if needed.
      */
     menu: () => ModuleMenu;
+
+    /**
+     * Optional React Routes for the module.
+     * This allows the module to define its own routing structure.
+     */
+    routes?: () => React.ReactNode;
 }

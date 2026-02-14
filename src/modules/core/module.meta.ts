@@ -1,6 +1,7 @@
 import { FiGrid, FiUser } from "react-icons/fi";
 import { IModuleMeta } from "../config/domains/entities/module.meta";
 import { CorePermissions } from "./domains/permissions";
+import MyWorkspaceRoutes from "../../public/pages/backoffice/myworkspace/routes";
 
 export const CoreMeta: IModuleMeta = {
     key: "myworkspace",
@@ -28,5 +29,6 @@ export const CoreMeta: IModuleMeta = {
             }
         ],
         permissions: ['self'],
-    })
+    }),
+    routes: MyWorkspaceRoutes
 };
