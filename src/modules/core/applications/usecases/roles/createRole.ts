@@ -17,11 +17,10 @@ import { CorePermissions } from "../../../domains/permissions";
 
 interface CreateRoleProps {
     dto: RoleCreateDto
-    userId?: number
     context: UsecaseContext
 }
 
-export const CreateRole = ({ roleRepository }: CreateRoleDeps) => async ({ dto, userId, context }: CreateRoleProps) => {
+export const CreateRole = ({ roleRepository }: CreateRoleDeps) => async ({ dto, context }: CreateRoleProps) => {
 
     const guard = createGuard(context)
     guard.ensure(CorePermissions.RolesCreate)
@@ -39,7 +38,7 @@ export const CreateRole = ({ roleRepository }: CreateRoleDeps) => async ({ dto, 
             throw new BusinessValidationError(issues);
         }
 
-        const role = await roleRepository.create({ entity: dto, transaction, userId })
+        const role = await roleRepository.create({ entity: dto, transaction, userId: context.user?.id })
         return RoleResponseDto.parse(role)
     })
 }
@@ -53,11 +52,10 @@ interface CreateRoleWithPermissionsDeps {
 
 interface CreateRoleWithPermissionsProps {
     dto: RoleWithPermissionsCreateDto
-    userId?: number
     context: UsecaseContext
 }
 
-export const CreateRoleWithPermissions = ({ roleRepository, permissionRoleRepository, roleModuleRepository }: CreateRoleWithPermissionsDeps) => async ({ dto, userId, context }: CreateRoleWithPermissionsProps) => {
+export const CreateRoleWithPermissions = ({ roleRepository, permissionRoleRepository, roleModuleRepository }: CreateRoleWithPermissionsDeps) => async ({ dto, context }: CreateRoleWithPermissionsProps) => {
 
     const guard = createGuard(context)
     guard.ensure(CorePermissions.RolesCreate)
@@ -74,7 +72,7 @@ export const CreateRoleWithPermissions = ({ roleRepository, permissionRoleReposi
         if (issues.length > 0) {
             throw new BusinessValidationError(issues);
         }
-        const role = await roleRepository.create({ entity: dto, transaction, userId })
+        const role = await roleRepository.create({ entity: dto, transaction, userId: context.user?.id })
         let permission = [] as PermissionEntity[]
         if (dto.permissions.length > 0) {
             permission = await permissionRoleRepository.syncPermissions({ id: role.id, permissions: dto.permissions, transaction })

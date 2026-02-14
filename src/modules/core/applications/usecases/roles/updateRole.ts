@@ -18,11 +18,10 @@ interface UpdateRoleDeps {
 interface UpdateRoleProps {
     id: number
     dto: RoleUpdateDto
-    userId?: number
     context: UsecaseContext
 }
 
-export const UpdateRole = ({ roleRepository }: UpdateRoleDeps) => async ({ id, dto, userId, context }: UpdateRoleProps) => {
+export const UpdateRole = ({ roleRepository }: UpdateRoleDeps) => async ({ id, dto, context }: UpdateRoleProps) => {
     const guard = createGuard(context)
     guard.ensure(CorePermissions.RolesUpdate)
 
@@ -43,7 +42,7 @@ export const UpdateRole = ({ roleRepository }: UpdateRoleDeps) => async ({ id, d
     return await roleRepository.transaction(async (transaction) => {
         await validateGuard(transaction)
 
-        const role = await roleRepository.update({ id, entity: dto, transaction, userId })
+        const role = await roleRepository.update({ id, entity: dto, transaction, userId: context.user?.id })
         return RoleResponseDto.parse(role)
     })
 }
@@ -57,11 +56,10 @@ interface UpdateRoleWithPermissionsDeps {
 interface UpdateRoleWithPermissionsProps {
     id: number
     dto: RoleWithPermissionsUpdateDto
-    userId?: number
     context: UsecaseContext
 }
 
-export const UpdateRoleWithPermissions = ({ roleRepository, permissionRoleRepository, roleModuleRepository }: UpdateRoleWithPermissionsDeps) => async ({ id, dto, userId, context }: UpdateRoleWithPermissionsProps) => {
+export const UpdateRoleWithPermissions = ({ roleRepository, permissionRoleRepository, roleModuleRepository }: UpdateRoleWithPermissionsDeps) => async ({ id, dto, context }: UpdateRoleWithPermissionsProps) => {
     const guard = createGuard(context)
     guard.ensure(CorePermissions.RolesUpdate)
     const issues = [] as z.core.$ZodSuperRefineIssue[]
@@ -80,7 +78,7 @@ export const UpdateRoleWithPermissions = ({ roleRepository, permissionRoleReposi
 
     return await roleRepository.transaction(async (transaction) => {
         await validateGuard(transaction)
-        const role = await roleRepository.update({ id, entity: dto, transaction, userId })
+        const role = await roleRepository.update({ id, entity: dto, transaction, userId: context.user?.id })
 
         let permission: PermissionEntity[] = []
         if (dto.permissions) {

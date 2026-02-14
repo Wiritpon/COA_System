@@ -21,11 +21,10 @@ import { CorePermissions } from "../../../domains/permissions";
 interface CreateUserProps {
     userCreateDto: UserCreateDto
     transaction?: AnyTransaction
-    userId?: number
     context: UsecaseContext
 }
 
-export const CreateUser: TUsecase<CreateUserDeps, CreateUserProps, UserResponseDto> = ({ userRepository }: CreateUserDeps) => async ({ userCreateDto, userId, context }: CreateUserProps) => {
+export const CreateUser: TUsecase<CreateUserDeps, CreateUserProps, UserResponseDto> = ({ userRepository }: CreateUserDeps) => async ({ userCreateDto, context }: CreateUserProps) => {
 
     const guard = createGuard(context)
     guard.ensure(CorePermissions.UsersCreate)
@@ -54,7 +53,7 @@ export const CreateUser: TUsecase<CreateUserDeps, CreateUserProps, UserResponseD
 
 
         const { password_confirmation, ...userCreateEntity } = validate
-        const user = await userRepository.create({ entity: userCreateEntity, transaction, userId })
+        const user = await userRepository.create({ entity: userCreateEntity, transaction, userId: context.user?.id })
         return UserResponseDto.parse(user)
     })
 }
@@ -66,10 +65,9 @@ interface CreateUserWithSyncRolesDeps {
 }
 interface CreateUserWithSyncRolesProps {
     dto: UserCreateDtoWithRoles
-    userId?: number
     context: UsecaseContext
 }
-export const CreateUserWithSyncRoles = ({ userRepository, roleUserRepository }: CreateUserWithSyncRolesDeps) => async ({ dto, userId, context }: CreateUserWithSyncRolesProps) => {
+export const CreateUserWithSyncRoles = ({ userRepository, roleUserRepository }: CreateUserWithSyncRolesDeps) => async ({ dto, context }: CreateUserWithSyncRolesProps) => {
 
     const guard = createGuard(context)
     guard.ensure(CorePermissions.UsersCreate)
@@ -101,7 +99,7 @@ export const CreateUserWithSyncRoles = ({ userRepository, roleUserRepository }: 
         if (userCreateEntity.password) {
             userCreateEntity.password = await hashPassword(userCreateEntity.password)
         }
-        const user = await userRepository.create({ entity: userCreateEntity, transaction, userId })
+        const user = await userRepository.create({ entity: userCreateEntity, transaction, userId: context.user?.id })
 
         await roleUserRepository.syncRoles({ user_id: user.id, userSelectedRoles: dto.roles, transaction })
 

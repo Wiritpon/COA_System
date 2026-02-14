@@ -27,7 +27,6 @@ interface UpdateUserProps {
     id: UserEntity["id"],
     userUpdateDto: UserUpdateDto
     transaction?: AnyTransaction
-    userId?: number
     context: UsecaseContext
 }
 
@@ -35,12 +34,11 @@ interface UpdateUserWithRolesProps {
     id: UserEntity["id"],
     userUpdateDtoWithRoles: UserUpdateDtoWithRoles
     transaction?: AnyTransaction
-    userId?: number
     context: UsecaseContext
 }
 
 
-export const UpdateUserWithRoles = ({ userRepository, roleRepository, roleUserRepository }: UpdateUserDepsWithRoles) => async ({ id, userUpdateDtoWithRoles, userId, context }: UpdateUserWithRolesProps) => {
+export const UpdateUserWithRoles = ({ userRepository, roleRepository, roleUserRepository }: UpdateUserDepsWithRoles) => async ({ id, userUpdateDtoWithRoles, context }: UpdateUserWithRolesProps) => {
     const guard = createGuard(context)
     guard.ensure(CorePermissions.UsersUpdate)
 
@@ -80,7 +78,7 @@ export const UpdateUserWithRoles = ({ userRepository, roleRepository, roleUserRe
         } else {
             userUpdateDtoWithRoles.password = await hashPassword(userUpdateDtoWithRoles.password)
         }
-        const user = await userRepository.update({ id, entity: userUpdateDtoWithRoles, transaction, userId })
+        const user = await userRepository.update({ id, entity: userUpdateDtoWithRoles, transaction, userId: context.user?.id })
 
 
         const userSelectedRoles = userUpdateDtoWithRoles.roles ?? []
@@ -101,7 +99,7 @@ export const UpdateUserWithRoles = ({ userRepository, roleRepository, roleUserRe
     })
 }
 
-export const UpdateUser = ({ userRepository }: UpdateUserDeps) => async ({ id, userUpdateDto, userId, context }: UpdateUserProps) => {
+export const UpdateUser = ({ userRepository }: UpdateUserDeps) => async ({ id, userUpdateDto, context }: UpdateUserProps) => {
     const guard = createGuard(context)
     guard.ensure(CorePermissions.UsersUpdate)
 
@@ -137,7 +135,7 @@ export const UpdateUser = ({ userRepository }: UpdateUserDeps) => async ({ id, u
         } else {
             userUpdateDto.password = await hashPassword(userUpdateDto.password)
         }
-        const user = await userRepository.update({ id, entity: userUpdateDto, transaction, userId })
+        const user = await userRepository.update({ id, entity: userUpdateDto, transaction, userId: context.user?.id })
 
         return UserResponseDto.parse(user)
     })

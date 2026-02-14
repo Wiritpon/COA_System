@@ -70,7 +70,6 @@ export const UserHttp = new Elysia({
             logger.info({ action: 'create_user', target_email: body.email, performed_by: user?.email }, `Creating user ${body.email}`);
             const result = await createUser({
                 dto: body,
-                userId: user?.id,
                 context: { user, permissions: permissions as any || [] }
             })
             logger.info({ action: 'create_user_success', target_email: body.email, result_id: result.id }, `User ${body.email} created successfully`);
@@ -90,7 +89,6 @@ export const UserHttp = new Elysia({
                     password_confirmation: body.password_confirmation ?? '',
                     roles: body.roles
                 },
-                userId: user?.id,
                 context: { user, permissions: permissions as any || [] }
             })
             logger.info({ action: 'update_user_success', target_id: id }, `User ID ${id} updated successfully`);

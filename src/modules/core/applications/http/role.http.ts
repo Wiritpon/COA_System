@@ -66,7 +66,7 @@ export const RoleHttp = new Elysia({
         })
         .post("", async ({ body, createRole, user, permissions }) => {
             logger.info({ action: 'create_role', role_name: body.name, performed_by: user?.email }, `Creating role ${body.name}`);
-            const result = await createRole({ dto: body, userId: user?.id, context: { user, permissions: permissions as any || [] } })
+            const result = await createRole({ dto: body, context: { user, permissions: permissions as any || [] } })
             logger.info({ action: 'create_role_success', role_name: body.name, result_id: result.id }, `Role ${body.name} created successfully`);
             return result
         }, {
@@ -76,7 +76,7 @@ export const RoleHttp = new Elysia({
         .put(":id", async ({ params, body, updateRole, user, permissions }) => {
             const id = Number(params.id)
             logger.info({ action: 'update_role', target_id: id, role_name: body.name, performed_by: user?.email }, `Updating role ID ${id} (${body.name})`);
-            const result = await updateRole({ id, dto: body, userId: user?.id, context: { user, permissions: permissions as any || [] } })
+            const result = await updateRole({ id, dto: body, context: { user, permissions: permissions as any || [] } })
             logger.info({ action: 'update_role_success', target_id: id }, `Role ID ${id} updated successfully`);
             return result
         }, {
