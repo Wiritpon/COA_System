@@ -4,62 +4,45 @@ It will create new permissions if they don't exist and update existing permissio
 */
 
 import 'dotenv/config';
-import fs from 'fs';
-import path from 'path';
 import { SyncPermissions } from "../usecases/permissions/syncPermissions";
 import { CoreIoC } from '../../ioc';
+import { RegisteredModules } from "../../../registry";
 
 export async function main() {
 
-    const modulesDir = path.join(__dirname, '..', '..', '..');
     const allPermissions: string[] = [];
-    const modules = fs.readdirSync(modulesDir);
+    // Use RegisteredModules instead of file scanning for robustness
+    for (const mod of RegisteredModules) {
+        if (!mod.permissions) continue;
 
-    for (const moduleName of modules) {
-        const permissionsDir = path.join(modulesDir, moduleName, 'domains', 'permissions');
-        console.log(`Checking ${permissionsDir}`);
-        if (fs.existsSync(permissionsDir) && fs.statSync(permissionsDir).isDirectory()) {
-            const files = fs.readdirSync(permissionsDir).filter(f => f.endsWith('.ts'));
-            console.log(`Found files: ${files.join(', ')}`);
-            for (const file of files) {
-                const filePath = path.join(permissionsDir, file);
-                console.log(`Loading ${filePath}`);
-                let perms = require(filePath).default;
+        console.log(`Processing permissions for module: ${mod.name}`);
 
-                if (!perms) {
-                    // Try to find any export that looks like permissions
-                    const exports = require(filePath);
-                    const keys = Object.keys(exports);
-                    for (const key of keys) {
-                        if (key.endsWith('.permissions.ts')) {
-                            perms = exports[key];
-                            break;
-                        }
-                    }
-                }
-
-                if (Array.isArray(perms)) {
-                    console.log(`Added ${perms.length} permissions`);
-                    allPermissions.push(...perms);
-                } else if (typeof perms === 'object' && perms !== null) {
-                    const values = Object.values(perms) as string[];
-                    console.log(`Added ${values.length} permissions from object`);
-                    allPermissions.push(...values);
-                } else {
-                    console.log(`No default export array or object found in ${file}`);
-                }
-            }
+        let perms: string[] = [];
+        if (Array.isArray(mod.permissions)) {
+            perms = mod.permissions;
+        } else {
+            // It's a Record<string, string>, get values
+            perms = Object.values(mod.permissions);
         }
+
+        // Filter out pseudo-permissions
+        const cleanPerms = perms.filter(p => !['self', 'guest', 'anyone'].includes(p));
+
+        console.log(`  Found ${cleanPerms.length} permissions`);
+        allPermissions.push(...cleanPerms);
     }
 
-    console.log(`Found ${allPermissions.length} permissions across modules`)
+    console.log(`Found ${allPermissions.length} unique permissions across modules`);
+
+    // De-duplicate just in case
+    const uniquePermissions = [...new Set(allPermissions)];
 
     const syncPermissionsUsecase = SyncPermissions({
         permissionRepository: CoreIoC.decorator.permissionRepository
     })
 
     const result = await syncPermissionsUsecase({
-        permissions: allPermissions
+        permissions: uniquePermissions
     })
 
     if (result) {

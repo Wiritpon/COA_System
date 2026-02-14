@@ -11,10 +11,8 @@ import AppLayout from "./layouts/AppLayout";
 import { CurrentUserProvider } from "./providers/CurrentUserProvider";
 
 // Import Module Metas
-import { CoreMeta } from "../modules/core/module.meta";
-import { ConfigMeta } from "../modules/config/module.meta";
-import { LabMonitorMeta } from "../modules/labmonitor/module.meta";
-import { AIMeta } from "../modules/ai/module.meta";
+import { RegisteredModules } from "../modules/registry";
+import React from "react";
 
 import ProfileEdit from "./pages/backoffice/profile";
 
@@ -41,10 +39,13 @@ function AppContent() {
 
                                 <Route element={<DashboardLayout />}>
                                     <Route path="profile" element={<ProfileEdit />} />
-                                    {CoreMeta.routes && CoreMeta.routes()}
-                                    {ConfigMeta.routes && ConfigMeta.routes()}
-                                    {LabMonitorMeta.routes && LabMonitorMeta.routes()}
-                                    {AIMeta.routes && AIMeta.routes()}
+                                    {RegisteredModules.map((module) => (
+                                        (module.routes) ? (
+                                            <React.Fragment key={module.key}>
+                                                {module.routes()}
+                                            </React.Fragment>
+                                        ) : null
+                                    ))}
                                 </Route>
                             </Route>
                         </Routes>
