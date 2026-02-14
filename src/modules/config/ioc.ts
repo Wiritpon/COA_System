@@ -7,8 +7,11 @@ import { DeactivateAllModulesUsecase } from "./applications/usecases/module/deac
 import { GetActiveModulesUsecase } from "./applications/usecases/module/getActiveModules";
 import { SyncModulesUsecase } from "./applications/usecases/module/syncModule";
 
+import { SocialProviderPgRepository } from "./persistents/pg/repositories/social_provider.pg.repository";
+
 const configRepository = new ConfigPgRepository(pgClient);
 const moduleRepository = new ModulePgRepository(pgClient);
+const socialProviderRepository = SocialProviderPgRepository(pgClient);
 
 const activateModuleUsecase = ActivateModuleUsecase({ moduleRepository });
 const deactivateAllModulesUsecase = DeactivateAllModulesUsecase({ moduleRepository });
@@ -17,6 +20,7 @@ const syncModulesUsecase = SyncModulesUsecase({ moduleRepository });
 export const ConfigIoC = new Elysia()
     .decorate("configRepository", configRepository)
     .decorate("moduleRepository", moduleRepository)
+    .decorate("socialProviderRepository", socialProviderRepository)
     .decorate("activateModuleUsecase", activateModuleUsecase)
     .decorate("deactivateAllModulesUsecase", deactivateAllModulesUsecase)
     .decorate("getActiveModulesUsecase", getActiveModulesUsecase)

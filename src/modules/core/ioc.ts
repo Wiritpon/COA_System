@@ -8,6 +8,7 @@ import { RoleModulePgRepository } from "./persistents/pg/repositories/role_modul
 import { SessionPgRepository } from "./persistents/pg/repositories/session.pg.repository";
 import { UserPgRepository } from "./persistents/pg/repositories/user.pg.repository";
 import { GetSystemStatus } from "./applications/usecases/system/getSystemStatus";
+import { SocialAccountPgRepository } from "./persistents/pg/repositories/social_account.pg.repository";
 
 export const CoreIoC = new Elysia()
     .decorate("dbClient", pgClient)
@@ -18,6 +19,7 @@ export const CoreIoC = new Elysia()
     .decorate("permissionRepository", new PermissionPgRepository(pgClient))
     .decorate("permissionRoleRepository", new PermissionRolePgRepository(pgClient))
     .decorate("sessionRepository", new SessionPgRepository(pgClient))
+    .decorate("socialAccountRepository", SocialAccountPgRepository(pgClient))
     .decorate({
         getSystemStatus: GetSystemStatus({})
     });

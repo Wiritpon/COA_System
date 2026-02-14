@@ -9,6 +9,8 @@ import SystemIndex from "./SystemIndex";
 import SystemMonitorIndex from "./monitor";
 import ModuleIndex from "./modules";
 import SMTPConfig from "./config/smtp";
+import SocialProviderIndex from "../config/social-providers";
+import SocialProviderEdit from "../config/social-providers/edit";
 
 export default function SystemRoutes() {
 
@@ -31,6 +33,9 @@ export default function SystemRoutes() {
             <Route path="config">
                 <Route path="smtp" element={<SMTPConfig />} />
                 <Route path="modules" element={<ModuleIndex />} />
+                <Route path="social-providers" element={<SocialProviderIndex />} />
+                <Route path="social-providers/create" element={<SocialProviderEdit />} />
+                <Route path="social-providers/:id" element={<SocialProviderEdit />} />
             </Route>
         </Route>
     )

@@ -80,6 +80,13 @@ export const ConfigMeta: IModuleMeta = {
                         icon: FiBox,
                         route: "/backoffice/system/config/modules",
                         permissions: [ConfigPermissions.ModuleRead]
+                    },
+                    {
+                        key: "social-providers",
+                        name: "Social Providers",
+                        icon: FiUsers, // Or generic icon
+                        route: "/backoffice/system/config/social-providers",
+                        permissions: [ConfigPermissions.ConfigRead]
                     }
                 ]
             }
