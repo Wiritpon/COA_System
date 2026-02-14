@@ -12,9 +12,11 @@ interface PaginateEmailAlertLogProps extends TPaginateQuery<EmailAlertLogEntity>
     context: UsecaseContext;
 }
 
+import LabmonitorPermissions from "../../../domains/permissions";
+
 export const PaginateEmailAlertLog: TUsecase<PaginateEmailAlertLogDeps, PaginateEmailAlertLogProps, TPaginateResult<EmailAlertLogEntity>>
     = (deps) => async (props) => {
         const guard = createGuard(props.context);
-        guard.ensure("labmonitor:read");
+        guard.ensure(LabmonitorPermissions.Read);
         return await deps.emailAlertLogRepository.paginate({ query: props });
     };

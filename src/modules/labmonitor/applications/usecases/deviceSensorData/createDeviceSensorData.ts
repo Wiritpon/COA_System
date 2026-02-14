@@ -11,6 +11,7 @@ import { DeviceEntity } from "../../../domains/entities/device.entity";
 import { CalculateSensorDangerStatus } from "./checkSensorThreshold";
 import { UpdateSensorStatus } from "./updateSensorStatus";
 import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
+import LabmonitorPermissions from "../../../domains/permissions";
 
 interface CreateDeviceSensorDataDeps {
     deviceSensorDataRepository: IDeviceSensorDataRepository
@@ -26,7 +27,7 @@ interface CreateDeviceSensorDataProps {
 
 export const CreateDeviceSensorData: TUsecase<CreateDeviceSensorDataDeps, CreateDeviceSensorDataProps, DeviceSensorDataResponseDTO> = (deps: CreateDeviceSensorDataDeps) => async (props: CreateDeviceSensorDataProps) => {
     const guard = createGuard(props.context);
-    guard.ensure("labmonitor:write");
+    guard.ensure(LabmonitorPermissions.Write);
 
     const deivce = await deps.deviceRepository.findByName({ name: props.dto.device_name })
     if (!deivce) {

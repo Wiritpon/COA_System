@@ -12,9 +12,11 @@ interface PaginateDeviceSensorDataProps extends TPaginateQuery<DeviceSensorDataE
     context: UsecaseContext
 }
 
+import LabmonitorPermissions from "../../../domains/permissions";
+
 export const PaginateDeviceSensorData = (deps: PaginateDeviceSensorDataDeps) => async (props: PaginateDeviceSensorDataProps): Promise<TPaginateResult<DeviceSensorDataResponseDTO>> => {
     const guard = createGuard(props.context);
-    guard.ensure("labmonitor:read");
+    guard.ensure(LabmonitorPermissions.Read);
     const result = await deps.deviceSensorDataRepository.paginate({ query: props });
 
     return {

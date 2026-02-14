@@ -1,8 +1,8 @@
 import { BusinessValidationError } from "../../../../../common/errors";
 import { TUsecase } from "../../../../../common/types";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 import { IDeviceSensorDataRawRepository } from "../../../domains/repositories/device_sensor_data_raw.repository";
 import { DeviceSensorDataRawResponseDTO, DeviceSensorDataRawUpdateDTO } from "../../dtos/device_sensor_data_raw.dto";
-import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 import { IDeviceRepository } from "../../../domains/repositories/device.repository";
 
@@ -17,9 +17,11 @@ interface UpdateDeviceSensorDataRawProps {
     context: UsecaseContext
 }
 
+import LabmonitorPermissions from "../../../domains/permissions";
+
 export const UpdateDeviceSensorDataRaw: TUsecase<UpdateDeviceSensorDataRawDeps, UpdateDeviceSensorDataRawProps, DeviceSensorDataRawResponseDTO> = (deps: UpdateDeviceSensorDataRawDeps) => async (props: UpdateDeviceSensorDataRawProps) => {
     const guard = createGuard(props.context);
-    guard.ensure("labmonitor:write");
+    guard.ensure(LabmonitorPermissions.Write);
     const validated = await DeviceSensorDataRawUpdateDTO.parseAsync(props.dto);
 
     const existing = await deps.deviceSensorDataRawRepository.findById({ id: props.id });

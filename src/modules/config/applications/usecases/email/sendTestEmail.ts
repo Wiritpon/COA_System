@@ -12,10 +12,12 @@ interface SendTestEmailProps {
     context: UsecaseContext;
 }
 
+import ConfigPermissions from "../../../domains/permissions/config.permissions";
+
 export const SendTestEmail = ({ configRepository }: SendTestEmailDeps) => async (props: SendTestEmailProps) => {
     const { to, context } = props;
     const guard = createGuard(props.context);
-    guard.ensure("system-config:write");
+    guard.ensure(ConfigPermissions.ConfigWrite);
 
     const getSMTP = GetSMTPConfig({ configRepository });
     const smtpSettings = await getSMTP({ maskPassword: false, context });

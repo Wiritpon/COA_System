@@ -8,11 +8,17 @@ interface DeleteUserDeps {
     userRepository: IUserRepository
 }
 
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard"
+import { CorePermissions } from "../../../domains/permissions"
+
 interface DeleteUserProps {
     id: UserEntity['id']
+    context: UsecaseContext
 }
 
-export const DeleteUser = ({ userRepository }: DeleteUserDeps) => async ({ id }: DeleteUserProps) => {
+export const DeleteUser = ({ userRepository }: DeleteUserDeps) => async ({ id, context }: DeleteUserProps) => {
+    const guard = createGuard(context)
+    guard.ensure(CorePermissions.UsersDelete)
     return await userRepository.transaction(async (transaction) => {
         const user = await userRepository.findById({ id, transaction })
         if (!user) {

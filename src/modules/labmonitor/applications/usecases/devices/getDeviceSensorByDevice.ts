@@ -3,6 +3,7 @@ import { DeviceSensorResponseDTO } from "../../dtos/device_sensor.dto";
 import { IDeviceSensorRepository } from "../../../domains/repositories/device_sensor.repository";
 import { IDeviceRepository } from "../../../domains/repositories/device.repository";
 import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
+import LabmonitorPermissions from "../../../domains/permissions";
 
 interface deps {
     deviceRepository: IDeviceRepository
@@ -18,7 +19,7 @@ export const GetDeviceSensorByDeviceName: TUsecase<deps, props, DeviceSensorResp
     return async (props: props) => {
         const { name, context } = props;
         const guard = createGuard(context);
-        guard.ensure("labmonitor:read");
+        guard.ensure(LabmonitorPermissions.Read);
 
 
         return deviceRepository.transaction(async (tx) => {

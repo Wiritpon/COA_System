@@ -27,9 +27,11 @@ interface CreateDeviceSensorDataRawProps {
     context: UsecaseContext
 }
 
+import LabmonitorPermissions from "../../../domains/permissions";
+
 export const CreateDeviceSensorDataRaw: TUsecase<CreateDeviceSensorDataRawDeps, CreateDeviceSensorDataRawProps, DeviceSensorDataRawResponseDTO> = (deps: CreateDeviceSensorDataRawDeps) => async (props: CreateDeviceSensorDataRawProps) => {
     const guard = createGuard(props.context);
-    guard.ensure("labmonitor:ingest");
+    guard.ensure(LabmonitorPermissions.Ingest);
 
     return await deps.deviceRepository.transaction(async (tx) => {
         const validated = props.dto;

@@ -13,12 +13,14 @@ interface SendEmailProps {
     html?: string;
 }
 
+import ConfigPermissions from "../../../domains/permissions/config.permissions";
+
 /**
  * Generic Send Email use case that uses SMTP configuration from database
  */
 export const SendEmail = ({ configRepository }: SendEmailDeps) => async ({ to, subject, text, html }: SendEmailProps) => {
     const getSMTP = GetSMTPConfig({ configRepository });
-    const smtpSettings = await getSMTP({ maskPassword: false, context: { user: null, permissions: ["system-config:read"] } });
+    const smtpSettings = await getSMTP({ maskPassword: false, context: { user: null, permissions: [ConfigPermissions.ConfigRead] } });
 
     if (!smtpSettings) {
         throw new Error("SMTP settings not found. Please configure SMTP first.");

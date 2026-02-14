@@ -11,10 +11,12 @@ interface SaveConfigProps {
     context: UsecaseContext;
 }
 
+import ConfigPermissions from "../../../domains/permissions/config.permissions";
+
 export const SaveConfig = ({ configRepository }: SaveConfigDeps) => async (props: SaveConfigProps) => {
     const { dto, context } = props;
     const guard = createGuard(props.context);
-    guard.ensure("system-config:write");
+    guard.ensure(ConfigPermissions.ConfigWrite);
     // Check if key already exists
     const existing = await configRepository.findByKey({ key: dto.key });
 

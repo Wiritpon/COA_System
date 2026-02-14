@@ -1,10 +1,10 @@
-import { IDeviceSensorDataRepository } from "../../../domains/repositories/device_sensor_data.repository";
-import { TPaginateQuery } from "../../../../../common/types";
-import { DeviceSensorDataEntity } from "../../../domains/entities/device_sensor_data.entity";
-import { BusinessValidationError } from "../../../../../common/errors";
-import z from "zod";
 import * as XLSX from 'xlsx';
+import z from "zod";
+import { BusinessValidationError } from "../../../../../common/errors";
+import { TPaginateQuery } from "../../../../../common/types";
 import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
+import { DeviceSensorDataEntity } from "../../../domains/entities/device_sensor_data.entity";
+import { IDeviceSensorDataRepository } from "../../../domains/repositories/device_sensor_data.repository";
 
 
 interface DeviceSensorDataExcelExportDeps {
@@ -14,9 +14,11 @@ interface DeviceSensorDataExcelExportProps extends TPaginateQuery<DeviceSensorDa
     context: UsecaseContext
 }
 
+import LabmonitorPermissions from "../../../domains/permissions";
+
 export const DeviceSensorDataExcelExport = (deps: DeviceSensorDataExcelExportDeps) => async (props: DeviceSensorDataExcelExportProps) => {
     const guard = createGuard(props.context);
-    guard.ensure("labmonitor:read");
+    guard.ensure(LabmonitorPermissions.Read);
 
     const { data } = await deps.deviceSensorDataRepository.paginate({ query: props });
 

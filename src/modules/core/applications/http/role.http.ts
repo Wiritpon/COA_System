@@ -46,47 +46,47 @@ export const RoleHttp = new Elysia({
     .use(RoleUseCase)
     .use(AuthMiddleware)
     .group("/roles", (app) => app
-        .get("", ({ getRoles }) => getRoles({}), {
+        .get("", ({ getRoles, user, permissions }) => getRoles({ context: { user, permissions: permissions as any || [] } }), {
             permission: ["roles:read"]
         })
-        .post("/filter", async ({ body, paginateRole }) => {
+        .post("/filter", async ({ body, paginateRole, user, permissions }) => {
             const query = PaginateQueryDto.parse(body) as TPaginateQuery<RoleEntity>
-            const result = await paginateRole(query)
+            const result = await paginateRole({ ...query, context: { user, permissions: permissions as any || [] } })
             return result
 
         }, {
             body: PaginateQueryDto,
             permission: ["roles:read"]
         })
-        .get(":id", async ({ params, getRole }) => {
+        .get(":id", async ({ params, getRole, user, permissions }) => {
             const id = Number(params.id)
-            return await getRole({ id })
+            return await getRole({ id, context: { user, permissions: permissions as any || [] } })
         }, {
             permission: ["roles:read"]
         })
-        .post("", async ({ body, createRole, user }) => {
+        .post("", async ({ body, createRole, user, permissions }) => {
             logger.info({ action: 'create_role', role_name: body.name, performed_by: user?.email }, `Creating role ${body.name}`);
-            const result = await createRole({ dto: body, userId: user?.id })
+            const result = await createRole({ dto: body, userId: user?.id, context: { user, permissions: permissions as any || [] } })
             logger.info({ action: 'create_role_success', role_name: body.name, result_id: result.id }, `Role ${body.name} created successfully`);
             return result
         }, {
             body: RoleWithPermissionsCreateDto,
             permission: ["roles:create"]
         })
-        .put(":id", async ({ params, body, updateRole, user }) => {
+        .put(":id", async ({ params, body, updateRole, user, permissions }) => {
             const id = Number(params.id)
             logger.info({ action: 'update_role', target_id: id, role_name: body.name, performed_by: user?.email }, `Updating role ID ${id} (${body.name})`);
-            const result = await updateRole({ id, dto: body, userId: user?.id })
+            const result = await updateRole({ id, dto: body, userId: user?.id, context: { user, permissions: permissions as any || [] } })
             logger.info({ action: 'update_role_success', target_id: id }, `Role ID ${id} updated successfully`);
             return result
         }, {
             body: RoleWithPermissionsUpdateDto,
             permission: ["roles:update"]
         })
-        .delete(":id", async ({ params, deleteRole, user }) => {
+        .delete(":id", async ({ params, deleteRole, user, permissions }) => {
             const id = Number(params.id)
             logger.info({ action: 'delete_role', target_id: id, performed_by: user?.email }, `Deleting role ID ${id}`);
-            const result = await deleteRole({ id })
+            const result = await deleteRole({ id, context: { user, permissions: permissions as any || [] } })
             logger.info({ action: 'delete_role_success', target_id: id }, `Role ID ${id} deleted successfully`);
             return result
         }, {

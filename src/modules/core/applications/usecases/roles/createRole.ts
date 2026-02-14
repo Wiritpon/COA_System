@@ -12,12 +12,19 @@ interface CreateRoleDeps {
     roleRepository: IRoleRepository
 }
 
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
+import { CorePermissions } from "../../../domains/permissions";
+
 interface CreateRoleProps {
     dto: RoleCreateDto
     userId?: number
+    context: UsecaseContext
 }
 
-export const CreateRole = ({ roleRepository }: CreateRoleDeps) => async ({ dto, userId }: CreateRoleProps) => {
+export const CreateRole = ({ roleRepository }: CreateRoleDeps) => async ({ dto, userId, context }: CreateRoleProps) => {
+
+    const guard = createGuard(context)
+    guard.ensure(CorePermissions.RolesCreate)
 
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
@@ -47,9 +54,13 @@ interface CreateRoleWithPermissionsDeps {
 interface CreateRoleWithPermissionsProps {
     dto: RoleWithPermissionsCreateDto
     userId?: number
+    context: UsecaseContext
 }
 
-export const CreateRoleWithPermissions = ({ roleRepository, permissionRoleRepository, roleModuleRepository }: CreateRoleWithPermissionsDeps) => async ({ dto, userId }: CreateRoleWithPermissionsProps) => {
+export const CreateRoleWithPermissions = ({ roleRepository, permissionRoleRepository, roleModuleRepository }: CreateRoleWithPermissionsDeps) => async ({ dto, userId, context }: CreateRoleWithPermissionsProps) => {
+
+    const guard = createGuard(context)
+    guard.ensure(CorePermissions.RolesCreate)
 
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 

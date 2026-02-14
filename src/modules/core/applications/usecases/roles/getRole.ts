@@ -4,13 +4,19 @@ import { RoleWithPermissionsEntityToResponseDto } from "../../dtos/role.aggs.dto
 import { RoleResponseDto } from "../../dtos/role.dto"
 import { IRoleModuleRepository } from "../../../domains/repositories/role_module.repository"
 
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard"
+import { CorePermissions } from "../../../domains/permissions"
+
 interface GetRoleDeps {
     roleRepository: IRoleRepository
 }
 interface GetRoleProps {
     id: number
+    context: UsecaseContext
 }
-export const GetRole = ({ roleRepository }: GetRoleDeps) => async ({ id }: GetRoleProps) => {
+export const GetRole = ({ roleRepository }: GetRoleDeps) => async ({ id, context }: GetRoleProps) => {
+    const guard = createGuard(context)
+    guard.ensure(CorePermissions.RolesRead)
     const role = await roleRepository.findById({ id })
     if (!role) {
         throw new Error("Role not found")
@@ -26,11 +32,14 @@ interface GetRoleWithPermissionsDeps {
 }
 interface GetRoleWithPermissionsProps {
     id: number
+    context: UsecaseContext
 }
 
 
 
-export const GetRoleWithPermissions = ({ roleRepository, permissionRoleRepository, roleModuleRepository }: GetRoleWithPermissionsDeps) => async ({ id }: GetRoleWithPermissionsProps) => {
+export const GetRoleWithPermissions = ({ roleRepository, permissionRoleRepository, roleModuleRepository }: GetRoleWithPermissionsDeps) => async ({ id, context }: GetRoleWithPermissionsProps) => {
+    const guard = createGuard(context)
+    guard.ensure(CorePermissions.RolesRead)
     const role = await roleRepository.findById({ id })
     if (!role) {
         throw new Error("Role not found")

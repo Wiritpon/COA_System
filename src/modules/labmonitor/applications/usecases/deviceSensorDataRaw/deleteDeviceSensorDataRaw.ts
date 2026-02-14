@@ -13,9 +13,11 @@ interface DeleteDeviceSensorDataRawProps {
     context: UsecaseContext
 }
 
+import LabmonitorPermissions from "../../../domains/permissions";
+
 export const DeleteDeviceSensorDataRaw: TUsecase<DeleteDeviceSensorDataRawDeps, DeleteDeviceSensorDataRawProps, DeviceSensorDataRawResponseDTO> = (deps: DeleteDeviceSensorDataRawDeps) => async (props: DeleteDeviceSensorDataRawProps) => {
     const guard = createGuard(props.context);
-    guard.ensure("labmonitor:delete");
+    guard.ensure(LabmonitorPermissions.Delete);
     const existing = await deps.deviceSensorDataRawRepository.findById({ id: props.id });
     if (!existing) {
         throw new BusinessValidationError([{

@@ -15,13 +15,20 @@ interface CreateUserDeps {
     userRepository: IUserRepository
 }
 
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
+import { CorePermissions } from "../../../domains/permissions";
+
 interface CreateUserProps {
     userCreateDto: UserCreateDto
     transaction?: AnyTransaction
     userId?: number
+    context: UsecaseContext
 }
 
-export const CreateUser: TUsecase<CreateUserDeps, CreateUserProps, UserResponseDto> = ({ userRepository }: CreateUserDeps) => async ({ userCreateDto, userId }: CreateUserProps) => {
+export const CreateUser: TUsecase<CreateUserDeps, CreateUserProps, UserResponseDto> = ({ userRepository }: CreateUserDeps) => async ({ userCreateDto, userId, context }: CreateUserProps) => {
+
+    const guard = createGuard(context)
+    guard.ensure(CorePermissions.UsersCreate)
 
     const validate = userCreateDto
     const issues = [] as z.core.$ZodSuperRefineIssue[]
@@ -60,8 +67,12 @@ interface CreateUserWithSyncRolesDeps {
 interface CreateUserWithSyncRolesProps {
     dto: UserCreateDtoWithRoles
     userId?: number
+    context: UsecaseContext
 }
-export const CreateUserWithSyncRoles = ({ userRepository, roleUserRepository }: CreateUserWithSyncRolesDeps) => async ({ dto, userId }: CreateUserWithSyncRolesProps) => {
+export const CreateUserWithSyncRoles = ({ userRepository, roleUserRepository }: CreateUserWithSyncRolesDeps) => async ({ dto, userId, context }: CreateUserWithSyncRolesProps) => {
+
+    const guard = createGuard(context)
+    guard.ensure(CorePermissions.UsersCreate)
 
     const validate = await UserCreateDtoWithRoles.parseAsync(dto)
     const issues = [] as z.core.$ZodSuperRefineIssue[]

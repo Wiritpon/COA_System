@@ -14,10 +14,12 @@ interface SaveSMTPConfigProps {
     context: UsecaseContext;
 }
 
+import ConfigPermissions from "../../../domains/permissions/config.permissions";
+
 export const SaveSMTPConfig = ({ configRepository }: SaveSMTPConfigDeps) => async (props: SaveSMTPConfigProps) => {
     const { dto, context } = props;
     const guard = createGuard(props.context);
-    guard.ensure("system-config:write");
+    guard.ensure(ConfigPermissions.ConfigWrite);
     const key = "SMTP";
 
     // Check if SMTP config already exists

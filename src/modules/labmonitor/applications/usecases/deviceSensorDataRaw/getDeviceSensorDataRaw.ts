@@ -13,9 +13,11 @@ interface GetDeviceSensorDataRawProps {
     context: UsecaseContext
 }
 
+import LabmonitorPermissions from "../../../domains/permissions";
+
 export const GetDeviceSensorDataRaw: TUsecase<GetDeviceSensorDataRawDeps, GetDeviceSensorDataRawProps, DeviceSensorDataRawResponseDTO> = (deps: GetDeviceSensorDataRawDeps) => async (props: GetDeviceSensorDataRawProps) => {
     const guard = createGuard(props.context);
-    guard.ensure("labmonitor:read");
+    guard.ensure(LabmonitorPermissions.Read);
     const result = await deps.deviceSensorDataRawRepository.findById({ id: props.id });
 
     if (!result) {

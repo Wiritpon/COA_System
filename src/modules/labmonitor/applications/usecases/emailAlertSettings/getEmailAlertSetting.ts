@@ -1,8 +1,8 @@
+import { BusinessValidationError } from "../../../../../common/errors";
 import { TUsecase } from "../../../../../common/types";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 import { IEmailAlertSettingRepository } from "../../../domains/repositories/email_alert_setting.repository";
 import { EmailAlertSettingResponseDto } from "../../dtos/email_alert_setting.dto";
-import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
-import { BusinessValidationError } from "../../../../../common/errors";
 
 interface GetEmailAlertSettingDeps {
     emailAlertSettingRepository: IEmailAlertSettingRepository
@@ -13,9 +13,11 @@ interface GetEmailAlertSettingProps {
     context: UsecaseContext
 }
 
+import LabmonitorPermissions from "../../../domains/permissions";
+
 export const GetEmailAlertSetting: TUsecase<GetEmailAlertSettingDeps, GetEmailAlertSettingProps, EmailAlertSettingResponseDto> = (deps) => async (props) => {
     const guard = createGuard(props.context);
-    guard.ensure("labmonitor:read");
+    guard.ensure(LabmonitorPermissions.Read);
     const result = await deps.emailAlertSettingRepository.findById({ id: props.id });
     if (!result) {
         throw new BusinessValidationError([

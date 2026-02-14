@@ -51,26 +51,27 @@ export const UserHttp = new Elysia({
     .group("/users", (app) => app
         .use(AuthMiddleware)
         .get("", () => "list users", { permission: ["users:read"] })
-        .post("/filter", async ({ body, paginateUser }) => {
+        .post("/filter", async ({ body, paginateUser, user, permissions }) => {
             const query = PaginateQueryDto.parse(body) as TPaginateQuery<UserEntity>
-            const result = await paginateUser(query)
+            const result = await paginateUser({ ...query, context: { user, permissions: permissions as any || [] } })
             return result
         }, {
             body: PaginateQueryDto,
             permission: ["users:read"]
         })
-        .get(":id", async ({ params, getUser }) => {
+        .get(":id", async ({ params, getUser, user, permissions }) => {
             const id = Number(params.id)
-            const user = await getUser({ id })
-            return user
+            const userResponse = await getUser({ id, context: { user, permissions: permissions as any || [] } })
+            return userResponse
         }, {
             permission: ["users:read", "role:self"]
         })
-        .post("", async ({ body, createUser, user }) => {
+        .post("", async ({ body, createUser, user, permissions }) => {
             logger.info({ action: 'create_user', target_email: body.email, performed_by: user?.email }, `Creating user ${body.email}`);
             const result = await createUser({
                 dto: body,
-                userId: user?.id
+                userId: user?.id,
+                context: { user, permissions: permissions as any || [] }
             })
             logger.info({ action: 'create_user_success', target_email: body.email, result_id: result.id }, `User ${body.email} created successfully`);
             return result
@@ -78,7 +79,7 @@ export const UserHttp = new Elysia({
             body: UserCreateDtoWithRoles,
             permission: ["users:create"]
         })
-        .put(":id", async ({ params, body, updateUser, user }) => {
+        .put(":id", async ({ params, body, updateUser, user, permissions }) => {
             const id = Number(params.id)
             logger.info({ action: 'update_user', target_id: id, performed_by: user?.email }, `Updating user ID ${id}`);
             const result = await updateUser({
@@ -89,7 +90,8 @@ export const UserHttp = new Elysia({
                     password_confirmation: body.password_confirmation ?? '',
                     roles: body.roles
                 },
-                userId: user?.id
+                userId: user?.id,
+                context: { user, permissions: permissions as any || [] }
             })
             logger.info({ action: 'update_user_success', target_id: id }, `User ID ${id} updated successfully`);
             return result
@@ -97,10 +99,10 @@ export const UserHttp = new Elysia({
             body: UserUpdateDtoWithRoles,
             permission: ["users:update", "role:self"]
         })
-        .delete(":id", async ({ params, deleteUser, user: currentUser }) => {
+        .delete(":id", async ({ params, deleteUser, user: currentUser, permissions }) => {
             const id = Number(params.id)
             logger.info({ action: 'delete_user', target_id: id, performed_by: currentUser?.email }, `Deleting user ID ${id}`);
-            const user = await deleteUser({ id })
+            const user = await deleteUser({ id, context: { user: currentUser, permissions: permissions as any || [] } })
             logger.info({ action: 'delete_user_success', target_id: id }, `User ID ${id} deleted successfully`);
             return user
         }, {

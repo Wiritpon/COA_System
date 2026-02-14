@@ -1,8 +1,8 @@
-const ConfigPermissions = [
-    "system-config:read",
-    "system-config:write",
-    "system-module:read",
-    "system-module:write"
-];
+const ConfigPermissions = {
+    ConfigRead: "config:read",
+    ConfigWrite: "config:write",
+    ModuleRead: "module:read",
+    ModuleWrite: "module:write"
+};
 
 export default ConfigPermissions;

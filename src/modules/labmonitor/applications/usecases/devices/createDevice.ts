@@ -1,11 +1,11 @@
 import { TUsecase } from "../../../../../common/types";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
+import LabmonitorPermissions from "../../../domains/permissions";
 import { IDeviceRepository } from "../../../domains/repositories/device.repository";
 import { IDeviceEnvRepository } from "../../../domains/repositories/device_env.repository";
 import { IDeviceSensorRepository } from "../../../domains/repositories/device_sensor.repository";
-import { DeviceResponseDTO } from "../../dtos/device.dto";
-import { DeviceAggsCreateDTO, DeviceAggsResponseDTO } from "../../dtos/device.dto.aggs";
 import { DEVICE_METADATA_TYPE } from "../../../domains/valueObject";
-import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
+import { DeviceAggsCreateDTO, DeviceAggsResponseDTO } from "../../dtos/device.dto.aggs";
 
 interface CreateDeviceDeps {
     deviceRepository: IDeviceRepository
@@ -20,7 +20,7 @@ interface CreateDeviceProps {
 
 export const CreateDevice: TUsecase<CreateDeviceDeps, CreateDeviceProps, DeviceAggsResponseDTO> = (deps: CreateDeviceDeps) => async (props: CreateDeviceProps) => {
     const guard = createGuard(props.context);
-    guard.ensure("labmonitor:write");
+    guard.ensure(LabmonitorPermissions.Write);
 
     const validated = await DeviceAggsCreateDTO.parseAsync(props.dto);
 

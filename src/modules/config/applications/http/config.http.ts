@@ -41,7 +41,7 @@ export const ConfigHttp = new Elysia({
     .group("/configs", (app) => app
         .use(AuthMiddleware)
         .get("/modules/active", async ({ getActiveModules, user, permissions }) => {
-            return await getActiveModules({});
+            return await getActiveModules({ context: { user, permissions: permissions as any || [] } });
         }, {
             permission: ["anyone"]
         })

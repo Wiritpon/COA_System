@@ -1,7 +1,7 @@
 import { TUsecase } from "../../../../../common/types";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 import { IEmailAlertSettingRepository } from "../../../domains/repositories/email_alert_setting.repository";
 import { EmailAlertSettingCreateDto, EmailAlertSettingResponseDto } from "../../dtos/email_alert_setting.dto";
-import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 interface CreateEmailAlertSettingDeps {
     emailAlertSettingRepository: IEmailAlertSettingRepository
@@ -12,9 +12,11 @@ interface CreateEmailAlertSettingProps {
     context: UsecaseContext
 }
 
+import LabmonitorPermissions from "../../../domains/permissions";
+
 export const CreateEmailAlertSetting: TUsecase<CreateEmailAlertSettingDeps, CreateEmailAlertSettingProps, EmailAlertSettingResponseDto> = (deps) => async (props) => {
     const guard = createGuard(props.context);
-    guard.ensure("labmonitor:create");
+    guard.ensure(LabmonitorPermissions.Create);
     const validated = await EmailAlertSettingCreateDto.parseAsync(props.dto);
 
     const result = await deps.emailAlertSettingRepository.create({

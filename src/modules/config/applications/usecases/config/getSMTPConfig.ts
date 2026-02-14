@@ -11,10 +11,12 @@ interface GetSMTPConfigProps {
     context: UsecaseContext;
 }
 
+import ConfigPermissions from "../../../domains/permissions/config.permissions";
+
 export const GetSMTPConfig = ({ configRepository }: GetSMTPConfigDeps) => async (props: GetSMTPConfigProps) => {
     const { maskPassword = true, context } = props;
     const guard = createGuard(props.context);
-    guard.ensure("system-config:read");
+    guard.ensure(ConfigPermissions.ConfigRead);
     const key = "SMTP";
     const config = await configRepository.findByKey({ key });
 

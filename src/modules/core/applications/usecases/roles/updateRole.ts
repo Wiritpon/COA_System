@@ -8,6 +8,9 @@ import { AnyTransaction } from "../../../../../common/persistents/types";
 import { IRoleModuleRepository } from "../../../domains/repositories/role_module.repository";
 import { PermissionEntity } from "../../../domains/entities/permission.entity";
 
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
+import { CorePermissions } from "../../../domains/permissions";
+
 interface UpdateRoleDeps {
     roleRepository: IRoleRepository
 }
@@ -16,9 +19,12 @@ interface UpdateRoleProps {
     id: number
     dto: RoleUpdateDto
     userId?: number
+    context: UsecaseContext
 }
 
-export const UpdateRole = ({ roleRepository }: UpdateRoleDeps) => async ({ id, dto, userId }: UpdateRoleProps) => {
+export const UpdateRole = ({ roleRepository }: UpdateRoleDeps) => async ({ id, dto, userId, context }: UpdateRoleProps) => {
+    const guard = createGuard(context)
+    guard.ensure(CorePermissions.RolesUpdate)
 
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
@@ -52,9 +58,12 @@ interface UpdateRoleWithPermissionsProps {
     id: number
     dto: RoleWithPermissionsUpdateDto
     userId?: number
+    context: UsecaseContext
 }
 
-export const UpdateRoleWithPermissions = ({ roleRepository, permissionRoleRepository, roleModuleRepository }: UpdateRoleWithPermissionsDeps) => async ({ id, dto, userId }: UpdateRoleWithPermissionsProps) => {
+export const UpdateRoleWithPermissions = ({ roleRepository, permissionRoleRepository, roleModuleRepository }: UpdateRoleWithPermissionsDeps) => async ({ id, dto, userId, context }: UpdateRoleWithPermissionsProps) => {
+    const guard = createGuard(context)
+    guard.ensure(CorePermissions.RolesUpdate)
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
     const validateGuard = async (transaction: AnyTransaction) => {

@@ -1,14 +1,14 @@
-import { TUsecase } from "../../../../../common/types";
-import { IDeviceRepository } from "../../../domains/repositories/device.repository";
-import { DeviceUpdateDTO, DeviceResponseDTO } from "../../dtos/device.dto";
+import z from "zod";
 import { BusinessValidationError } from "../../../../../common/errors";
-import { DeviceAggsResponseDTO, DeviceAggsUpdateDTO } from "../../dtos/device.dto.aggs";
+import { AnyPgTransaction } from "../../../../../common/persistents/types";
+import { TUsecase } from "../../../../../common/types";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
+import LabmonitorPermissions from "../../../domains/permissions";
+import { IDeviceRepository } from "../../../domains/repositories/device.repository";
 import { IDeviceEnvRepository } from "../../../domains/repositories/device_env.repository";
 import { IDeviceSensorRepository } from "../../../domains/repositories/device_sensor.repository";
-import z from "zod";
 import { DEVICE_METADATA_TYPE } from "../../../domains/valueObject";
-import { AnyPgTransaction } from "../../../../../common/persistents/types";
-import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
+import { DeviceAggsResponseDTO, DeviceAggsUpdateDTO } from "../../dtos/device.dto.aggs";
 
 interface UpdateDeviceDeps {
     deviceRepository: IDeviceRepository
@@ -24,7 +24,7 @@ interface UpdateDeviceProps {
 
 export const UpdateDevice: TUsecase<UpdateDeviceDeps, UpdateDeviceProps, DeviceAggsResponseDTO> = (deps: UpdateDeviceDeps) => async (props: UpdateDeviceProps) => {
     const guard = createGuard(props.context);
-    guard.ensure("labmonitor:write");
+    guard.ensure(LabmonitorPermissions.Update);
 
     const syncDeviceEnvs = async (deviceId: number, envs: DeviceAggsUpdateDTO['device_envs'], transaction?: AnyPgTransaction) => {
 

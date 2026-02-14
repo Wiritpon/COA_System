@@ -3,13 +3,19 @@ import { BusinessValidationError } from "../../../../../common/errors"
 import { IRoleRepository } from "../../../domains/repositories/role.repository"
 import { RoleResponseDto } from "../../dtos/role.dto"
 
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard"
+import { CorePermissions } from "../../../domains/permissions"
+
 interface DeleteRoleDeps {
     roleRepository: IRoleRepository
 }
 interface DeleteRoleProps {
     id: number
+    context: UsecaseContext
 }
-export const DeleteRole = ({ roleRepository }: DeleteRoleDeps) => async ({ id }: DeleteRoleProps) => {
+export const DeleteRole = ({ roleRepository }: DeleteRoleDeps) => async ({ id, context }: DeleteRoleProps) => {
+    const guard = createGuard(context)
+    guard.ensure(CorePermissions.RolesDelete)
     return await roleRepository.transaction(async (transaction) => {
         const role = await roleRepository.findById({ id, transaction })
         if (!role) {

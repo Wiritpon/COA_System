@@ -11,10 +11,12 @@ interface GetConfigByKeyProps {
     context: UsecaseContext;
 }
 
+import ConfigPermissions from "../../../domains/permissions/config.permissions";
+
 export const GetConfigByKey = ({ configRepository }: GetConfigByKeyDeps) => async (props: GetConfigByKeyProps) => {
     const { key, context } = props;
     const guard = createGuard(props.context);
-    guard.ensure("system-config:read");
+    guard.ensure(ConfigPermissions.ConfigRead);
     const config = await configRepository.findByKey({ key });
 
     if (!config) {

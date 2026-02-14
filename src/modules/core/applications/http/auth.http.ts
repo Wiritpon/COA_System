@@ -100,7 +100,11 @@ export const AuthHttp = new Elysia({
         const result = await UpdateProfile({
             id: user.id!,
             userUpdateDto: body,
-            userId: user.id
+            userId: user.id,
+            context: {
+                user: user,
+                permissions: [] // Self update doesn't strictly require permissions via guard if checked otherwise, but satisfying interface
+            }
         })
         return result
     }, {

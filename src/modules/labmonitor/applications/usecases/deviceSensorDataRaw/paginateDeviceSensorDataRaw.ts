@@ -1,7 +1,7 @@
 import { TPaginateQuery, TPaginateResult, TUsecase } from "../../../../../common/types";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 import { IDeviceSensorDataRawRepository } from "../../../domains/repositories/device_sensor_data_raw.repository";
 import { DeviceSensorDataRawResponseDTO } from "../../dtos/device_sensor_data_raw.dto";
-import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 interface PaginateDeviceSensorDataRawDeps {
     deviceSensorDataRawRepository: IDeviceSensorDataRawRepository
@@ -11,9 +11,11 @@ interface PaginateDeviceSensorDataRawProps extends TPaginateQuery<DeviceSensorDa
     context: UsecaseContext
 }
 
+import LabmonitorPermissions from "../../../domains/permissions";
+
 export const PaginateDeviceSensorDataRaw: TUsecase<PaginateDeviceSensorDataRawDeps, PaginateDeviceSensorDataRawProps, TPaginateResult<DeviceSensorDataRawResponseDTO>> = (deps: PaginateDeviceSensorDataRawDeps) => async (props: PaginateDeviceSensorDataRawProps) => {
     const guard = createGuard(props.context);
-    guard.ensure("labmonitor:read");
+    guard.ensure(LabmonitorPermissions.Read);
     const result = await deps.deviceSensorDataRawRepository.paginate({ query: props as any });
 
     return {

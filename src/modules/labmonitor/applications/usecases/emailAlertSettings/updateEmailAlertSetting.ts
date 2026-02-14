@@ -14,9 +14,11 @@ interface UpdateEmailAlertSettingProps {
     context: UsecaseContext
 }
 
+import LabmonitorPermissions from "../../../domains/permissions";
+
 export const UpdateEmailAlertSetting: TUsecase<UpdateEmailAlertSettingDeps, UpdateEmailAlertSettingProps, EmailAlertSettingResponseDto> = (deps) => async (props) => {
     const guard = createGuard(props.context);
-    guard.ensure("labmonitor:update");
+    guard.ensure(LabmonitorPermissions.Update);
     const validated = await EmailAlertSettingUpdateDto.parseAsync(props.dto);
 
     const emailAlertSetting = await deps.emailAlertSettingRepository.findById({ id: props.id });

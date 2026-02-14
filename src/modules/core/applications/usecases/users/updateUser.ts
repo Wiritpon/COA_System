@@ -9,6 +9,9 @@ import { IRoleRepository } from "../../../domains/repositories/role.repository";
 import { hashPassword } from "../../../../../common/utils/password";
 
 
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
+import { CorePermissions } from "../../../domains/permissions";
+
 interface UpdateUserDeps {
     userRepository: IUserRepository
 }
@@ -25,6 +28,7 @@ interface UpdateUserProps {
     userUpdateDto: UserUpdateDto
     transaction?: AnyTransaction
     userId?: number
+    context: UsecaseContext
 }
 
 interface UpdateUserWithRolesProps {
@@ -32,10 +36,14 @@ interface UpdateUserWithRolesProps {
     userUpdateDtoWithRoles: UserUpdateDtoWithRoles
     transaction?: AnyTransaction
     userId?: number
+    context: UsecaseContext
 }
 
 
-export const UpdateUserWithRoles = ({ userRepository, roleRepository, roleUserRepository }: UpdateUserDepsWithRoles) => async ({ id, userUpdateDtoWithRoles, userId }: UpdateUserWithRolesProps) => {
+export const UpdateUserWithRoles = ({ userRepository, roleRepository, roleUserRepository }: UpdateUserDepsWithRoles) => async ({ id, userUpdateDtoWithRoles, userId, context }: UpdateUserWithRolesProps) => {
+    const guard = createGuard(context)
+    guard.ensure(CorePermissions.UsersUpdate)
+
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
     return await userRepository.transaction(async (transaction) => {
@@ -93,7 +101,10 @@ export const UpdateUserWithRoles = ({ userRepository, roleRepository, roleUserRe
     })
 }
 
-export const UpdateUser = ({ userRepository }: UpdateUserDeps) => async ({ id, userUpdateDto, userId }: UpdateUserProps) => {
+export const UpdateUser = ({ userRepository }: UpdateUserDeps) => async ({ id, userUpdateDto, userId, context }: UpdateUserProps) => {
+    const guard = createGuard(context)
+    guard.ensure(CorePermissions.UsersUpdate)
+
     const issues = [] as z.core.$ZodSuperRefineIssue[]
 
     return await userRepository.transaction(async (transaction) => {

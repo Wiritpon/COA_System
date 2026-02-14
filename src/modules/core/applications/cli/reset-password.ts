@@ -53,7 +53,11 @@ export async function main() {
 
         const result = await resetPasswordUsecase({
             username: username as string,
-            password: password as string
+            password: password as string,
+            context: {
+                user: null,
+                permissions: []
+            }
         })
 
         if (result) {

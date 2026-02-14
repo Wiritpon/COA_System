@@ -1,12 +1,13 @@
 import { BusinessValidationError } from "../../../../../common/errors";
 import { TUsecase } from "../../../../../common/types";
+import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
+import { DeviceEnvEntity } from "../../../domains/entities/device_env.entity";
+import LabmonitorPermissions from "../../../domains/permissions";
 import { IDeviceRepository } from "../../../domains/repositories/device.repository";
+import { IDeviceEnvRepository } from "../../../domains/repositories/device_env.repository";
 import { IDeviceSensorDataRepository } from "../../../domains/repositories/device_sensor_data.repository";
 import { DeviceSensorDataResponseDTO, DeviceSensorDataUpdateDTO } from "../../dtos/device_sensor_data.dto";
 import { ProcessSensorData, ProcessSensorNeedEnv } from "./proessDeviceSensorData";
-import { IDeviceEnvRepository } from "../../../domains/repositories/device_env.repository";
-import { DeviceEnvEntity } from "../../../domains/entities/device_env.entity";
-import { createGuard, UsecaseContext } from "../../../../../common/utils/guard";
 
 interface UpdateDeviceSensorDataDeps {
     deviceRepository: IDeviceRepository
@@ -20,9 +21,10 @@ interface UpdateDeviceSensorDataProps {
     context: UsecaseContext
 }
 
+
 export const UpdateDeviceSensorData: TUsecase<UpdateDeviceSensorDataDeps, UpdateDeviceSensorDataProps, DeviceSensorDataResponseDTO> = (deps: UpdateDeviceSensorDataDeps) => async (props: UpdateDeviceSensorDataProps) => {
     const guard = createGuard(props.context);
-    guard.ensure("labmonitor:write");
+    guard.ensure(LabmonitorPermissions.Write);
     const validated = await DeviceSensorDataUpdateDTO.parseAsync(props.dto);
 
     const existing = await deps.deviceSensorDataRepository.findById({ id: props.id });
