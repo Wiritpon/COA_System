@@ -31,7 +31,6 @@ export default function SystemRoutes() {
             <Route path="config">
                 <Route path="smtp" element={<SMTPConfig />} />
                 <Route path="modules" element={<ModuleIndex />} />
-
             </Route>
         </Route>
     )

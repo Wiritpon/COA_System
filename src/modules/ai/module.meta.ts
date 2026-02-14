@@ -15,10 +15,10 @@ export const AIMeta: IModuleMeta = {
         children: [
             {
                 key: "simple-chat",
-                name: "Simple Chat",
+                name: "Chat",
                 icon: FiMessageSquare,
-                route: "/backoffice/chat/simple",
-                description: "Simple Chat with AI Assistant"
+                route: "/backoffice/chat",
+                description: "Chat with AI Assistant"
             }
         ]
     })
