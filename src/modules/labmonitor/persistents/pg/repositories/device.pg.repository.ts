@@ -9,10 +9,45 @@ import { rowToEntity } from "../../../../../common/repositories/mapper";
 import { and, eq, isNull, ne } from "drizzle-orm";
 import { DEVICE_CONNECTION_STATUS } from "../../../domains/valueObject";
 import { differenceInMinutes } from 'date-fns';
+import { DeviceWithSensorAndEnv } from "../../../domains/entities/device.aggs";
+import { devices_sensors } from "../schema/device_sensor.pg.schema";
+import { devices_envs } from "../schema/device_env.pg.schema";
+import { DeviceSensorEntity } from "../../../domains/entities/device_sensor.entity";
+import { DeviceEnvEntity } from "../../../domains/entities/device_env.entity";
 
 export class DevicePgRepository extends GenericPgTransactionalRepository<DeviceEntity, typeof devices> implements IDeviceRepository {
     constructor(db: PgDatabase<any, any, any>) {
         super(db, "Device", devices, "id", "deletedAt", usersTable);
+    }
+    async findAllWithAggs(): Promise<DeviceWithSensorAndEnv[]> {
+        const rows = await this.db.select().from(devices)
+            .leftJoin(devices_sensors, eq(devices.id, devices_sensors.device_id))
+            .leftJoin(devices_envs, eq(devices.id, devices_envs.device_id))
+            .where(isNull(devices.deletedAt));
+
+        const result = rows.reduce<Record<number, DeviceWithSensorAndEnv>>(
+            (acc, row) => {
+                const device = row.devices;
+                const sensor = row.devices_sensors;
+                const env = row.devices_envs;
+
+                if (!acc[device.id]) {
+                    acc[device.id] = { ...rowToEntity<DeviceEntity>(device), sensors: [], envs: [] };
+                }
+
+                if (sensor) {
+                    acc[device.id].sensors.push(rowToEntity<DeviceSensorEntity>(sensor));
+                }
+
+                if (env) {
+                    acc[device.id].envs.push(rowToEntity<DeviceEnvEntity>(env));
+                }
+
+                return acc;
+            },
+            {}
+        );
+        return Object.values(result);
     }
     async findByName({ name, transaction }: { name: string, transaction?: AnyPgTransaction }): Promise<DeviceEntity> {
         let result = await this.db.select().from(devices).where(eq(devices.name, name)).limit(1)

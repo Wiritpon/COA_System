@@ -16,15 +16,11 @@ export const DeviceHttp = new Elysia({
     .use(LabMonitorIoC)
     .use(DeviceUseCase)
     .group("/devices", (app) => app
-        .get("", ({ paginateDevice, query, user, permissions }) => paginateDevice({
-            page: query.page,
-            limit: query.limit,
-            filter: query.filter as any,
-            sort: query.sort as any,
-            withAudit: query.withAudit,
-            context: { user, permissions: permissions as any || [] }
-        }), {
-            query: PaginateQueryDto,
+        .get("", async ({ getAllDevices, user, permissions }) => {
+            return await getAllDevices({
+                context: { user, permissions: permissions as any || [] }
+            })
+        }, {
             permission: ["anyone"]
         })
         .post("/filter", ({ paginateDevice, body, user, permissions }) => paginateDevice({
