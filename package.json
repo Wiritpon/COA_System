@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.29",
+    "@ai-sdk/openai-compatible": "^2.0.30",
     "@ai-sdk/react": "^3.0.87",
     "@clack/prompts": "^1.0.0",
     "@elysiajs/cron": "^1.4.1",

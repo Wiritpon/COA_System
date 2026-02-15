@@ -3,6 +3,7 @@ import { LabMonitorIoC } from "../../ioc";
 import { CreateDevice } from "../usecases/devices/createDevice";
 import { DeleteDevice } from "../usecases/devices/deleteDevice";
 import { GetDevice } from "../usecases/devices/getDevice";
+import { GetAllDevices } from "../usecases/devices/getAllDevices";
 import { GetDeviceSensorByDeviceName } from "../usecases/devices/getDeviceSensorByDevice";
 import { PaginateDevice } from "../usecases/devices/paginateDevice";
 import { UpdateDevice } from "../usecases/devices/updateDevice";
@@ -27,6 +28,7 @@ export const DeviceUseCase = new Elysia()
         deviceSensorRepository: LabMonitorIoC.decorator.deviceSensorRepository
     }))
     .decorate("deleteDevice", DeleteDevice({ deviceRepository: LabMonitorIoC.decorator.deviceRepository }))
+    .decorate("getAllDevices", GetAllDevices({ deviceRepository: LabMonitorIoC.decorator.deviceRepository }))
     .decorate("getDeviceSensorByDevice", GetDeviceSensorByDeviceName({
         deviceRepository: LabMonitorIoC.decorator.deviceRepository,
         deviceSensorRepository: LabMonitorIoC.decorator.deviceSensorRepository

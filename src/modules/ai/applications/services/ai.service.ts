@@ -5,11 +5,34 @@ import { createCoreTools } from "../tools/core.tools";
 import { createDeviceTools } from "../tools/device.tools";
 import { IDeviceRepository } from "../../../labmonitor/domains/repositories/device.repository";
 import { CreateDevice } from "../../../labmonitor/applications/usecases/devices/createDevice";
+import { UpdateDevice } from "../../../labmonitor/applications/usecases/devices/updateDevice";
+import { GetAllDevices } from "../../../labmonitor/applications/usecases/devices/getAllDevices";
 import { UsecaseContext } from "../../../../common/utils/guard";
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 
-const google = createGoogleGenerativeAI({
-    apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
-});
+
+const loadModels = () => {
+    // Normalize provider name to handle case sensitivity and variations (e.g. LM_STUDIO -> lmstudio)
+    const provider = process.env.AI_PROVIDER
+
+    if (provider === 'google') {
+        const google = createGoogleGenerativeAI({
+            apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+        });
+
+        return google(process.env.AI_MODEL!)
+    }
+    if (provider === 'LM_STUDIO') {
+        const lmstudio = createOpenAICompatible({
+            name: 'lmstudio',
+            baseURL: process.env.AI_PROVIDER_BASE_URL!,
+        });
+
+        return lmstudio(process.env.AI_MODEL!)
+    }
+
+    throw new Error(`Unsupported AI_PROVIDER: ${process.env.AI_PROVIDER}`);
+}
 
 const systemPrompt = `คุณคือผู้ช่วย AI อัจฉริยะ (AI Agent) สำหรับระบบ ZZBY Lab Monitor
 หน้าที่ของคุณคือช่วยตอบคำถามเกี่ยวกับข้อมูลในระบบ และวิเคราะห์สถานะของเซิร์ฟเวอร์
@@ -21,10 +44,12 @@ const systemPrompt = `คุณคือผู้ช่วย AI อัจฉร
 interface AIServiceDeps {
     deviceRepository: IDeviceRepository;
     createDeviceUseCase: ReturnType<typeof CreateDevice>;
+    updateDeviceUseCase: ReturnType<typeof UpdateDevice>;
+    getAllDevicesUseCase: ReturnType<typeof GetAllDevices>;
 }
 
 class AIServiceClass {
-    private model = google(process.env.AI_MODEL!);
+    private model = loadModels();
     private systemPrompt = systemPrompt;
 
 
@@ -44,6 +69,8 @@ class AIServiceClass {
                 ...createDeviceTools({
                     deviceRepository: this.deps.deviceRepository,
                     createDeviceUseCase: this.deps.createDeviceUseCase,
+                    updateDeviceUseCase: this.deps.updateDeviceUseCase,
+                    getAllDevicesUseCase: this.deps.getAllDevicesUseCase,
                 }, context),
             },
             onStepFinish: ({ text, toolCalls, toolResults }) => {

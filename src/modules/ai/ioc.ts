@@ -11,4 +11,6 @@ export const AIIoC = new Elysia({ name: "AIIoC" })
     .decorate("aiService", AIService({
         deviceRepository: LabMonitorIoC.decorator.deviceRepository,
         createDeviceUseCase: DeviceUseCase.decorator.createDevice,
+        updateDeviceUseCase: DeviceUseCase.decorator.updateDevice,
+        getAllDevicesUseCase: DeviceUseCase.decorator.getAllDevices,
     }));
