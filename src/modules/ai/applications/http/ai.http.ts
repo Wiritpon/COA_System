@@ -1,4 +1,4 @@
-import { Elysia, t } from "elysia";
+import { Elysia, status, t } from "elysia";
 import { AIIoC } from "../../ioc";
 import z from "zod";
 import { convertToModelMessages, streamText } from "ai";
@@ -12,6 +12,9 @@ export const AIHttp = new Elysia({ prefix: "/ai" })
     .use(AIIoC)
     .use(AuthMiddleware)
     .post("/chat", async ({ aiService, body, user, permissions }) => {
+        if (process.env.AI_ENABLED !== 'true') {
+            return status(400, "AI is not enabled")
+        }
         const { messages } = body;
 
 
