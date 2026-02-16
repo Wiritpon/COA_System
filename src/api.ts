@@ -1,7 +1,7 @@
 import { Elysia } from "elysia";
 import { BusinessValidationError, ForbiddenError, UnauthorizedError } from "./common/errors";
 import { LogMiddleware } from "./common/utils/logger";
-import { AIHttp } from "./modules/ai/applications/http/ai.http";
+import { AIMoudle } from "./modules/ai/applications/http/ai.http";
 import { ConfigModule } from "./modules/config/module.http";
 import { CoreModule } from "./modules/core/module.http";
 import { IS_DEV } from "./server_config";
@@ -50,19 +50,6 @@ const api = new Elysia({
             }
         }
     })
-    .use(ConfigModule)
-    .use(CoreModule)
-    .use(LabmonitorModule)
-    .use(AIHttp)
-    .get("/health", () => {
-        return {
-            status: "online",
-            timestamp: new Date().toISOString()
-        }
-    }, {
-        log: false
-    })
-    .get("", () => "hello world")
     .onStart(() => {
         console.log("API started");
         //deactivate all modules
@@ -82,6 +69,18 @@ const api = new Elysia({
         });
 
     })
+    .get("/health", () => {
+        return {
+            status: "online",
+            timestamp: new Date().toISOString()
+        }
+    }, {
+        log: false
+    })
+    .use(ConfigModule)
+    .use(CoreModule)
+    .use(LabmonitorModule)
+    .use(AIMoudle)
 
 export default api
 

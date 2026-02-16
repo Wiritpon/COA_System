@@ -6,7 +6,8 @@
     "dev": "bun run --watch src/index.ts",
     "cron": "bun run --watch src/cron.ts",
     "cli": "bun run ./cli-tool.ts",
-    "healthcheck": "bun run src/modules/labmonitor/applications/cli/healthCheck.cli.ts"
+    "healthcheck": "bun run src/modules/labmonitor/applications/cli/healthCheck.cli.ts",
+    "db:push:test": "drizzle-kit push --config=drizzle.config.test.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.29",
