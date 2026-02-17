@@ -98,8 +98,7 @@
     "src/**/*",
     "tests/**/*",
     "*.ts",
-    "modules/labmonitor/ui/labmonitor",
-    "modules/ai/ui/chat"
+    "modules/**/*"
   ],
   "exclude": [
     "node_modules",
