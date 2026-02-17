@@ -11,7 +11,7 @@ import AppLayout from "./layouts/AppLayout";
 import { CurrentUserProvider } from "./providers/CurrentUserProvider";
 
 // Import Module Metas
-import { RegisteredModules } from "../modules/registry";
+import { RegisteredModules } from "../registry";
 import React from "react";
 
 import ProfileEdit from "./pages/backoffice/profile";

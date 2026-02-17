@@ -82,7 +82,7 @@ export default function SystemMonitorIndex() {
                         <p className="text-xs text-blue-700 truncate mb-2">{status.cpu.model}</p>
                         <div className="flex justify-between text-xs mb-1">
                             <span>Load Detail</span>
-                            <span>{status.cpu.loadAvg.map(l => l.toFixed(2)).join(' | ')}</span>
+                            <span>{status.cpu.loadAvg.map((l: any) => l.toFixed(2)).join(' | ')}</span>
                         </div>
                     </CardBody>
                 </Card>

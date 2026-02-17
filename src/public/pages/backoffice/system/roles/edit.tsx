@@ -19,12 +19,12 @@ export function RoleForm({ form, mode }: RoleFormProps) {
 
     const permissionQuery = useQuery({
         queryKey: ['permissions'],
-        queryFn: () => client.api.permissions.get().then(r => {
+        queryFn: () => client.api.permissions.get().then((r: any) => {
             // group by entity
             if (!r.data) {
                 return {}
             }
-            const grouped: Record<string, PermissionResponseDto[]> = r.data.reduce((acc, permission) => {
+            const grouped: Record<string, PermissionResponseDto[]> = r.data.reduce((acc: Record<string, PermissionResponseDto[]>, permission: PermissionResponseDto) => {
                 const entity = permission.name.split(':')[0]
                 if (!acc[entity]) {
                     acc[entity] = []
@@ -38,7 +38,7 @@ export function RoleForm({ form, mode }: RoleFormProps) {
 
     const moduleQuery = useQuery({
         queryKey: ['modules'],
-        queryFn: () => client.api.configs.modules.active.get().then(r => r.data || [])
+        queryFn: () => client.api.configs.modules.active.get().then((r: any) => r.data || [])
     })
 
 

@@ -6,7 +6,7 @@ It will create new permissions if they don't exist and update existing permissio
 import 'dotenv/config';
 import { SyncPermissions } from "../usecases/permissions/syncPermissions";
 import { CoreIoC } from '../../ioc';
-import { RegisteredModules } from "../../../registry";
+import { RegisteredModules } from "../../../../registry";
 
 export async function main() {
 

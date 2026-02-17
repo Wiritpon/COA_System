@@ -1,4 +1,4 @@
-import { DeviceCron } from "./modules/labmonitor/applications/http/device.worker";
+import { DeviceCron } from "../modules/labmonitor/applications/http/device.worker";
 import { Elysia } from "elysia";
 
 import { SERVER_HOST } from "./server_config";

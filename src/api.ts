@@ -1,11 +1,11 @@
 import { Elysia } from "elysia";
 import { BusinessValidationError, ForbiddenError, UnauthorizedError } from "./common/errors";
 import { LogMiddleware } from "./common/utils/logger";
-import { AIMoudle } from "./modules/ai/applications/http/ai.http";
+import { AIMoudle } from "../modules/ai/applications/http/ai.http";
 import { ConfigModule } from "./modules/config/module.http";
 import { CoreModule } from "./modules/core/module.http";
 import { IS_DEV } from "./server_config";
-import { LabmonitorModule } from "./modules/labmonitor/module.http";
+import { LabmonitorModule } from "../modules/labmonitor/module.http";
 import { ConfigIoC } from "./modules/config/ioc";
 import ConfigPermissions from "./modules/config/domains/permissions/config.permissions";
 
