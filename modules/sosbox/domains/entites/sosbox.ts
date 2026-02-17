@@ -1,4 +1,4 @@
-import { BaseEntity } from "../../../../common/domains/baseEntity";
+import { BaseEntity } from "../../../../src/common/domains/baseEntity";
 import { CONNECTION_STATUS_ENUM, POWER_STATUS_ENUM, SOS_BOX_TYPE_ENUM } from "../valueObject/sosboxtype";
 
 export type SOSBox = BaseEntity & {
