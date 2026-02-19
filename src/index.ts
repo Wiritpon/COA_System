@@ -20,6 +20,10 @@ const app = new Elysia({
   }))
   .use(api)
   .use(staticPlugin({
+    prefix: "/labmonitor",
+    assets: join(import.meta.dir, "../modules/labmonitor/ui/public"),
+  }))
+  .use(staticPlugin({
     prefix: "/*",
     assets: join(import.meta.dir, "public"),
   }))
