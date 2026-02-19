@@ -3,6 +3,7 @@ import 'dotenv/config';
 import * as p from '@clack/prompts';
 import { UserSqliteRepository } from "../../persistents/sqlite/repositories/user.sqlite.repository";
 import { UserPgRepository } from "../../persistents/pg/repositories/user.pg.repository";
+import { CorePermissions } from "../../domains/permissions";
 
 
 export async function main() {
@@ -55,8 +56,12 @@ export async function main() {
             username: username as string,
             password: password as string,
             context: {
-                user: null,
-                permissions: []
+                user: {
+                    id: 1,
+                    username: "superadmin",
+                    email: "superadmin@superadmin.com"
+                },
+                permissions: [CorePermissions.UsersUpdate]
             }
         })
 
