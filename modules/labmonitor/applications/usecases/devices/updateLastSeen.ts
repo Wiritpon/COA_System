@@ -1,4 +1,5 @@
 import { IDeviceRepository } from "../../../domains/repositories/device.repository"
+import { DEVICE_CONNECTION_STATUS, DEVICE_STATUS } from "../../../domains/valueObject"
 
 interface deps {
     deviceRepository: IDeviceRepository
@@ -23,7 +24,8 @@ export const UpdateLastSeenUseCase = (deps: deps) =>
             await deps.deviceRepository.update({
                 id: device.id,
                 entity: {
-                    last_seen: new Date()
+                    last_seen: new Date(),
+                    connection_status: DEVICE_CONNECTION_STATUS.ONLINE
                 },
                 userId: props.userId
             })
