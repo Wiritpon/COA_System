@@ -118,7 +118,10 @@ export const GenericDataTable = <T extends JustEntity>({
                             color="default"
                             size="sm"
                             variant="flat"
-                            onPress={() => filterForm.reset()}
+                            onPress={() => {
+                                filterForm.reset()
+                                debouncedMutate()
+                            }}
                         >
                             Reset Filters
                         </Button>
