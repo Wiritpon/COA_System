@@ -96,94 +96,94 @@ interface ProcessRawSubUsecaseProps {
 }
 const ProcessRawSubUsecase = (deps: ProcessRawSubUsecaseDeps) => async ({ entity }: ProcessRawSubUsecaseProps) => {
 
-    return await deps.deviceRepository.transaction(async (transaction) => {
-        let values = entity.values
-        let device_id = entity.device_id
-        let processed_success_data = []
+    let values = entity.values
+    let device_id = entity.device_id
+    let processed_success_data: any[] = []
 
-        const process = async (entity: DeviceSensorDataRawEntity) => {
+    try {
+        return await deps.deviceRepository.transaction(async (transaction) => {
 
-            console.log("start process", entity)
-            const device = await deps.deviceRepository.findById({ id: device_id })
-            if (!device) {
-                throw new BusinessValidationError([{
-                    path: ['device_id'],
-                    message: 'Device not found',
-                    code: 'custom'
-                }]);
-            }
-            const envs = await deps.deviceEnvRepository.findAll({ parentId: device.id })
-            const device_sensors = await deps.deviceSensorRepository.findAll({ parentId: device.id })
-            for (const sensor_id in values) {
-                const sensor = device_sensors.find((s) => s.sensor_id === sensor_id)
-                if (!sensor) {
+            const process = async (entity: DeviceSensorDataRawEntity) => {
+
+                console.log("start process", entity)
+                const device = await deps.deviceRepository.findById({ id: device_id })
+                if (!device) {
                     throw new BusinessValidationError([{
-                        path: ['sensor_id'],
-                        message: 'Sensor not found',
+                        path: ['device_id'],
+                        message: 'Device not found',
                         code: 'custom'
                     }]);
                 }
+                const envs = await deps.deviceEnvRepository.findAll({ parentId: device.id })
+                const device_sensors = await deps.deviceSensorRepository.findAll({ parentId: device.id })
+                for (const sensor_id in values) {
+                    const sensor = device_sensors.find((s) => s.sensor_id === sensor_id)
+                    if (!sensor) {
+                        throw new BusinessValidationError([{
+                            path: ['sensor_id'],
+                            message: 'Sensor not found',
+                            code: 'custom'
+                        }]);
+                    }
 
-                let processed = await deps.processSensorDataUsecase({
-                    envs: envs,
-                    sensor_id: sensor_id,
-                    sensor_type: sensor.sensor_type,
-                    raw_value: values[sensor_id],
-                })
+                    let processed = await deps.processSensorDataUsecase({
+                        envs: envs,
+                        sensor_id: sensor_id,
+                        sensor_type: sensor.sensor_type,
+                        raw_value: values[sensor_id],
+                    })
 
-                if (!(processed.process_value_number || processed.process_value_text)) {
-                    continue;
+                    if (!(processed.process_value_number || processed.process_value_text)) {
+                        continue;
+                    }
+
+                    // Calculate danger status before creating (pass sensor to avoid query)
+                    const dangerStatus = await CalculateSensorDangerStatus(
+                        deps.deviceSensorRepository,
+                        device_id,
+                        sensor_id,
+                        processed.process_value_number ?? undefined,
+                        sensor // Pass existing sensor entity to avoid query
+                    );
+
+                    let newEntity = {
+                        ...entity,
+                        ...processed,
+                        id: undefined,
+                        device_id: device_id,
+                        sensor_id: sensor_id,
+                        sensor_type: sensor.sensor_type,
+                        sensor_timestamp: entity.createdAt,
+                        raw_value: values[sensor_id],
+                        raw_id: entity.id,
+                        dangerStatus: dangerStatus,
+                    }
+
+
+                    let result = await deps.deviceSensorDataRepository.create({
+                        entity: newEntity,
+                        userId: entity.createdBy ?? undefined,
+                        transaction: transaction
+                    })
+
+                    // Update sensor danger_status using helper (pass sensor to avoid query)
+                    await UpdateSensorStatus({
+                        deviceSensorRepository: deps.deviceSensorRepository,
+                        deviceId: device_id,
+                        sensorId: sensor_id,
+                        dangerStatus: dangerStatus,
+                        userId: entity.createdBy ?? undefined,
+                        transaction: transaction,
+                        sensor: sensor // Pass existing sensor entity to avoid query
+                    });
+
+                    processed_success_data.push(result)
                 }
+                console.log("end process")
 
-                // Calculate danger status before creating (pass sensor to avoid query)
-                const dangerStatus = await CalculateSensorDangerStatus(
-                    deps.deviceSensorRepository,
-                    device_id,
-                    sensor_id,
-                    processed.process_value_number ?? undefined,
-                    sensor // Pass existing sensor entity to avoid query
-                );
-
-                let newEntity = {
-                    ...entity,
-                    ...processed,
-                    id: undefined,
-                    device_id: device_id,
-                    sensor_id: sensor_id,
-                    sensor_type: sensor.sensor_type,
-                    sensor_timestamp: entity.createdAt,
-                    raw_value: values[sensor_id],
-                    raw_id: entity.id,
-                    dangerStatus: dangerStatus,
-                }
-
-
-                let result = await deps.deviceSensorDataRepository.create({
-                    entity: newEntity,
-                    userId: entity.createdBy ?? undefined,
-                    transaction: transaction
-                })
-
-                // Update sensor danger_status using helper (pass sensor to avoid query)
-                await UpdateSensorStatus({
-                    deviceSensorRepository: deps.deviceSensorRepository,
-                    deviceId: device_id,
-                    sensorId: sensor_id,
-                    dangerStatus: dangerStatus,
-                    userId: entity.createdBy ?? undefined,
-                    transaction: transaction,
-                    sensor: sensor // Pass existing sensor entity to avoid query
-                });
-
-                processed_success_data.push(result)
             }
-            console.log("end process")
 
-        }
-
-        try {
             await process(entity)
-
 
             await deps.deviceSensorDataRawRepository.update({
                 id: entity.id,
@@ -193,15 +193,15 @@ const ProcessRawSubUsecase = (deps: ProcessRawSubUsecaseDeps) => async ({ entity
                 userId: entity.createdBy ?? undefined,
                 transaction: transaction
             })
-        } catch (error) {
-            await deps.deviceSensorDataRawRepository.update({
-                id: entity.id,
-                entity: {
-                    process_status: PROCESS_STATUS.FAILED
-                },
-                userId: entity.createdBy ?? undefined,
-                transaction: transaction
-            })
-        }
-    })
+        })
+    } catch (error) {
+        console.error("ProcessRawSubUsecase error:", error);
+        await deps.deviceSensorDataRawRepository.update({
+            id: entity.id,
+            entity: {
+                process_status: PROCESS_STATUS.FAILED
+            },
+            userId: entity.createdBy ?? undefined
+        })
+    }
 }
