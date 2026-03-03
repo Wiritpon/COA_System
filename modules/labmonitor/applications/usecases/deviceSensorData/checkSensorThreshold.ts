@@ -58,7 +58,11 @@ export const CalculateSensorDangerStatus = async (
     }
 
     // Check if thresholds are configured
-    if (sensorConfig.normalMin === undefined && sensorConfig.normalMax === undefined) {
+    console.log('sensorConfig', sensorConfig)
+
+    let isNullOrUndefined = (x: any) => x === null || x === undefined
+
+    if (isNullOrUndefined(sensorConfig.normalMin) || isNullOrUndefined(sensorConfig.normalMax)) {
         return DEVICE_DANGER_STATUS.NORMAL;
     }
 
