@@ -28,6 +28,7 @@ interface CreateDeviceSensorDataRawProps {
 }
 
 import LabmonitorPermissions from "../../../domains/permissions";
+import { isNullOrUndefined } from "../../../../../src/common/utils/utils";
 
 export const CreateDeviceSensorDataRaw: TUsecase<CreateDeviceSensorDataRawDeps, CreateDeviceSensorDataRawProps, DeviceSensorDataRawResponseDTO> = (deps: CreateDeviceSensorDataRawDeps) => async (props: CreateDeviceSensorDataRawProps) => {
     const guard = createGuard(props.context);
@@ -62,7 +63,8 @@ export const CreateDeviceSensorDataRaw: TUsecase<CreateDeviceSensorDataRawDeps, 
             entity: {
                 ...validated,
                 process_status: PROCESS_STATUS.PENDING,
-                device_id: device.id
+                device_id: device.id,
+                process_log: ""
             },
             userId: guard.user?.id,
             transaction: tx
@@ -174,7 +176,7 @@ const ProcessRawSubUsecase = (deps: ProcessRawSubUsecaseDeps) => async ({ entity
                         data: processed
                     })
 
-                    if (!(processed.process_value_number || processed.process_value_text)) {
+                    if (!(isNullOrUndefined(processed.process_value_number) || isNullOrUndefined(processed.process_value_text))) {
                         process_log.push({
                             message: "sensor processed failed",
                             data: processed
