@@ -109,41 +109,76 @@ const ProcessRawSubUsecase = (deps: ProcessRawSubUsecaseDeps) => async ({ entity
     let values = entity.values
     let device_id = entity.device_id
     let processed_success_data: any[] = []
+    const process_log: any[] = []
 
     try {
         return await deps.deviceRepository.transaction(async (transaction) => {
-
             const process = async (entity: DeviceSensorDataRawEntity) => {
 
                 console.log("start process", entity)
+                process_log.push({
+                    message: "start process",
+                    data: entity
+                })
                 const device = await deps.deviceRepository.findById({ id: device_id })
                 if (!device) {
+                    process_log.push({
+                        message: "device not found",
+                        data: entity
+                    })
                     throw new BusinessValidationError([{
                         path: ['device_id'],
                         message: 'Device not found',
                         code: 'custom'
                     }]);
                 }
+                process_log.push({
+                    message: "device found",
+                    data: device
+                })
                 const envs = await deps.deviceEnvRepository.findAll({ parentId: device.id })
+                process_log.push({
+                    message: "envs found",
+                    data: envs
+                })
                 const device_sensors = await deps.deviceSensorRepository.findAll({ parentId: device.id })
+                process_log.push({
+                    message: "device_sensors found",
+                    data: device_sensors
+                })
                 for (const sensor_id in values) {
                     const sensor = device_sensors.find((s) => s.sensor_id === sensor_id)
                     if (!sensor) {
+                        process_log.push({
+                            message: "sensor not found",
+                            data: entity
+                        })
                         throw new BusinessValidationError([{
                             path: ['sensor_id'],
                             message: 'Sensor not found',
                             code: 'custom'
                         }]);
                     }
-
+                    process_log.push({
+                        message: "sensor found",
+                        data: sensor
+                    })
                     let processed = await deps.processSensorDataUsecase({
                         envs: envs,
                         sensor_id: sensor_id,
                         sensor_type: sensor.sensor_type,
                         raw_value: values[sensor_id],
                     })
+                    process_log.push({
+                        message: "sensor processed",
+                        data: processed
+                    })
 
                     if (!(processed.process_value_number || processed.process_value_text)) {
+                        process_log.push({
+                            message: "sensor processed failed",
+                            data: processed
+                        })
                         continue;
                     }
 
@@ -155,7 +190,10 @@ const ProcessRawSubUsecase = (deps: ProcessRawSubUsecaseDeps) => async ({ entity
                         processed.process_value_number ?? undefined,
                         sensor // Pass existing sensor entity to avoid query
                     );
-
+                    process_log.push({
+                        message: "danger status calculated",
+                        data: dangerStatus
+                    })
                     let newEntity = {
                         ...entity,
                         ...processed,
@@ -175,7 +213,10 @@ const ProcessRawSubUsecase = (deps: ProcessRawSubUsecaseDeps) => async ({ entity
                         userId: entity.createdBy ?? undefined,
                         transaction: transaction
                     })
-
+                    process_log.push({
+                        message: "sensor data created",
+                        data: result
+                    })
                     // Update sensor danger_status using helper (pass sensor to avoid query)
                     await UpdateSensorStatus({
                         deviceSensorRepository: deps.deviceSensorRepository,
@@ -186,30 +227,45 @@ const ProcessRawSubUsecase = (deps: ProcessRawSubUsecaseDeps) => async ({ entity
                         transaction: transaction,
                         sensor: sensor // Pass existing sensor entity to avoid query
                     });
-
+                    process_log.push({
+                        message: "sensor status updated",
+                        data: result
+                    })
                     processed_success_data.push(result)
                 }
-                console.log("end process")
 
+
+                process_log.push({
+                    message: "end process",
+                    data: processed_success_data
+                })
             }
 
             await process(entity)
 
+
             await deps.deviceSensorDataRawRepository.update({
                 id: entity.id,
                 entity: {
-                    process_status: processed_success_data.length == 0 ? PROCESS_STATUS.FAILED : processed_success_data.length === Object.keys(values).length ? PROCESS_STATUS.COMPLETED : PROCESS_STATUS.PARTIAL_SUCCESS
+                    process_status: processed_success_data.length == 0 ? PROCESS_STATUS.FAILED : processed_success_data.length === Object.keys(values).length ? PROCESS_STATUS.COMPLETED : PROCESS_STATUS.PARTIAL_SUCCESS,
+                    process_log: JSON.stringify(process_log)
                 },
                 userId: entity.createdBy ?? undefined,
                 transaction: transaction
             })
+
         })
     } catch (error) {
         console.error("ProcessRawSubUsecase error:", error);
+        process_log.push({
+            message: "process failed",
+            data: error
+        })
         await deps.deviceSensorDataRawRepository.update({
             id: entity.id,
             entity: {
-                process_status: PROCESS_STATUS.FAILED
+                process_status: PROCESS_STATUS.FAILED,
+                process_log: JSON.stringify(process_log)
             },
             userId: entity.createdBy ?? undefined
         })

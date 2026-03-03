@@ -22,6 +22,7 @@
     "@heroui/react": "^2.8.7",
     "@internationalized/date": "^3.11.0",
     "@libsql/client": "^0.17.0",
+    "@microlink/react-json-view": "^1.27.1",
     "@react-stately/data": "^3.15.1",
     "@tailwindcss/postcss": "^4.1.18",
     "@tanstack/react-devtools": "^0.9.4",

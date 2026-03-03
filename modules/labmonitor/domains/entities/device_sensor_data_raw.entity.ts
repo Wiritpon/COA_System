@@ -7,5 +7,6 @@ export type DeviceSensorDataRawEntity = JustEntity & {
     device_name: string;
     process_status: PROCESS_STATUS;
     values: any;
+    process_log: string;
 } & BaseEntity & TimestampEntity & AuditEntity
 
