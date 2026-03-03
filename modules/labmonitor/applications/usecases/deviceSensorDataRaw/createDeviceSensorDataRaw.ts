@@ -68,14 +68,24 @@ export const CreateDeviceSensorDataRaw: TUsecase<CreateDeviceSensorDataRawDeps, 
             transaction: tx
         });
 
-        ProcessRawSubUsecase({
-            ...deps,
-            processSensorDataUsecase: ProcessSensorData(deps)
-        })({ entity: result })
 
-        UpdateLastSeenUseCase({
-            deviceRepository: deps.deviceRepository
-        })({ device_id: device.id, userId: guard.user?.id })
+        let backgroundTasks = props.context.backgroundTasks
+        if (backgroundTasks) {
+            backgroundTasks.addTask(
+                ProcessRawSubUsecase({
+                    ...deps,
+                    processSensorDataUsecase: ProcessSensorData(deps)
+                })
+                , { entity: result }
+            )
+
+            backgroundTasks.addTask(
+                UpdateLastSeenUseCase({
+                    deviceRepository: deps.deviceRepository
+                })
+                , { device_id: device.id, userId: guard.user?.id }
+            )
+        }
 
         return DeviceSensorDataRawResponseDTO.parse(result);
     })

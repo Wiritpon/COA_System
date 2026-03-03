@@ -1,5 +1,5 @@
 import { UnauthorizedError, ForbiddenError } from "../errors";
-
+import { BackgroundTasks } from "elysia-background";
 export interface UsecaseContext {
     user: {
         id: number | undefined;
@@ -7,6 +7,7 @@ export interface UsecaseContext {
         email: string;
     } | null;
     permissions: string[];
+    backgroundTasks?: BackgroundTasks
 }
 
 export function ensurePermission(context: UsecaseContext, required: string | string[]) {

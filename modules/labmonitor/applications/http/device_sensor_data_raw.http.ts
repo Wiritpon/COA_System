@@ -9,7 +9,7 @@ import { GetDeviceSensorDataRaw } from "../usecases/deviceSensorDataRaw/getDevic
 import { PaginateDeviceSensorDataRaw } from "../usecases/deviceSensorDataRaw/paginateDeviceSensorDataRaw";
 import { UpdateDeviceSensorDataRaw } from "../usecases/deviceSensorDataRaw/updateDeviceSensorDataRaw";
 import { logger } from "../../../../src/common/utils/logger";
-
+import { background } from "elysia-background"
 export const DeviceSensorDataRawUsecase = new Elysia()
     .use(LabMonitorIoC)
     .decorate("createDeviceSensorDataRaw", CreateDeviceSensorDataRaw({
@@ -41,12 +41,13 @@ export const DeviceSensorDataRawHttp = new Elysia({
 })
     .use(DeviceSensorDataRawUsecase)
     .use(AuthMiddleware)
-    .group("/device_sensor_data_raw",(app)=> app
-         .post("", async ({ body, user, permissions, createDeviceSensorDataRaw }) => {
+    .use(background())
+    .group("/device_sensor_data_raw", (app) => app
+        .post("", async ({ body, user, permissions, createDeviceSensorDataRaw, backgroundTasks }) => {
             logger.info({ action: 'create_raw_sensor_data', device_name: body.device_name, performed_by: user?.email }, `Creating raw sensor data for device ${body.device_name}`);
             const result = await createDeviceSensorDataRaw({
                 dto: body,
-                context: { user, permissions: permissions as any || [] }
+                context: { user, permissions: permissions as any || [], backgroundTasks: backgroundTasks }
             })
             logger.info({ action: 'create_raw_sensor_data_success', result_id: result.id }, `Raw sensor data created successfully`);
             return result
@@ -54,7 +55,7 @@ export const DeviceSensorDataRawHttp = new Elysia({
             body: DeviceSensorDataRawCreateDTO,
             permission: ["guest"]
         })
-        
+
     )
     .group("/device-sensor-data-raw", (app) => app
         .get("", ({ query, paginateDeviceSensorDataRaw, user, permissions }) => paginateDeviceSensorDataRaw({
@@ -79,11 +80,14 @@ export const DeviceSensorDataRawHttp = new Elysia({
             body: PaginateQueryDto,
             permission: ["anyone"]
         })
-        .post("", async ({ body, user, permissions, createDeviceSensorDataRaw }) => {
+        .post("", async ({ body, user, permissions, createDeviceSensorDataRaw, backgroundTasks }) => {
             logger.info({ action: 'create_raw_sensor_data', device_name: body.device_name, performed_by: user?.email }, `Creating raw sensor data for device ${body.device_name}`);
             const result = await createDeviceSensorDataRaw({
                 dto: body,
-                context: { user, permissions: permissions as any || [] }
+                context: {
+                    user, permissions: permissions as any || [],
+                    backgroundTasks: backgroundTasks
+                }
             })
             logger.info({ action: 'create_raw_sensor_data_success', result_id: result.id }, `Raw sensor data created successfully`);
             return result
