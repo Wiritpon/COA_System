@@ -34,11 +34,11 @@ export enum DEVICE_SENSOR_TYPE {
 
 
 export const DeviceSensorTypeMap = {
-    [DEVICE_SENSOR_TYPE.TEMP]: 'Temperature',
-    [DEVICE_SENSOR_TYPE.HUMID]: 'Humidity',
-    [DEVICE_SENSOR_TYPE.SOUND]: 'Sound',
-    [DEVICE_SENSOR_TYPE.AMMONIA]: 'Ammonia',
-    [DEVICE_SENSOR_TYPE.LIGHT]: 'Light',
+    [DEVICE_SENSOR_TYPE.TEMP]: 'Temperature (C)',
+    [DEVICE_SENSOR_TYPE.HUMID]: 'Humidity (%)',
+    [DEVICE_SENSOR_TYPE.SOUND]: 'Sound (dB)',
+    [DEVICE_SENSOR_TYPE.AMMONIA]: 'Ammonia (ppm)',
+    [DEVICE_SENSOR_TYPE.LIGHT]: 'Light (lux)',
     [DEVICE_SENSOR_TYPE.AQI]: 'AQI Level',
     [DEVICE_SENSOR_TYPE.AQL_PPM]: 'AQI (ppm)',
     [DEVICE_SENSOR_TYPE.RAW]: 'Raw Sensor',

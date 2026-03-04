@@ -23,6 +23,20 @@ export const DeviceHttp = new Elysia({
         }, {
             permission: ["anyone"]
         })
+        .get("/latestData", async ({ getDeviceWithLatestData, user, permissions }) => {
+            return await getDeviceWithLatestData({
+                context: { user, permissions: permissions as any || [] }
+            })
+        }, {
+            permission: ["anyone"]
+        })
+        .get("/count", async ({ countDevice, user, permissions }) => {
+            return await countDevice({
+                context: { user, permissions: permissions as any || [] }
+            })
+        }, {
+            permission: ["anyone"]
+        })
         .post("/filter", ({ paginateDevice, body, user, permissions }) => paginateDevice({
             page: body.page,
             limit: body.limit,

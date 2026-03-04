@@ -2,11 +2,18 @@ import { DeviceCreateDTO, DeviceResponseDTO, DeviceUpdateDTO } from "./device.dt
 import { DeviceEnvCreateDTO, DeviceEnvResponseDTO, DeviceEnvUpdateDTO } from "./device_env.dto";
 import { DeviceSensorCreateDTO, DeviceSensorResponseDTO, DeviceSensorUpdateDTO } from "./device_sensor.dto";
 import z from "zod";
+import { DeviceSensorDataResponseDTO } from "./device_sensor_data.dto";
 
 export const DeviceAggsResponseDTO = DeviceResponseDTO.extend({
     device_envs: z.array(DeviceEnvResponseDTO),
     device_sensors: z.array(DeviceSensorResponseDTO)
 })
+
+export const DeviceDtoWithLatestSensorData = DeviceAggsResponseDTO.extend({
+    latest_sensor_data: z.array(DeviceSensorDataResponseDTO).optional(),
+})
+
+export type DeviceDtoWithLatestSensorData = z.infer<typeof DeviceDtoWithLatestSensorData>
 
 export type DeviceAggsResponseDTO = z.infer<typeof DeviceAggsResponseDTO>
 
