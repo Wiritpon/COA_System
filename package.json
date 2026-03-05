@@ -4,6 +4,7 @@
   "scripts": {
     "test": "bun test ./tests",
     "dev": "bun run --watch src/index.ts",
+    "cluster": "bun run --watch src/cluster.ts",
     "cron": "bun run --watch src/cron.ts",
     "cli": "bun run ./cli-tool.ts",
     "healthcheck": "bun run src/modules/labmonitor/applications/cli/healthCheck.cli.ts",
