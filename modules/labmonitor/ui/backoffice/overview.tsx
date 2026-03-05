@@ -1,7 +1,7 @@
 import { Card, CardBody, CardFooter, CardHeader, Chip, CircularProgress, DatePicker, Tab, Tabs, type CardProps, type DateValue } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { today, getLocalTimeZone, CalendarDate } from "@internationalized/date";
+import { today, getLocalTimeZone, CalendarDate, Calendar } from "@internationalized/date";
 import dayjs from "dayjs";
 import ReactECharts from 'echarts-for-react';
 import { DeviceAggsResponseDTO, DeviceDtoWithLatestSensorData } from "../../applications/dtos/device.dto.aggs";
@@ -10,6 +10,7 @@ import { client } from "../../../../src/client";
 import { DeviceSensorResponseDTO } from "../../applications/dtos/device_sensor.dto";
 import { DEVICE_CONNECTION_STATUS, DEVICE_SENSOR_TYPE, DeviceSensorTypeMap } from "../../domains/valueObject";
 import { DeviceSensorDataResponseDTO } from "../../applications/dtos/device_sensor_data.dto";
+import { scale } from "framer-motion";
 
 
 export default function DeviceOverview() {
@@ -17,13 +18,8 @@ export default function DeviceOverview() {
         <div className="flex flex-col gap-4">
 
             <div className="flex flex-row">
-                <h1 className="text-2xl font-bold">Dashboard</h1>
+                <h1 className="text-2xl font-bold">Overview</h1>
             </div>
-
-            <div className="">
-                <DeviceCard />
-            </div>
-
             <div className="">
                 <DevicesDashboard />
             </div>
@@ -39,12 +35,14 @@ function DeviceLastestDataCard({ device, ...props }: { device: DeviceDtoWithLate
 
     const mapSensorWithData = new Map<any, any>()
 
+    device.device_sensors?.sort((a, b) => a.sensor_id.localeCompare(b.sensor_id))
 
     for (const sensor of device.device_sensors || []) {
         mapSensorWithData.set(sensor, device.latest_sensor_data?.find(
             (data) => data.sensor_id === sensor.sensor_id
         ))
     }
+
 
 
     return (<>
@@ -75,7 +73,7 @@ function DeviceLastestDataCard({ device, ...props }: { device: DeviceDtoWithLate
                                 <p>{
                                     isNullOrUndefined(mapSensorWithData.get(sensor)?.process_value_number)
                                         ? mapSensorWithData.get(sensor)?.process_value_text
-                                        : mapSensorWithData.get(sensor)?.process_value_number
+                                        : mapSensorWithData.get(sensor)?.process_value_number.toFixed(2)
                                 }</p>
                             </div>
                         ))
@@ -135,10 +133,26 @@ function TimeSeriesNumberChart({ sensor, device, startDate, endDate }: { sensor:
     let sensor_id = sensor.sensor_id
     let [option, setOption] = useState<any>({})
 
+    const MapMaxMin = {
+        [DEVICE_SENSOR_TYPE.AMMONIA]: { min: 0, max: 1 },
+        [DEVICE_SENSOR_TYPE.AQI]: { min: 0, max: 100 },
+        [DEVICE_SENSOR_TYPE.AQL_PPM]: { min: 0, max: 1 },
+        [DEVICE_SENSOR_TYPE.HUMID]: { min: 0, max: 100 },
+        [DEVICE_SENSOR_TYPE.LIGHT]: { min: 0, max: 100 },
+        [DEVICE_SENSOR_TYPE.RAW]: { min: 0, max: 100 },
+        [DEVICE_SENSOR_TYPE.SOUND]: { min: 0, max: 100 },
+        [DEVICE_SENSOR_TYPE.TEMP]: { min: 0, max: 100 },
+        [DEVICE_SENSOR_TYPE.V_BATT]: { min: 0, max: 100 },
+        [DEVICE_SENSOR_TYPE.WATER_LEVEL]: { min: 0, max: 100 },
+    } satisfies Record<DEVICE_SENSOR_TYPE, { min: number, max: number }>
+
     const generateOptions = (data: DeviceSensorDataResponseDTO[]) => {
         let xData = data.map((item) => dayjs(item.sensor_timestamp).toDate().getTime())
         let yData = data.map((item) => item.process_value_number)
-        console.log(xData, yData)
+        let yDataNotNull = yData.filter(x => x != null)
+        let maxYData = Math.max(...yDataNotNull)
+        let minYData = Math.min(...yDataNotNull)
+
         const option = {
             grid: {
                 left: 0,   // ลดระยะห่างด้านซ้าย
@@ -151,7 +165,11 @@ function TimeSeriesNumberChart({ sensor, device, startDate, endDate }: { sensor:
             xAxis: {
                 type: 'time',
             },
-            yAxis: {},
+            yAxis: {
+                scale: false,
+                min: Math.min(MapMaxMin[sensor.sensor_type].min, minYData),
+                max: Math.max(maxYData, MapMaxMin[sensor.sensor_type].max)
+            },
             series: [
                 {
                     showSymbol: false,
@@ -272,8 +290,8 @@ function DeviceSensorChart({ sensor, device }: { sensor: DeviceSensorResponseDTO
     const tomorrowMidnight = today(getLocalTimeZone()).add({ days: 1 });
 
 
-    let [startDate, setStartDate] = useState<CalendarDate | null>(todayMidnight)
-    let [endDate, setEndDate] = useState<CalendarDate | null>(tomorrowMidnight)
+    let [startDate, setStartDate] = useState<DateValue | null>(todayMidnight as unknown as DateValue)
+    let [endDate, setEndDate] = useState<DateValue | null>(tomorrowMidnight as unknown as DateValue)
 
 
     return (
@@ -285,12 +303,12 @@ function DeviceSensorChart({ sensor, device }: { sensor: DeviceSensorResponseDTO
                 <CardBody className="pt-1 min-h-[300px]">
                     {
                         sensor.sensor_type !== DEVICE_SENSOR_TYPE.AQI && startDate && endDate ?
-                            <TimeSeriesNumberChart sensor={sensor} device={device} startDate={startDate} endDate={endDate} />
+                            <TimeSeriesNumberChart sensor={sensor} device={device} startDate={startDate as unknown as CalendarDate} endDate={endDate as unknown as CalendarDate} />
                             : null
                     }
                     {
                         sensor.sensor_type == DEVICE_SENSOR_TYPE.AQI && startDate && endDate ?
-                            <TimeSeriesAQIChart sensor={sensor} device={device} startDate={startDate} endDate={endDate} />
+                            <TimeSeriesAQIChart sensor={sensor} device={device} startDate={startDate as unknown as CalendarDate} endDate={endDate as unknown as CalendarDate} />
                             : null
                     }
                 </CardBody>
@@ -300,7 +318,7 @@ function DeviceSensorChart({ sensor, device }: { sensor: DeviceSensorResponseDTO
                         hideTimeZone
                         showMonthAndYearPickers
                         value={startDate}
-                        onChange={setStartDate}
+                        onChange={setStartDate as any}
                         className="w-full"
                     />
                     <DatePicker
@@ -308,7 +326,7 @@ function DeviceSensorChart({ sensor, device }: { sensor: DeviceSensorResponseDTO
                         hideTimeZone
                         showMonthAndYearPickers
                         value={endDate}
-                        onChange={setEndDate}
+                        onChange={setEndDate as any}
                         className="w-full"
                     />
                 </CardFooter>
