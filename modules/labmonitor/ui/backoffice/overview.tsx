@@ -340,6 +340,10 @@ function DeviceChartSection() {
 
     const [devicesData, setDevicesData] = useState<DeviceDtoWithLatestSensorData[]>([])
 
+    const sortDeviceSensor = (device: DeviceDtoWithLatestSensorData) => {
+        return device.device_sensors?.sort((a, b) => a.sensor_id.localeCompare(b.sensor_id))
+    }
+
     const query = useQuery({
         queryKey: ["devices_data_section"],
         queryFn: async () => {
@@ -368,7 +372,7 @@ function DeviceChartSection() {
                             <div className="flex flex-col gap-4 mb-3">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     {
-                                        device.device_sensors?.map((sensor) => (
+                                        sortDeviceSensor(device)?.map((sensor) => (
                                             <DeviceSensorChart key={sensor.sensor_id} sensor={sensor} device={device} />
                                         ))
                                     }
