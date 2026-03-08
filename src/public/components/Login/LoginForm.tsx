@@ -11,9 +11,11 @@ import { useState } from "react";
 
 
 import { useHealthCheck } from "../../providers/HealthCheckProvider";
+import { useApplication } from "../../providers/ApplicationProvider";
 import { FiGrid } from "react-icons/fi";
 
 export default function LoginForm() {
+    const { settings } = useApplication();
     const { isOnline, isLoading: isHealthLoading, error: healthError } = useHealthCheck();
     const queryClient = useQueryClient()
     const navigate = useNavigate()
@@ -55,8 +57,9 @@ export default function LoginForm() {
             setFormError(res.error?.value.message ?? "Unknown Error")
             throw new Error(res.error?.value.message)
         },
-        onSuccess: (data) => {
+        onSuccess: async (data) => {
             if (data) {
+                await queryClient.invalidateQueries({ queryKey: ['me'] })
                 navigate('/')
             }
         },
@@ -89,7 +92,7 @@ export default function LoginForm() {
                 <div className="p-2.5 rounded-xl bg-primary-600 text-white shadow-lg shadow-primary-200">
                     <FiGrid size={28} />
                 </div>
-                <h1 className="text-3xl font-black text-slate-800 tracking-tighter">ZZBY</h1>
+                <h1 className="text-3xl font-black text-slate-800 tracking-tighter">{settings?.name || "ZZBY"}</h1>
             </div>
 
             <Card className="w-full shadow-2xl shadow-slate-200/50 border-none p-2 md:p-4">
@@ -210,7 +213,7 @@ export default function LoginForm() {
                 </CardBody>
             </Card >
             <p className="text-xs text-slate-400 mt-2">
-                &copy; {new Date().getFullYear()} ZZBY. All rights reserved.
+                &copy; {new Date().getFullYear()} {settings?.name || "ZZBY"}. All rights reserved.
             </p>
         </div>
     )

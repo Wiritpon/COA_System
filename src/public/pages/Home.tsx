@@ -12,6 +12,7 @@ export default function Home() {
     useEffect(() => {
         const res = client.api.me.post()
         res.then((r: any) => {
+            console.log(r)
             if (r.status === 200) {
                 const module = moduleMenus.find(m => m.key === currentModuleKey) || moduleMenus[0]
                 const route = module.children?.[0]?.route || '/backoffice'

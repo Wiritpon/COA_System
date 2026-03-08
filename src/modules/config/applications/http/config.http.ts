@@ -116,7 +116,7 @@ export const ConfigHttp = new Elysia({
                     context: { user, permissions: permissions as any || [] }
                 });
             }, {
-                permission: ["anyone"]
+                permission: ["guest"]
             })
             .post("", async ({ body, saveApplicationSetting, user, permissions }) => {
                 logger.info({ action: 'save_application_setting', performed_by: user?.email }, `Saving Application configuration`);

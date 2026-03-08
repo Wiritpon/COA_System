@@ -14,7 +14,7 @@ interface GetApplicationSettingProps {
 export const GetApplicationSetting = ({ configRepository }: GetApplicationSettingDeps) => async (props: GetApplicationSettingProps) => {
     const { context } = props;
     const guard = createGuard(context);
-    guard.ensure(ConfigPermissions.ConfigRead);
+    guard.ensure("guest");
 
     const key = "APPLICATION_SETTING";
     const config = await configRepository.findByKey({ key });
