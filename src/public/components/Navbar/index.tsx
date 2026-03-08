@@ -3,11 +3,13 @@ import { HealthStatus } from "../HealthStatus";
 import UserDropdown from "../UserDropdown";
 import { FiGrid, FiMenu } from "react-icons/fi";
 import { useSidebar } from "../../providers/SidebarProvider";
+import { useApplication } from "../../providers/ApplicationProvider";
 import { useNavigate } from "react-router";
 import { useAppModuleStore } from "../../stores/useAppModuleStore";
 
 export function NavbarComponent() {
     const { isOpen, toggle } = useSidebar();
+    const { settings } = useApplication();
     const navigate = useNavigate();
     const { moduleMenus, setModuleKey } = useAppModuleStore();
 
@@ -24,7 +26,9 @@ export function NavbarComponent() {
                         </Button>
 
 
-                        <h1 className="text-xl font-black text-slate-800 tracking-tighter">ZZBY</h1>
+                        <h1 className="text-xl font-black text-slate-800 tracking-tighter">
+                            {settings?.name || "ZZBY"}
+                        </h1>
                     </div>
 
                     <div className="h-6 w-px bg-gray-200 mx-2 hidden sm:block" />

@@ -6,8 +6,11 @@ import { SaveSMTPConfig } from "../usecases/config/saveSMTPConfig";
 import { GetSMTPConfig } from "../usecases/config/getSMTPConfig";
 import { GetActiveModulesUsecase } from "../usecases/module/getActiveModules";
 import { SendTestEmail } from "../usecases/email/sendTestEmail";
+import { GetApplicationSetting } from "../usecases/config/getApplicationSetting";
+import { SaveApplicationSetting } from "../usecases/config/saveApplicationSetting";
 import { ConfigCreateDto } from "../dtos/config.dto";
 import { SMTPUpdateDto } from "../dtos/smtp.dto";
+import { ApplicationSettingUpdateDto } from "../dtos/application_setting.dto";
 import { AuthMiddleware } from "../../../core/applications/http/middlewares/auth.middleware";
 import { logger } from "../../../../common/utils/logger";
 
@@ -29,6 +32,12 @@ export const ConfigUseCase = new Elysia()
         moduleRepository: ConfigIoC.decorator.moduleRepository
     }))
     .decorate("sendTestEmail", SendTestEmail({
+        configRepository: ConfigIoC.decorator.configRepository
+    }))
+    .decorate("getApplicationSetting", GetApplicationSetting({
+        configRepository: ConfigIoC.decorator.configRepository
+    }))
+    .decorate("saveApplicationSetting", SaveApplicationSetting({
         configRepository: ConfigIoC.decorator.configRepository
     }));
 
@@ -98,6 +107,27 @@ export const ConfigHttp = new Elysia({
                 body: t.Object({
                     to: t.String({ format: 'email' })
                 }),
+                permission: ["anyone"]
+            })
+        )
+        .group("/application-setting", (app) => app
+            .get("", async ({ getApplicationSetting, user, permissions }) => {
+                return await getApplicationSetting({
+                    context: { user, permissions: permissions as any || [] }
+                });
+            }, {
+                permission: ["anyone"]
+            })
+            .post("", async ({ body, saveApplicationSetting, user, permissions }) => {
+                logger.info({ action: 'save_application_setting', performed_by: user?.email }, `Saving Application configuration`);
+                const result = await saveApplicationSetting({
+                    dto: body,
+                    context: { user, permissions: permissions as any || [] }
+                });
+                logger.info({ action: 'save_application_setting_success' }, `Application configuration saved successfully`);
+                return result
+            }, {
+                body: ApplicationSettingUpdateDto,
                 permission: ["anyone"]
             })
         )

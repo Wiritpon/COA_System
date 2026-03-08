@@ -7,6 +7,7 @@ import DashboardLayout from "./layouts/DashboardLayout";
 import ModuleSelection from "./pages/backoffice/ModuleSelection";
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
 import { HealthCheckProvider } from "./providers/HealthCheckProvider";
+import { ApplicationProvider } from "./providers/ApplicationProvider";
 import AppLayout from "./layouts/AppLayout";
 import { CurrentUserProvider } from "./providers/CurrentUserProvider";
 
@@ -25,32 +26,34 @@ function AppContent() {
         <HeroUIProvider navigate={navigate}>
             <ToastProvider />
             <QueryClientProvider client={queryClient}>
-                <HealthCheckProvider>
-                    <CurrentUserProvider>
-                        <Routes>
-                            <Route path="/" element={<Home />} />
-                            <Route element={<AuthLayout />}>
-                                <Route path="/login" element={<Login />} />
-                            </Route>
-                            <Route path="backoffice">
-                                <Route element={<AppLayout />}>
-                                    <Route path="" index element={<ModuleSelection />} />
+                <ApplicationProvider>
+                    <HealthCheckProvider>
+                        <CurrentUserProvider>
+                            <Routes>
+                                <Route path="/" element={<Home />} />
+                                <Route element={<AuthLayout />}>
+                                    <Route path="/login" element={<Login />} />
                                 </Route>
+                                <Route path="backoffice">
+                                    <Route element={<AppLayout />}>
+                                        <Route path="" index element={<ModuleSelection />} />
+                                    </Route>
 
-                                <Route element={<DashboardLayout />}>
-                                    <Route path="profile" element={<ProfileEdit />} />
-                                    {RegisteredModules.map((module) => (
-                                        (module.routes) ? (
-                                            <React.Fragment key={module.key}>
-                                                {module.routes()}
-                                            </React.Fragment>
-                                        ) : null
-                                    ))}
+                                    <Route element={<DashboardLayout />}>
+                                        <Route path="profile" element={<ProfileEdit />} />
+                                        {RegisteredModules.map((module) => (
+                                            (module.routes) ? (
+                                                <React.Fragment key={module.key}>
+                                                    {module.routes()}
+                                                </React.Fragment>
+                                            ) : null
+                                        ))}
+                                    </Route>
                                 </Route>
-                            </Route>
-                        </Routes>
-                    </CurrentUserProvider>
-                </HealthCheckProvider>
+                            </Routes>
+                        </CurrentUserProvider>
+                    </HealthCheckProvider>
+                </ApplicationProvider>
             </QueryClientProvider>
         </HeroUIProvider >
     );

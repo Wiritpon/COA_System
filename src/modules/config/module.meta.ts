@@ -87,6 +87,13 @@ export const ConfigMeta: IModuleMeta = {
                         icon: FiUsers, // Or generic icon
                         route: "/backoffice/system/config/social-providers",
                         permissions: [ConfigPermissions.ConfigRead]
+                    },
+                    {
+                        key: "application-setting",
+                        name: "Application Settings",
+                        icon: FiSettings,
+                        route: "/backoffice/system/config/application-setting",
+                        permissions: [ConfigPermissions.ConfigRead]
                     }
                 ]
             }
