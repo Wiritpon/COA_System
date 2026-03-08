@@ -1,4 +1,5 @@
 import { TUsecase } from "../../../../../src/common/types";
+import { isNullOrUndefined } from "../../../../../src/common/utils/utils";
 import { DeviceSensorEntity } from "../../../domains/entities/device_sensor.entity";
 import { IDeviceSensorRepository } from "../../../domains/repositories/device_sensor.repository";
 import { IDeviceSensorDataRepository } from "../../../domains/repositories/device_sensor_data.repository";
@@ -58,7 +59,10 @@ export const CalculateSensorDangerStatus = async (
     }
 
     // Check if thresholds are configured
-    if (sensorConfig.normalMin === undefined && sensorConfig.normalMax === undefined) {
+    console.log('sensorConfig', sensorConfig)
+
+
+    if (isNullOrUndefined(sensorConfig.normalMin) || isNullOrUndefined(sensorConfig.normalMax)) {
         return DEVICE_DANGER_STATUS.NORMAL;
     }
 

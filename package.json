@@ -7,7 +7,7 @@
     "cluster": "bun run --watch src/cluster.ts",
     "cron": "bun run --watch src/cron.ts",
     "cli": "bun run ./cli-tool.ts",
-    "healthcheck": "bun run src/modules/labmonitor/applications/cli/healthCheck.cli.ts",
+    "healthcheck": "bun run modules/labmonitor/applications/cli/healthCheck.cli.ts",
     "db:push:test": "drizzle-kit push --config=drizzle.config.test.ts"
   },
   "dependencies": {

@@ -2,7 +2,7 @@ import { Elysia, t } from "elysia";
 import { PaginateQueryDto } from "../../../../src/common/types";
 import { AuthMiddleware } from "../../../../src/modules/core/applications/http/middlewares/auth.middleware";
 import { LabMonitorIoC } from "../../ioc";
-import { DeviceSensorDataCreateDTO, DeviceSensorDataUpdateDTO } from "../dtos/device_sensor_data.dto";
+import { DeviceSensorDataCreateDTO, DeviceSensorDataFilterDTO, DeviceSensorDataUpdateDTO } from "../dtos/device_sensor_data.dto";
 import { CreateDeviceSensorData } from "../usecases/deviceSensorData/createDeviceSensorData";
 import { DeleteDeviceSensorData } from "../usecases/deviceSensorData/deleteDeviceSensorData";
 import { GetDeviceSensorData } from "../usecases/deviceSensorData/getDeviceSensorData";
@@ -10,9 +10,11 @@ import { PaginateDeviceSensorData } from "../usecases/deviceSensorData/paginateD
 import { UpdateDeviceSensorData } from "../usecases/deviceSensorData/updateDeviceSensorData";
 import { DeviceSensorDataExcelExport } from "../usecases/deviceSensorData/excelExport";
 import { logger } from "../../../../src/common/utils/logger";
+import { LoadDeviceSensorData } from "../usecases/deviceSensorData/loadData";
 
 const DeviceSensorDataUsecase = new Elysia()
     .use(LabMonitorIoC)
+    .decorate("loadDeviceSensorData", LoadDeviceSensorData({ deviceSensorDataRepository: LabMonitorIoC.decorator.deviceSensorDataRepository }))
     .decorate("paginateData", PaginateDeviceSensorData({ deviceSensorDataRepository: LabMonitorIoC.decorator.deviceSensorDataRepository }))
     .decorate("excelExport", DeviceSensorDataExcelExport({ deviceSensorDataRepository: LabMonitorIoC.decorator.deviceSensorDataRepository }))
     .decorate("createData", CreateDeviceSensorData({
@@ -37,6 +39,13 @@ export const DeviceSensorDataHttp = new Elysia({
     .use(AuthMiddleware)
     .use(DeviceSensorDataUsecase)
     .group("/device-sensor-data", (app) => app
+        .post("/loaddata", ({ body, user, permissions, loadDeviceSensorData }) => loadDeviceSensorData({
+            query: body,
+            context: { user, permissions: permissions as any || [] }
+        }), {
+            body: DeviceSensorDataFilterDTO,
+            permission: ["anyone"]
+        })
         .post("/filter", ({ body, paginateData, user, permissions }) => paginateData({
             page: body.page,
             limit: body.limit,

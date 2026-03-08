@@ -8,7 +8,8 @@ import {
     Spinner,
     Pagination,
     Button,
-    addToast
+    addToast,
+    PressEvent
 } from "@heroui/react"
 import { flexRender, Table as TanstackTable } from "@tanstack/react-table"
 import { FaSort, FaSortDown, FaSortUp } from "react-icons/fa"
@@ -118,7 +119,10 @@ export const GenericDataTable = <T extends JustEntity>({
                             color="default"
                             size="sm"
                             variant="flat"
-                            onPress={() => filterForm.reset()}
+                            onPress={(e: PressEvent) => {
+                                filterForm.reset()
+                                debouncedMutate()
+                            }}
                         >
                             Reset Filters
                         </Button>
@@ -126,7 +130,7 @@ export const GenericDataTable = <T extends JustEntity>({
                             <Button color="default"
                                 size="sm"
                                 variant="flat"
-                                onPress={() => exportFn(filterForm.state.values)}>
+                                onPress={(e: PressEvent) => exportFn(filterForm.state.values)}>
                                 Export Excel
                             </Button>
                         )}

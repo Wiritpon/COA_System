@@ -68,7 +68,7 @@ export const LogMiddleware = new Elysia({ name: 'log-middleware' })
         if (isLogEnabled === false) return;
 
         const { method, url } = request;
-        const errorMsg = error instanceof Error ? error.message : String(error);
+        const errorMsg = error instanceof Error ? error.message : String(JSON.stringify(error));
         const errorStack = error instanceof Error ? error.stack : undefined;
         const duration = Date.now() - (_startTime || Date.now());
 

@@ -39,3 +39,10 @@ export type DeviceCreateDTO = z.infer<typeof DeviceCreateDTO>
 export const DeviceUpdateDTO = DeviceCreateDTO.partial()
 
 export type DeviceUpdateDTO = z.infer<typeof DeviceUpdateDTO>
+
+export const DeviceCountResponseDTO = z.object({
+    total: z.number(),
+    online: z.number()
+})
+
+export type DeviceCountResponseDTO = z.infer<typeof DeviceCountResponseDTO>

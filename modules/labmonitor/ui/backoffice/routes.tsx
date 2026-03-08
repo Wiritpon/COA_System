@@ -9,11 +9,13 @@ import LabMonitorDashboard from "./dashboard";
 import EmailAlertSettingIndex from "./email-alert-settings";
 import EmailAlertSettingEdit from "./email-alert-settings/edit";
 import EmailAlertLogIndex from "./email-alert-logs";
+import DeviceOverview from "./overview";
 
 export default function LabMonitorRoutes() {
     return (
         <Route path="labmonitor">
             <Route index element={<LabMonitorDashboard />} />
+            <Route path="overview" element={<DeviceOverview />} />
             <Route path="devices">
                 <Route index element={<DeviceIndex />} />
                 <Route path="create" element={<DeviceEdit />} />

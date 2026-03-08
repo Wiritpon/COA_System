@@ -14,7 +14,8 @@ export const DeviceSensorDataRawResponseDTO = z.object({
     createdBy: z.number().nullable(),
     updatedBy: z.number().nullable(),
     creatorName: z.string().nullable().optional(),
-    updaterName: z.string().nullable().optional()
+    updaterName: z.string().nullable().optional(),
+    process_log: z.string().nullable().optional(),
 } satisfies Record<keyof DeviceSensorDataRawEntity, any>)
 
 export type DeviceSensorDataRawResponseDTO = z.infer<typeof DeviceSensorDataRawResponseDTO>

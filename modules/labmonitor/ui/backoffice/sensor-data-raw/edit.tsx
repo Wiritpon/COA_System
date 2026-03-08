@@ -7,9 +7,11 @@ import { PROCESS_STATUS } from '../../../../../modules/labmonitor/domains/valueO
 import { DeleteDropdownItem } from '../../../../../src/public/components/Datatables/deleteDropdownItem'
 import { ZZBYFieldAutocomplete, ZZBYFieldSelect, ZZBYFormFieldInput, ZZBYFormGeneratorWrapperProps, ZZBYFormWrapper, ZZBYJsonTextarea } from '../../../../../src/public/components/ZZBYForm'
 import { PageContainer } from '../../../../../src/public/components/PageContainer'
-
+import DynamicReactJsonView from '@microlink/react-json-view'
 import { useField } from '@tanstack/react-form'
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
+
+const ReactJsonView: any = (DynamicReactJsonView as any).default || DynamicReactJsonView;
 
 export function DeviceSensorDataRawForm({ form, isEdit }: { form: any, isEdit: boolean }) {
     const statusOptions = Object.values(PROCESS_STATUS).map(v => ({ label: v.toUpperCase(), value: v }));
@@ -18,6 +20,16 @@ export function DeviceSensorDataRawForm({ form, isEdit }: { form: any, isEdit: b
         form, // ส่ง form instance ที่คุณมีเข้าไป
         name: 'device_name',
     })
+
+    const processLogField = useField({
+        form,
+        name: 'process_log',
+    })
+
+    const [isClient, setIsClient] = useState(false)
+    useEffect(() => {
+        setIsClient(true)
+    }, [])
 
     useEffect(() => {
         if (isEdit) {
@@ -38,6 +50,16 @@ export function DeviceSensorDataRawForm({ form, isEdit }: { form: any, isEdit: b
             form.setFieldValue('values', JSON.stringify({}, null, 2))
         }
     }, [deviceNameField.state.value]);
+
+    const getProcessLogObj = () => {
+        const val = processLogField.state.value
+        if (!val) return {}
+        try {
+            return typeof val === 'string' ? JSON.parse(val) : val
+        } catch (e) {
+            return { error: "Failed to parse process log", raw: val }
+        }
+    }
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -77,6 +99,23 @@ export function DeviceSensorDataRawForm({ form, isEdit }: { form: any, isEdit: b
                             label="Payload"
                             isReadOnly={isEdit}
                         />
+                    </CardBody>
+                </Card>
+
+                <Card>
+                    <CardHeader className="font-bold">Process Log</CardHeader>
+                    <CardBody>
+
+
+                        {isClient && (
+                            <ReactJsonView
+                                src={getProcessLogObj()}
+                                name={false}
+                                collapsed={2}
+                                displayDataTypes={false}
+                                theme="monokai"
+                            />
+                        )}
                     </CardBody>
                 </Card>
             </div>

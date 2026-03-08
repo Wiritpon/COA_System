@@ -39,3 +39,13 @@ export const DeviceSensorDataUpdateDTO = DeviceSensorDataCreateDTO.extend({
 }).partial();
 
 export type DeviceSensorDataUpdateDTO = z.infer<typeof DeviceSensorDataUpdateDTO>;
+
+
+export const DeviceSensorDataFilterDTO = z.object({
+    device_name: z.string(),
+    sensor_id: z.string(),
+    start_date: z.iso.datetime().default(new Date().toISOString()),
+    end_date: z.iso.datetime().default((new Date()).toISOString()),
+})
+
+export type DeviceSensorDataFilterDTO = z.infer<typeof DeviceSensorDataFilterDTO>;

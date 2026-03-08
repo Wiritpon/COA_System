@@ -29,6 +29,12 @@ export const LabMonitorMeta: IModuleMeta = {
                 route: '/backoffice/labmonitor'
             },
             {
+                key: 'overview',
+                name: 'Overview',
+                icon: FiActivity,
+                route: '/backoffice/labmonitor/overview'
+            },
+            {
                 key: 'devices',
                 name: 'Devices',
                 icon: FiBox,

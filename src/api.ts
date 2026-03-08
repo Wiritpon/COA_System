@@ -81,6 +81,7 @@ const api = new Elysia({
     .use(CoreModule)
     .use(LabmonitorModule)
     .use(AIMoudle)
+    .group('/v1', (app) => app.use(LabmonitorModule))
 
 export default api
 
