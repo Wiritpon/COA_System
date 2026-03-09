@@ -44,7 +44,7 @@ export const DeviceSensorDataHttp = new Elysia({
             context: { user, permissions: permissions as any || [] }
         }), {
             body: DeviceSensorDataFilterDTO,
-            permission: ["anyone"]
+            permission: ["guest"]
         })
         .post("/filter", ({ body, paginateData, user, permissions }) => paginateData({
             page: body.page,
