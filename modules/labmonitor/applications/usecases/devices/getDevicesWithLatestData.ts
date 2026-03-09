@@ -15,9 +15,8 @@ interface GetDeviceWithLatestDataProps {
 
 export const GetDeviceWithLatestData: TUsecase<GetDeviceWithLatestDataDeps, GetDeviceWithLatestDataProps, DeviceAggsResponseDTO[]> = (deps: GetDeviceWithLatestDataDeps) => async (props: GetDeviceWithLatestDataProps) => {
     const guard = createGuard(props.context);
-    guard.ensure(LabmonitorPermissions.Read);
+    guard.ensure(['guest', LabmonitorPermissions.Read]);
     const devices = await deps.deviceRepository.getWithLatestData();
-    console.log(devices)
     return devices.map((d: any) => (DeviceDtoWithLatestSensorData.parse({
         ...d,
         device_sensors: d.sensors || [],

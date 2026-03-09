@@ -28,7 +28,7 @@ export const DeviceHttp = new Elysia({
                 context: { user, permissions: permissions as any || [] }
             })
         }, {
-            permission: ["anyone"]
+            permission: ["guest"]
         })
         .get("/count", async ({ countDevice, user, permissions }) => {
             return await countDevice({

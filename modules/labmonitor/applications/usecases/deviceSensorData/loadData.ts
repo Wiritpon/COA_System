@@ -18,7 +18,7 @@ interface LoadDeviceSensorDataProps {
 
 export const LoadDeviceSensorData = (deps: LoadDeviceSensorDataDeps) => async (props: LoadDeviceSensorDataProps): Promise<DeviceSensorDataResponseDTO[]> => {
     const guard = createGuard(props.context);
-    guard.ensure(LabmonitorPermissions.Read);
+    guard.ensure(['guest', LabmonitorPermissions.Read]);
     const result = await deps.deviceSensorDataRepository.loadData(props.query);
 
     return result.map(item => DeviceSensorDataResponseDTO.parse({
