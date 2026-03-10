@@ -1,7 +1,7 @@
 import { FiGrid, FiUser } from "react-icons/fi";
 import { IModuleMeta } from "../config/domains/entities/module.meta";
 import { CorePermissions } from "./domains/permissions";
-import MyWorkspaceRoutes from "../../public/pages/backoffice/myworkspace/routes";
+// MyWorkspaceRoutes is now loaded dynamically inside the routes() function
 
 export const CoreMeta: IModuleMeta = {
     key: "myworkspace",
@@ -30,5 +30,8 @@ export const CoreMeta: IModuleMeta = {
         ],
         permissions: ['self'],
     }),
-    routes: MyWorkspaceRoutes
+    routes: () => {
+        const MyWorkspaceRoutes = require("../../public/pages/backoffice/myworkspace/routes").default;
+        return MyWorkspaceRoutes();
+    }
 };

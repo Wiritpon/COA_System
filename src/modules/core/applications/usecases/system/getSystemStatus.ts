@@ -12,6 +12,8 @@ export const GetSystemStatus: TUsecase<{}, {}, SystemStatusEntity> = () => async
     const cpuModel = cpus.length > 0 ? cpus[0].model : 'Unknown';
     const cpuSpeed = cpus.length > 0 ? cpus[0].speed : 0;
 
+    const clusterData = (global as any).getClusterStatus ? await (global as any).getClusterStatus() : undefined;
+
     return {
         os: {
             platform: os.platform(),
@@ -37,6 +39,8 @@ export const GetSystemStatus: TUsecase<{}, {}, SystemStatusEntity> = () => async
             uptime: process.uptime(),
             version: process.version,
         },
+        cluster: clusterData,
+        crons: clusterData?.crons || (global as any).getCronStatus?.(),
         timestamp: new Date()
     };
 };

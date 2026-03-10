@@ -8,6 +8,7 @@ import { IS_DEV } from "./server_config";
 import { LabmonitorModule } from "../modules/labmonitor/module.http";
 import { ConfigIoC } from "./modules/config/ioc";
 import ConfigPermissions from "./modules/config/domains/permissions/config.permissions";
+import { RegisteredModules } from "./registry";
 
 const api = new Elysia({
     prefix: "/api",
@@ -52,20 +53,14 @@ const api = new Elysia({
     })
     .onStart(() => {
         console.log("API started");
-        //deactivate all modules
-        ConfigIoC.decorator.deactivateAllModulesUsecase({
+        // sync all registered modules
+        const moduleKeys = RegisteredModules.map(m => m.key);
+        ConfigIoC.decorator.syncModulesUsecase({
+            keys: moduleKeys,
             context: {
+                permissions: [ConfigPermissions.ModuleWrite],
                 user: { id: 1, username: "superadmin", email: "" },
-                permissions: [ConfigPermissions.ModuleWrite]
             }
-        }).then(() => {
-            ConfigIoC.decorator.syncModulesUsecase({
-                keys: ["core", "labmonitor", "ai"], context: {
-                    permissions: [ConfigPermissions.ModuleWrite],
-                    user: { id: 1, username: "superadmin", email: "" },
-
-                }
-            });
         });
 
     })

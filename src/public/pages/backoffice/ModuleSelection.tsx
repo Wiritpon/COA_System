@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Card, CardBody } from "@heroui/react";
 import { motion } from "framer-motion";
 import { FiGrid, FiUser } from "react-icons/fi";
@@ -6,6 +7,9 @@ import { PageContainer } from "../../components/PageContainer";
 import { useAppModuleStore } from "../../stores/useAppModuleStore";
 
 import { Variants } from "framer-motion";
+import { useApplication } from "../../providers/ApplicationProvider";
+import { useCurrentUser } from "../../providers/CurrentUserProvider";
+import { filterVisibleMenus } from "../../common/menu";
 
 const container: Variants = {
     hidden: { opacity: 0 },
@@ -33,7 +37,18 @@ const item: Variants = {
 
 export default function ModuleSelection() {
     const navigate = useNavigate();
-    const { moduleMenus, setModuleKey } = useAppModuleStore();
+    const { moduleMenus: allModuleMenus, setModuleKey } = useAppModuleStore();
+    const { settings } = useApplication();
+    const { permissions, roles, modules } = useCurrentUser();
+
+    const moduleMenus = useMemo(() => {
+        return filterVisibleMenus(
+            allModuleMenus,
+            permissions || [],
+            roles || [],
+            modules || []
+        );
+    }, [allModuleMenus, permissions, roles, modules]);
 
 
     // Visual configuration for modules
@@ -61,10 +76,10 @@ export default function ModuleSelection() {
                         transition={{ duration: 0.5 }}
                     >
                         <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-4">
-                            Welcome to <span className="text-primary-600">ZZBY</span>
+                            Welcome to <span className="text-primary-600">{settings?.name || "ZZBY"}</span>
                         </h1>
                         <p className="text-lg text-slate-500 max-w-2xl mx-auto font-medium">
-                            Select a workspace to begin. Manage your laboratory operations and system configurations from one central hub.
+                            {settings?.description || "Select a workspace to begin. Manage your laboratory operations and system configurations from one central hub."}
                         </p>
                     </motion.div>
                 </header>

@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, notInArray } from "drizzle-orm";
 import { PgDatabase } from "drizzle-orm/pg-core";
 import { GenericPgTransactionalRepository } from "../../../../../common/repositories/generic.pg.repository";
 import { ConfigEntity } from "../../../domains/entities/config.entity";
@@ -47,18 +47,49 @@ export class ModulePgRepository extends GenericPgTransactionalRepository<ModuleE
         }).where(eq(this.table.key, key));
     }
 
+    async deactivateModuleByKey(props: { key: string, transaction?: AnyPgTransaction }): Promise<void> {
+        const { key, transaction } = props;
+        const client = this.getClient(transaction);
+        await client.update(this.table).set({
+            is_active: false,
+            updatedAt: new Date(),
+        }).where(eq(this.table.key, key));
+    }
+
     async syncActivateModules(props: { keys: string[], transaction?: AnyPgTransaction }): Promise<void> {
         const { keys, transaction } = props;
         const client = this.getClient(transaction);
-        //check if notexists insert
-        const existingModules = await client.select().from(this.table).where(
-            and(
-                inArray(this.table.key, keys),
-                isNull(this.table.deletedAt)
-            )
+
+        // 1. Remove (soft-delete) modules that are not in the 'keys' list
+        if (keys.length > 0) {
+            await client.update(this.table).set({
+                deletedAt: new Date(),
+                is_active: false,
+                updatedAt: new Date(),
+            }).where(
+                and(
+                    notInArray(this.table.key, keys),
+                    isNull(this.table.deletedAt)
+                )
+            );
+        } else {
+            await client.update(this.table).set({
+                deletedAt: new Date(),
+                is_active: false,
+                updatedAt: new Date(),
+            }).where(isNull(this.table.deletedAt));
+            return; // Nothing else to do if keys is empty
+        }
+
+        // 2. Check existing modules (including soft-deleted ones) that are IN the 'keys' list
+        const allMatchingModules = await client.select().from(this.table).where(
+            inArray(this.table.key, keys)
         );
-        const existingKeys = existingModules.map(row => row.key);
+
+        const existingKeys = allMatchingModules.map(row => row.key);
         const newKeys = keys.filter(key => !existingKeys.includes(key));
+
+        // Insert new ones
         for (const key of newKeys) {
             await client.insert(this.table).values({
                 key,
@@ -68,12 +99,11 @@ export class ModulePgRepository extends GenericPgTransactionalRepository<ModuleE
                 updatedAt: new Date(),
             });
         }
-        await client.update(this.table).set({
-            is_active: false,
-            updatedAt: new Date(),
-        });
+
+        // Update existing ones (restore if deleted, ensure active)
         await client.update(this.table).set({
             is_active: true,
+            deletedAt: null,
             updatedAt: new Date(),
         }).where(inArray(this.table.key, keys));
     }

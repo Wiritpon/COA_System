@@ -1,6 +1,6 @@
 import { FiMessageSquare } from "react-icons/fi";
 import { IModuleMeta } from "../../src/modules/config/domains/entities/module.meta";
-import ChatRoutes from "./ui/chat/routes";
+// ChatRoutes is now loaded dynamically inside the routes() function
 
 export const AIMeta: IModuleMeta = {
     key: "chat",
@@ -23,5 +23,8 @@ export const AIMeta: IModuleMeta = {
             }
         ]
     }),
-    routes: ChatRoutes
+    routes: () => {
+        const ChatRoutes = require("./ui/chat/routes").default;
+        return ChatRoutes();
+    }
 };

@@ -2,7 +2,7 @@ import { FiActivity, FiBarChart2, FiBox, FiKey, FiMail, FiSettings, FiShield, Fi
 import ConfigPermissions from "./domains/permissions/config.permissions";
 import { IModuleMeta } from "./domains/entities/module.meta";
 import { CorePermissions } from "../core/domains/permissions";
-import SystemRoutes from "../../public/pages/backoffice/system/routes";
+// SystemRoutes is now loaded dynamically inside the routes() function
 
 /**
  * Metadata for the Config/System module.
@@ -99,5 +99,8 @@ export const ConfigMeta: IModuleMeta = {
             }
         ]
     }),
-    routes: SystemRoutes
+    routes: () => {
+        const SystemRoutes = require("../../public/pages/backoffice/system/routes").default;
+        return SystemRoutes();
+    }
 };

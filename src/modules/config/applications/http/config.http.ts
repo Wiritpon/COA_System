@@ -5,6 +5,9 @@ import { GetConfigByKey } from "../usecases/config/getConfigByKey";
 import { SaveSMTPConfig } from "../usecases/config/saveSMTPConfig";
 import { GetSMTPConfig } from "../usecases/config/getSMTPConfig";
 import { GetActiveModulesUsecase } from "../usecases/module/getActiveModules";
+import { GetAllModulesUsecase } from "../usecases/module/getAllModules";
+import { ActivateModuleUsecase } from "../usecases/module/activateModule";
+import { DeactivateModuleUsecase } from "../usecases/module/deactivateModule";
 import { SendTestEmail } from "../usecases/email/sendTestEmail";
 import { GetApplicationSetting } from "../usecases/config/getApplicationSetting";
 import { SaveApplicationSetting } from "../usecases/config/saveApplicationSetting";
@@ -31,6 +34,15 @@ export const ConfigUseCase = new Elysia()
     .decorate("getActiveModules", GetActiveModulesUsecase({
         moduleRepository: ConfigIoC.decorator.moduleRepository
     }))
+    .decorate("getAllModules", GetAllModulesUsecase({
+        moduleRepository: ConfigIoC.decorator.moduleRepository
+    }))
+    .decorate("activateModule", ActivateModuleUsecase({
+        moduleRepository: ConfigIoC.decorator.moduleRepository
+    }))
+    .decorate("deactivateModule", DeactivateModuleUsecase({
+        moduleRepository: ConfigIoC.decorator.moduleRepository
+    }))
     .decorate("sendTestEmail", SendTestEmail({
         configRepository: ConfigIoC.decorator.configRepository
     }))
@@ -49,11 +61,36 @@ export const ConfigHttp = new Elysia({
     .use(ConfigUseCase)
     .group("/configs", (app) => app
         .use(AuthMiddleware)
-        .get("/modules/active", async ({ getActiveModules, user, permissions }) => {
-            return await getActiveModules({ context: { user, permissions: permissions as any || [] } });
-        }, {
-            permission: ["anyone"]
-        })
+        .group("/modules", (app) => app
+            .get("", async ({ getAllModules, user, permissions }) => {
+                return await getAllModules({ context: { user, permissions: permissions as any || [] } });
+            }, {
+                permission: ["anyone"]
+            })
+            .get("/active", async ({ getActiveModules, user, permissions }) => {
+                return await getActiveModules({ context: { user, permissions: permissions as any || [] } });
+            }, {
+                permission: ["anyone"]
+            })
+            .post("/activate", async ({ body, activateModule, user, permissions }) => {
+                return await activateModule({
+                    key: body.key,
+                    context: { user, permissions: permissions as any || [] }
+                });
+            }, {
+                body: t.Object({ key: t.String() }),
+                permission: ["anyone"]
+            })
+            .post("/deactivate", async ({ body, deactivateModule, user, permissions }) => {
+                return await deactivateModule({
+                    key: body.key,
+                    context: { user, permissions: permissions as any || [] }
+                });
+            }, {
+                body: t.Object({ key: t.String() }),
+                permission: ["anyone"]
+            })
+        )
         .post("", async ({ body, saveConfig, user, permissions }) => {
             logger.info({ action: 'save_config', config_key: body.key, performed_by: user?.email }, `Saving system config for key: ${body.key}`);
             const result = await saveConfig({

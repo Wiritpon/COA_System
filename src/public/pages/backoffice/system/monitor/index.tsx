@@ -1,4 +1,4 @@
-import { BreadcrumbItem, Breadcrumbs, Card, CardBody, CardHeader, Progress, Spinner } from '@heroui/react'
+import { BreadcrumbItem, Breadcrumbs, Card, CardBody, CardHeader, Progress, Spinner, Chip } from '@heroui/react'
 import { useQuery } from '@tanstack/react-query'
 import { client } from '../../../../../client'
 import { FiCpu, FiHardDrive, FiServer, FiActivity, FiClock } from 'react-icons/fi'
@@ -68,7 +68,7 @@ export default function SystemMonitorIndex() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* CPU Status */}
-                <Card shadow="sm" className="border-none bg-gradient-to-br from-blue-50 to-white">
+                <Card shadow="sm" className="border-none bg-linear-to-br from-blue-50 to-white">
                     <CardHeader className="flex gap-3">
                         <div className="p-2 bg-blue-500 rounded-lg text-white">
                             <FiCpu size={20} />
@@ -88,7 +88,7 @@ export default function SystemMonitorIndex() {
                 </Card>
 
                 {/* Memory Status */}
-                <Card shadow="sm" className="border-none bg-gradient-to-br from-emerald-50 to-white">
+                <Card shadow="sm" className="border-none bg-linear-to-br from-emerald-50 to-white">
                     <CardHeader className="flex gap-3">
                         <div className="p-2 bg-emerald-500 rounded-lg text-white">
                             <FiHardDrive size={20} />
@@ -114,7 +114,7 @@ export default function SystemMonitorIndex() {
                 </Card>
 
                 {/* OS Status */}
-                <Card shadow="sm" className="border-none bg-gradient-to-br from-purple-50 to-white">
+                <Card shadow="sm" className="border-none bg-linear-to-br from-purple-50 to-white">
                     <CardHeader className="flex gap-3">
                         <div className="p-2 bg-purple-500 rounded-lg text-white">
                             <FiServer size={20} />
@@ -131,7 +131,7 @@ export default function SystemMonitorIndex() {
                 </Card>
 
                 {/* Uptime Status */}
-                <Card shadow="sm" className="border-none bg-gradient-to-br from-orange-50 to-white">
+                <Card shadow="sm" className="border-none bg-linear-to-br from-orange-50 to-white">
                     <CardHeader className="flex gap-3">
                         <div className="p-2 bg-orange-500 rounded-lg text-white">
                             <FiClock size={20} />
@@ -150,6 +150,112 @@ export default function SystemMonitorIndex() {
                     </CardBody>
                 </Card>
             </div>
+
+            {status.cluster && (
+                <div className="space-y-4">
+                    <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+                        <FiServer className="text-indigo-500" />
+                        Cluster Workers ({status.cluster.activeWorkers}/{status.cluster.totalWorkers})
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                        {status.cluster.workers.sort((a: any, b: any) => a.pid - b.pid).map((worker: any) => (
+                            <Card key={worker.pid} shadow="sm" className="border-none bg-white">
+                                <CardHeader className="flex gap-3 py-3 bg-gray-50/50">
+                                    <div className={`p-1.5 rounded-full ${worker.pid === status.process.pid ? 'bg-yellow-500' : 'bg-gray-400'} text-white`}>
+                                        <FiActivity size={14} />
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <p className="text-xs font-bold text-gray-700">PID: {worker.pid}</p>
+                                        {worker.pid === status.process.pid && (
+                                            <span className="text-[10px] text-yellow-600 font-bold leading-none">CURRENT NODE</span>
+                                        )}
+                                    </div>
+                                </CardHeader>
+                                <CardBody className="py-3 px-4">
+                                    <div className="space-y-2">
+                                        <div className="flex justify-between items-center text-[11px]">
+                                            <span className="text-gray-500">Memory (RSS)</span>
+                                            <span className="font-mono font-bold text-gray-700">{formatBytes(worker.memory.rss)}</span>
+                                        </div>
+                                        <div className="flex justify-between items-center text-[11px]">
+                                            <span className="text-gray-500">Uptime</span>
+                                            <span className="text-gray-700">{formatUptime(worker.uptime)}</span>
+                                        </div>
+                                        <div className="pt-1">
+                                            <Progress
+                                                size="sm"
+                                                aria-label="Worker process memory"
+                                                value={(worker.memory.heapUsed / worker.memory.heapTotal) * 100}
+                                                color="primary"
+                                                className="h-1"
+                                            />
+                                        </div>
+                                    </div>
+                                </CardBody>
+                            </Card>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {status.crons && status.crons.length > 0 && (
+                <div className="space-y-4">
+                    <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+                        <FiClock className="text-orange-500" />
+                        Background Services
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {status.crons.map((cron: any) => (
+                            <Card key={cron.name} shadow="sm" className="border-none bg-white">
+                                <CardHeader className="flex justify-between items-start py-3 bg-gray-50/50">
+                                    <div className="flex gap-3">
+                                        <div className={`p-1.5 rounded-full ${cron.lastStatus === 'success' ? 'bg-green-500' : (cron.lastStatus === 'error' ? 'bg-red-500' : 'bg-gray-400')} text-white`}>
+                                            <FiActivity size={14} />
+                                        </div>
+                                        <div>
+                                            <p className="text-xs font-bold text-gray-700 capitalize">{cron.name.replace(/_/g, ' ')}</p>
+                                            <p className="text-[10px] text-gray-500 font-mono">{cron.pattern}</p>
+                                        </div>
+                                    </div>
+                                    <Chip
+                                        size="sm"
+                                        variant="flat"
+                                        color={cron.lastStatus === 'success' ? 'success' : (cron.lastStatus === 'error' ? 'danger' : 'default')}
+                                        className="text-[10px] font-bold"
+                                    >
+                                        {cron.lastStatus?.toUpperCase() || 'WAITING'}
+                                    </Chip>
+                                </CardHeader>
+                                <CardBody className="py-3 px-4">
+                                    <div className="space-y-2">
+                                        <div className="flex justify-between items-center text-[11px]">
+                                            <span className="text-gray-500">Last Run</span>
+                                            <span className="text-gray-700 font-medium">
+                                                {cron.lastRun ? new Date(cron.lastRun).toLocaleString() : 'Never'}
+                                            </span>
+                                        </div>
+                                        {cron.lastStatus === 'error' && (
+                                            <div className="p-2 bg-red-50 rounded text-[10px] text-red-600 border border-red-100">
+                                                {cron.lastError}
+                                            </div>
+                                        )}
+                                        {cron.lastResult && (
+                                            <div className="grid grid-cols-2 gap-2 pt-1">
+                                                {Object.entries(cron.lastResult).map(([k, v]: [string, any]) => (
+                                                    <div key={k} className="flex flex-col">
+                                                        <span className="text-[9px] text-gray-400 uppercase">{k.replace(/([A-Z])/g, ' $1')}</span>
+                                                        <span className="text-[11px] font-bold text-gray-700">{String(v)}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                </CardBody>
+                            </Card>
+                        ))}
+                    </div>
+                </div>
+            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Process Details */}

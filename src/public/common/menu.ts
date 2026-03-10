@@ -14,6 +14,11 @@ export function filterVisibleMenus(
 
     // Helper to check if a root-level module is enabled for the user
     const isRootModuleEnabled = (menu: ModuleMenu) => {
+        // If the module is deactivated system-wide, it won't be in enabledModules.
+        // We should hide it for everyone EXCEPT the system management module itself.
+        if (!enabledModules.includes(menu.key) && menu.key !== 'system') {
+            return false;
+        }
         if (isSuperAdmin) return true;
         // Always allow if 'self' permission is present (e.g. My Workspace)
         if (menu.permissions?.includes("self")) return true;

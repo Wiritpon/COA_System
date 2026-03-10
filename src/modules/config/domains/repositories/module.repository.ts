@@ -7,6 +7,7 @@ export interface IModuleRepository extends ITransactionalRepository<ModuleEntity
 
     resetActiveAllModule(props: { transaction?: AnyTransaction }): Promise<void>;
     activateModuleByKey(props: { key: string, transaction?: AnyTransaction }): Promise<void>;
+    deactivateModuleByKey(props: { key: string, transaction?: AnyTransaction }): Promise<void>;
     syncActivateModules(props: { keys: string[], transaction?: AnyTransaction }): Promise<void>;
     findByKey(props: { key: string, transaction?: AnyTransaction }): Promise<ModuleEntity | null>;
 }

@@ -4,7 +4,8 @@ import { PageContainer } from "../../../../components/PageContainer";
 import { createColumnHelper, getCoreRowModel, useReactTable, getSortedRowModel, SortingState } from "@tanstack/react-table";
 import { ZZBYDatatable } from "../../../../components/Datatables/zzbyDatatable";
 import { useState, useMemo } from "react";
-import { Chip } from "@heroui/react";
+import { Chip, Switch, addToast } from "@heroui/react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface ModuleEntity {
     id: number;
@@ -20,14 +21,40 @@ interface ModuleEntity {
 const columnHelper = createColumnHelper<ModuleEntity>();
 
 export default function ModuleIndex() {
+    const queryClient = useQueryClient();
     const [sorting, setSorting] = useState<SortingState>([]);
 
     const query = useQuery({
-        queryKey: ["modules", "active"],
+        queryKey: ["modules"],
         queryFn: async () => {
-            const res = await client.api.configs.modules.active.get();
+            const res = await client.api.configs.modules.get();
             if (res.error) throw res.error;
             return res.data;
+        }
+    });
+
+    const toggleMutation = useMutation({
+        mutationFn: async ({ key, isActive }: { key: string, isActive: boolean }) => {
+            const res = isActive
+                ? await client.api.configs.modules.activate.post({ key })
+                : await client.api.configs.modules.deactivate.post({ key });
+            if (res.error) throw res.error;
+            return res.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["modules"] });
+            addToast({
+                title: "Success",
+                description: "Module status updated",
+                color: "success"
+            });
+        },
+        onError: (error: any) => {
+            addToast({
+                title: "Error",
+                description: error.message || "Failed to update module status",
+                color: "danger"
+            });
         }
     });
 
@@ -51,9 +78,21 @@ export default function ModuleIndex() {
         columnHelper.accessor("is_active", {
             header: "Status",
             cell: info => (
-                <Chip size="sm" color={info.getValue() ? "success" : "danger"} variant="flat">
-                    {info.getValue() ? "Active" : "Inactive"}
-                </Chip>
+                <div className="flex items-center gap-4">
+                    <Chip size="sm" color={info.getValue() ? "success" : "danger"} variant="flat">
+                        {info.getValue() ? "Active" : "Inactive"}
+                    </Chip>
+                    <Switch
+                        size="sm"
+                        isSelected={info.getValue()}
+                        onValueChange={(isSelected) => {
+                            toggleMutation.mutate({
+                                key: info.row.original.key,
+                                isActive: isSelected
+                            });
+                        }}
+                    />
+                </div>
             ),
         }),
     ], []);

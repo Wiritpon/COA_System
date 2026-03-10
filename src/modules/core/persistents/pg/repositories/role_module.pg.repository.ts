@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { PgDatabase } from "drizzle-orm/pg-core";
 import { AnyPgTransaction } from "../../../../../common/persistents/types";
 import { ModuleEntity } from "../../../../config/domains/entities/module.enity";
@@ -27,7 +27,10 @@ export class RoleModulePgRepository implements IRoleModuleRepository {
             })
             .from(roleModulesTable)
             .innerJoin(modulesTable, eq(roleModulesTable.moduleId, modulesTable.id))
-            .where(eq(roleModulesTable.roleId, roleId));
+            .where(and(
+                eq(roleModulesTable.roleId, roleId),
+                eq(modulesTable.is_active, true)
+            ));
 
         return result.map(r => rowToEntity<ModuleEntity>(r.module));
     }

@@ -1,4 +1,4 @@
-import { createContext, useContext, ReactNode } from "react";
+import { createContext, useContext, ReactNode, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { client } from "../../client";
 import { ApplicationSettingResponseDto } from "../../modules/config/applications/dtos/application_setting.dto";
@@ -24,6 +24,24 @@ export function ApplicationProvider({ children }: { children: ReactNode }) {
         },
         staleTime: 1000 * 60 * 10, // 10 minutes
     });
+
+    useEffect(() => {
+        if (settings?.name) {
+            document.title = settings.name;
+        }
+    }, [settings?.name]);
+
+    useEffect(() => {
+        if (settings?.faviconUrl) {
+            let link = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
+            if (!link) {
+                link = document.createElement('link');
+                link.rel = 'icon';
+                document.head.appendChild(link);
+            }
+            link.href = settings.faviconUrl;
+        }
+    }, [settings?.faviconUrl]);
 
     const value = {
         settings: settings || null,
