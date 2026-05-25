@@ -1,5 +1,5 @@
 import { isNull } from "drizzle-orm";
-import { integer, pgTable, serial, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core";
+import { integer, pgTable, serial, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core";
 import { UserEntity } from "../../../domains/entities/user.entity";
 import { AuditorName } from "../../../../../common/persistents/types";
 
@@ -8,6 +8,9 @@ export const usersTable = pgTable("users", {
     username: varchar("username").notNull(),
     email: varchar("email").notNull(),
     password: varchar("password").notNull(),
+    firstName: varchar("first_name"),
+    lastName: varchar("last_name"),
+    position: varchar("position"),
     createdAt: timestamp("created_at").notNull(),
     updatedAt: timestamp("updated_at").notNull(),
     deletedAt: timestamp("deleted_at"),

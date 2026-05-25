@@ -3,6 +3,7 @@ import { ConfigMeta } from "./modules/config/module.meta";
 import { IModuleMeta } from "./modules/config/domains/entities/module.meta";
 import { CoreMeta } from "./modules/core/module.meta";
 import { LabMonitorMeta } from "../modules/labmonitor/module.meta";
+import { CertificateMeta } from "../modules/certificate/module.meta";
 
 /**
  * Central registry of all available modules in the application.
@@ -16,4 +17,5 @@ export const RegisteredModules: IModuleMeta[] = [
     LabMonitorMeta,
     ConfigMeta,
     AIMeta,
+    CertificateMeta,
 ];

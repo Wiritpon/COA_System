@@ -81,6 +81,7 @@ export function ZZBYFormFieldDatePicker({ form, name, label, isReadOnly = false 
                     <DatePicker
                         hideTimeZone
                         showMonthAndYearPickers
+                        granularity="day"
                         name={name}
                         label={label}
                         isReadOnly={isReadOnly}

@@ -27,8 +27,6 @@ export default function ProfileEdit() {
         return <div className="p-3">Loading...</div>
     }
 
-    console.log(meQuery.data)
-
     if (!meQuery.data?.user) {
         return <div className="p-3">User session not found</div>
     }
@@ -40,6 +38,9 @@ export default function ProfileEdit() {
         defaultValues: {
             username: userData.username,
             email: userData.email,
+            firstName: userData.firstName ?? '',
+            lastName: userData.lastName ?? '',
+            position: userData.position ?? '',
         },
         validators: {
             onSubmit: UserUpdateDto
@@ -47,17 +48,16 @@ export default function ProfileEdit() {
         apiSubmit: async (value: any) => {
             let data = await client.api.me.put(value)
             return data
-
         },
         entityName: entityName,
         queryKey: queryKey,
     }
 
     return (
-        <ZZBYFormWrapper formProps={formProps}>
+        <ZZBYFormWrapper key={userData.id} formProps={formProps}>
             {(form: any) => (
                 <PageContainer>
-                    <div className="mb-3 flex justify-between items-end sticky top-0 z-20 bg-white/80 backdrop-blur-md py-3 -mt-3">
+                    <div className="mb-3 flex justify-between items-end py-3 -mt-3">
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Edit Profile</h1>
                             <Breadcrumbs size="sm" className="mt-1.5">
@@ -65,7 +65,6 @@ export default function ProfileEdit() {
                                 <BreadcrumbItem>Edit Profile</BreadcrumbItem>
                             </Breadcrumbs>
                         </div>
-
                         <div className="flex flex-row gap-3">
                             <Button color="primary" onPress={() => form.handleSubmit()}>
                                 Save Changes
@@ -86,17 +85,32 @@ export default function ProfileEdit() {
                                     placeholder="Your username"
                                     isReadOnly
                                 />
-
                                 <ZZBYFormFieldInput
                                     name="email"
                                     form={form}
                                     label="Email Address"
                                     placeholder="Your email address"
                                 />
-
+                                <ZZBYFormFieldInput
+                                    name="firstName"
+                                    form={form}
+                                    label="First Name"
+                                    placeholder="ชื่อ"
+                                />
+                                <ZZBYFormFieldInput
+                                    name="lastName"
+                                    form={form}
+                                    label="Last Name"
+                                    placeholder="นามสกุล"
+                                />
+                                <ZZBYFormFieldInput
+                                    name="position"
+                                    form={form}
+                                    label="Position"
+                                    placeholder="ตำแหน่ง เช่น Quality Control"
+                                />
                                 <div className="border-t border-gray-100 my-2"></div>
                                 <p className="text-xs text-gray-500 font-medium">Leave password fields blank if you don't want to change it.</p>
-
                                 <ZZBYFormFieldInput
                                     name="password"
                                     form={form}
@@ -104,7 +118,6 @@ export default function ProfileEdit() {
                                     placeholder="Enter new password"
                                     type="password"
                                 />
-
                                 <ZZBYFormFieldInput
                                     name="password_confirmation"
                                     form={form}

@@ -10,6 +10,7 @@ import { HealthCheckProvider } from "./providers/HealthCheckProvider";
 import { ApplicationProvider } from "./providers/ApplicationProvider";
 import AppLayout from "./layouts/AppLayout";
 import { CurrentUserProvider } from "./providers/CurrentUserProvider";
+import { LazyMotion, domMax } from "framer-motion";
 
 // Import Module Metas
 import { RegisteredModules } from "../registry";
@@ -23,39 +24,41 @@ function AppContent() {
     const navigate = useNavigate();
 
     return (
-        <HeroUIProvider navigate={navigate}>
-            <ToastProvider />
-            <QueryClientProvider client={queryClient}>
-                <ApplicationProvider>
-                    <HealthCheckProvider>
-                        <CurrentUserProvider>
-                            <Routes>
-                                <Route path="/" element={<Home />} />
-                                <Route element={<AuthLayout />}>
-                                    <Route path="/login" element={<Login />} />
-                                </Route>
-                                <Route path="backoffice">
-                                    <Route element={<AppLayout />}>
-                                        <Route path="" index element={<ModuleSelection />} />
+        <LazyMotion features={domMax}>
+            <HeroUIProvider navigate={navigate}>
+                <QueryClientProvider client={queryClient}>
+                    <ToastProvider />
+                    <ApplicationProvider>
+                        <HealthCheckProvider>
+                            <CurrentUserProvider>
+                                <Routes>
+                                    <Route path="/" element={<Home />} />
+                                    <Route element={<AuthLayout />}>
+                                        <Route path="/login" element={<Login />} />
                                     </Route>
+                                    <Route path="backoffice">
+                                        <Route element={<AppLayout />}>
+                                            <Route path="" index element={<ModuleSelection />} />
+                                        </Route>
 
-                                    <Route element={<DashboardLayout />}>
-                                        <Route path="profile" element={<ProfileEdit />} />
-                                        {RegisteredModules.map((module) => (
-                                            (module.routes) ? (
-                                                <React.Fragment key={module.key}>
-                                                    {module.routes()}
-                                                </React.Fragment>
-                                            ) : null
-                                        ))}
+                                        <Route element={<DashboardLayout />}>
+                                            <Route path="profile" element={<ProfileEdit />} />
+                                            {RegisteredModules.map((module) => (
+                                                (module.routes) ? (
+                                                    <React.Fragment key={module.key}>
+                                                        {module.routes()}
+                                                    </React.Fragment>
+                                                ) : null
+                                            ))}
+                                        </Route>
                                     </Route>
-                                </Route>
-                            </Routes>
-                        </CurrentUserProvider>
-                    </HealthCheckProvider>
-                </ApplicationProvider>
-            </QueryClientProvider>
-        </HeroUIProvider >
+                                </Routes>
+                            </CurrentUserProvider>
+                        </HealthCheckProvider>
+                    </ApplicationProvider>
+                </QueryClientProvider>
+            </HeroUIProvider>
+        </LazyMotion>
     );
 }
 

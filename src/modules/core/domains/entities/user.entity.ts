@@ -4,6 +4,9 @@ export type UserEntity = {
     username: string;
     email: string;
     password: string;
+    firstName: string | null;
+    lastName: string | null;
+    position: string | null;
 } & BaseEntity
 
 export type UserCreateEntity = Omit<UserEntity, keyof BaseEntity> & {

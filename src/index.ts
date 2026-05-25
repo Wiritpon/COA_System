@@ -8,8 +8,6 @@ import { SERVER_HOST, SERVER_PORT } from "./server_config";
 
 const indexHtml = readFileSync(join(import.meta.dir, "public/index.html"), "utf-8");
 
-
-
 const app = new Elysia({
 })
   .use(openapi({
@@ -17,6 +15,14 @@ const app = new Elysia({
       staticFile: true,
       paths: ["/*", "/*/*"]
     }
+  }))
+  .use(staticPlugin({
+    prefix: "/api/uploads",
+    assets: join(import.meta.dir, "public/uploads"),
+  }))
+  .use(staticPlugin({
+    prefix: "/api/assets",
+    assets: join(import.meta.dir, "public/assets"),
   }))
   .use(api)
   .use(staticPlugin({

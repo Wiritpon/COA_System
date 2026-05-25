@@ -4,6 +4,9 @@ import { UserCreateEntity, UserEntity, UserUpdateEntity } from "../../domains/en
 export const UserCreateDto = z.object({
     username: z.string().min(1, "Username is required"),
     email: z.email().min(1, "Email is required"),
+    firstName: z.string().nullable().default(null),
+    lastName: z.string().nullable().default(null),
+    position: z.string().nullable().default(null),
     password: z.string().min(1, "Password is required"),
     password_confirmation: z.string().min(1, "Password Confirmation is required")
 }).refine((data) => (data.password ?? "") === (data.password_confirmation ?? ""), {
@@ -15,6 +18,9 @@ export const UserCreateDto = z.object({
 export const UserUpdateDto = z.object({
     username: z.string().min(1, "Username is required"),
     email: z.email().min(1, "Email is required"),
+    firstName: z.string().nullable().default(null),
+    lastName: z.string().nullable().default(null),
+    position: z.string().nullable().default(null),
     password: z.string().optional(),
     password_confirmation: z.string().optional()
 }).refine((data) => (data.password ?? "") === (data.password_confirmation ?? ""), {
@@ -38,6 +44,9 @@ export const UserResponseDto = z.object({
     id: z.number(),
     username: z.string(),
     email: z.string(),
+    firstName: z.string().nullable(),
+    lastName: z.string().nullable(),
+    position: z.string().nullable(),
     createdAt: z.date(),
     updatedAt: z.date(),
     createdBy: z.number().nullable(),
@@ -47,5 +56,3 @@ export const UserResponseDto = z.object({
 } satisfies Partial<Record<keyof UserEntity, unknown>>)
 
 export type UserResponseDto = z.infer<typeof UserResponseDto>
-
-
